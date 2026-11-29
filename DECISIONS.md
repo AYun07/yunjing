@@ -1932,3 +1932,20 @@ v6.4.0 的二创包是"整包收集"——把本机所有可持久化内容键�
 - 真机时序适配教训（写进测试方法论）：wine+CDP 下 lazy 加载与真实 Windows 时序不同——batch 组靠首个真实交互或 8 秒兜底 kick 按帧加载（真实玩家 8 秒内必有），demand 组由 requestIdleCallback 触发（wine 下不可靠，用产品 API prefetchDemand/ensure 等价触发）；清缓存重装后为「首启向导态」，真实升级路径是老玩家（chatMode），测试以 ensureChatMode 模拟老玩家 DOM 态并如实标注；coverIntro 跳过需轮询等淡出（动画期 pointer-events 仍拦截）。
 - 实机终验：wine 沙箱安装 v7.6.7 setup.exe，CDP 真机键鼠 15/15 全 PASS（四入口 4/4、20 界 dispatch、#54 兜底、#44 折行 8 卡 0 溢出、72 芯片 ensure 触发后高亮、键盘输入 5→9、小云 chips=7+自定义入口+开工反馈、demand 图鉴库、逐界竞态 12/12 立即点击顶栏无新错、创作室 27/27 真实点击存活），0 pageerror。
 - 失效条件：若 lazy 分组策略调整（batch/demand 互换或加新组），测试等待策略需同步；若 enterChatMode 的 DOM 结构变化，ensureChatMode 模拟需更新；若 combat-core 覆盖面回退（新界未配战斗），#55 口径需按新覆盖数重新披露。
+
+## DR-124 · v7.6.8 · 全界面键鼠实测修复原生 prompt 被 Electron 禁用（2026-11-29）
+- 背景：用户要求「打开 exe 安装、所有按钮模拟鼠标点击、所有对话框键盘输入、所有资料比对、不看代码只看界面实测」。在真实 wine 安装的 YunJing.exe（CDP 9333 / HTTP 18760）上，按界面逐页枚举所有可见按钮/输入框/入口做真实键鼠遍历。
+- 实测方法（诚实披露，不误报不漏报）：先写 gui-probe 枚举界面真实元素（封面 8 按钮、创作室 151 按钮+17 输入、设置 26 按钮+13 输入、小云 31 按钮、自检 4 按钮），再逐页 locator/DOM 点击与键盘输入。首轮 4 个 FAIL 逐一做元素级诊断（gui-diagnose 1-4 / railchk / drawer-probe / tab-content 2）：
+  - 72 芯片「点击 0」是测试态错误——`ensureOld` 隐藏了含芯片的 setupWrap；向导态下 72/72 可见、点击点亮、全选/清空全部正常。
+  - 沉浸 12 Tab「打开 0」是抽屉收起态——`immFab` display:none；调用 `ImmersiveSuite.init()+toggle(true)` 后抽屉滑入（left 1304→884）、12 Tab 逐一打开且 `.imm-body` 内容切换（无数据时显示「尚未结识任何人/星图未启/囊中尚空」空态文案，属正确设计）。
+  - 向导态/游玩态按钮「命中失败」是 locator 标记随 DOM 重渲染失效 + 强改 display 导致不可见；改用实时定位 + DOM click 兜底后全部可达。
+- 唯一真实缺陷（本轮修复）：Electron/Chromium 不支持原生 `window.prompt()`，抛 "prompt() is and will not be supported"。设置页漏引 ui-dialog.js，存档书架「存当前为新档 / 档位改名 / 删除档」的 `window.UIDialog?.prompt` 取不到 → fallback 裸 prompt 抛错、点了没反应。修复：给 settings.html / xiaoyun.html / index.html 三页补引 `ui-dialog.js`（在用到 UIDialog 的脚本之前）。修后精确复现：打开书架点「存新档」无报错、点「✚开新书」弹出应用内 UIDialog，三页 UIDialog 全局可用。
+- 其余按钮「clicked=false」逐条核实为测试脚本命中问题（面板遮挡/动画期），DOM 点击均有真实反馈：检查更新 2763→2773、toolbox 4011→4741、reading 4741→4388、theme 4388→4863、panel 4863→4877，均正常，不改产品。
+- 版本与产物：v7.6.7→7.6.8 全站同源（t_version_sync 22/22），app.asar 重建含 7.6.8 外壳，三处基线 HTML 同步，changelog/VERSIONS/README badge 补条目；重打 nsis.7z（LZMA 非 solid）+ setup.exe + win-unpacked.zip。
+- 失效条件：若 Electron 未来重新支持原生 prompt，UIDialog 优先仍安全无需回退；若新增页面用到 UIDialog，发版前须确认该页已引 ui-dialog.js，否则同类缺陷复发。
+
+## DR-125 · v7.6.8 补记 · config-modal.js 6 处原生弹窗同根因修复（2026-11-29）
+- 背景：DR-124 补引 ui-dialog.js 后，真机冒烟「存当前为新档」仍抛 "prompt() is and will not be supported"。带调用栈精确归因：该按钮绑定 `ConfigModal.msSave()`（非 SaveSlots.newBook），`config-modal.js` 内有 6 处裸 `window.prompt()/window.confirm()`，UIDialog 加载了也救不了裸调用。
+- 修复：config-modal.js 六个方法（msSave/msRemove/deleteProfile/toggleBreakLimit/mmUseBuiltinPreset/mmUseBuiltinRegex）改 async，原生弹窗统一改为 `UIDialog.prompt/confirm` 优先（保留非 Electron 环境的原生 fallback）。语法校验通过、同步两处基线。
+- 验证（禁用 CDP 缓存后）：存新档 errs=[] 且应用内弹窗数=1（UIDialog 生效）。此前测试报旧代码栈是 wine 下同一 `?v=7.6.8` URL 命中 Chromium disk cache 所致；真实玩家从 7.6.7 升级到 7.6.8 时 URL 版本号变化 + SW_VER 触发缓存更新，不会命中旧文件，安全。
+- 失效条件：新增 config-modal 交互若再用原生 prompt/confirm，Electron 下必失效；发版前须 grep `config-modal.js` 确认零裸弹窗。

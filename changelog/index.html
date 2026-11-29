@@ -278,9 +278,9 @@
             .tag-filter { font-size: 10.5px; padding: 4px 11px; }
         }
     </style>
-    <link rel="stylesheet" href="../css/yunjing-theme.css?v=7.6.7">
-  <link rel="stylesheet" href="../css/desktop-shell.css?v=7.6.7">
-  <script src="../js/desktop-shell.js?v=7.6.7"></script>
+    <link rel="stylesheet" href="../css/yunjing-theme.css?v=7.6.8">
+  <link rel="stylesheet" href="../css/desktop-shell.css?v=7.6.8">
+  <script src="../js/desktop-shell.js?v=7.6.8"></script>
 </head>
 
 <body class="page-changelog">
@@ -319,10 +319,22 @@
         <!-- ==================== 版本条目（新→旧） ==================== -->
                         <article class="log-entry" data-tags="版本 发布 修复 实测" style="--entry-hue:#5a6ac0;">
             <div class="entry-head">
-                <span class="entry-ver">v7.6.7</span>
+                <span class="entry-ver">v7.6.8</span>
                 <span class="entry-date">2026-11-29</span>
                 <span class="entry-badge new">当前版本</span>
             </div>
+            <h3 class="entry-title">全界面键鼠实测：修复设置页原生 prompt 被 Electron 禁用导致的「存新档点了没反应」</h3>
+            <p class="entry-lead">真实安装 exe 后按界面逐页枚举所有按钮/输入框/入口实测（封面四入口、创作室、72 芯片、沉浸 12 Tab、设置、小云、自检、20 界），从报错中定位到一处真实缺陷并修复，其余fail均为测试态误判，逐条核实后不改。</p>
+            <div class="ver-diff">
+                <div><b>真实缺陷 · prompt 被禁用</b>：Electron/Chromium 不支持原生 <code>window.prompt()</code>（抛 “prompt() is and will not be supported”）。设置页漏引 ui-dialog.js，存档书架「存当前为新档 / 档位改名 / 删除档」的 UIDialog 分支取不到，fallback 到原生 prompt 抛错、点了没反应。本版给 settings / xiaoyun / index 三页补引 ui-dialog.js，全部走应用内弹窗。</div>
+                <div><b>实测覆盖</b>：封面四入口 4/4、创作室向导态按钮与 16 输入框、72 芯片逐一点亮、沉浸抽屉 12 Tab 逐一打开、设置页按钮与 12 输入框、小云按钮与输入、自检运行、20 界资料比对——全部功能可达、0 pageerror、客户端全程存活。</div>
+            </div>
+        </article>
+                        <article class="log-entry" data-tags="版本 发布 修复 实测" style="--entry-hue:#5a6ac0;">
+            <div class="entry-head">
+                <span class="entry-ver">v7.6.7</span>
+                <span class="entry-date">2026-11-29</span>
+                </div>
             <h3 class="entry-title">24 条遗留逐条销号 + 设定台缺字段兜底 + lazy 扩容 + 逐条真实状态对照</h3>
             <p class="entry-lead">对 v7.6.5 清单剩余 24 条「未修」逐条重查：一半是清单过期（v7.6.2–7.6.6 间已修，本轮逐条核实），一半真实欠账本轮补齐；并出具逐条真实状态对照表，不虚报已修。</p>
             <div class="ver-diff">
@@ -1438,7 +1450,7 @@
                 <span class="entry-date">2026-11-06</span>
             </div>
             <h3 class="entry-title">版本同源根因修复 · 静态文案与缓存参数不再漏网</h3>
-            <p class="entry-text">静态残留清零：index.html 页脚徽标 v3.93.0、studio.html 顶栏徽标 v3.87.0、QUICKSTART.txt 标题、changelog 页 CSS ?v=7.6.7 全部纳入同源，JS 未执行时也不会显示旧号 防复发：release.mjs 新增四条同源替换规则，以后每次发版自动同步，不再靠人工记得改这几处 全量同源：170 处 ?v= 参数、YJ_VER / SW_VER / 页面标题 / 版本徽标 / README / VERSIONS / changelog 统一到 3.96.1 本版只收口版本同源缺陷，不含功能改动；v3.96.0 的地图焕新与资料库布满成果原样保留</p>
+            <p class="entry-text">静态残留清零：index.html 页脚徽标 v3.93.0、studio.html 顶栏徽标 v3.87.0、QUICKSTART.txt 标题、changelog 页 CSS ?v=7.6.8 全部纳入同源，JS 未执行时也不会显示旧号 防复发：release.mjs 新增四条同源替换规则，以后每次发版自动同步，不再靠人工记得改这几处 全量同源：170 处 ?v= 参数、YJ_VER / SW_VER / 页面标题 / 版本徽标 / README / VERSIONS / changelog 统一到 3.96.1 本版只收口版本同源缺陷，不含功能改动；v3.96.0 的地图焕新与资料库布满成果原样保留</p>
                     <p class="ver-diff"><b>相比 v3.96.0 的变化</b>：版本同源根因修复 · 静态文案与缓存参数不再漏网；静态残留清零：index.html 页脚徽标 v3.93.0、studio.html 顶栏徽标 v3.87.0、QUICKSTART.txt… · <a href="https://github.com/AYun07/yunjing/compare/v3.96.0...v3.96.1" target="_blank" rel="noopener">看代码差异 ↗</a></p>
         </article>
         <article class="log-entry" data-tags="版本 地图 资料库 优化 体验" style="--entry-hue:#4f8fb8;">

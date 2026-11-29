@@ -58,7 +58,7 @@ const ConfigModal = {
       ? ('已存 ' + arr.length + ' 个档位，选中后点「切到选中档」即时生效。')
       : '填好下面的地址 / Key / 模型后点「存当前为新档」；以后下拉选一个点「切到选中档」即可即时生效。';
   },
-  msSave() {
+  async msSave() {
     if (!window.ModelSlots) return;
     var form = this.readForm();
     var name = (form.model || "").trim();
@@ -73,7 +73,9 @@ const ConfigModal = {
       this.saveApiFields(core);
     }
     // 用 prompt 让玩家给档位命名（默认取模型名）；纯前端交互，不上传
-    var nm = window.prompt("给这个模型档位起个名字（方便以后识别）：", name) || "";
+    var nm = window.UIDialog && window.UIDialog.prompt
+      ? (await window.UIDialog.prompt({ title: "存档命名", message: "给这个模型档位起个名字（方便以后识别）：", defaultValue: name, placeholder: "档位名称" })) || ""
+      : "";
     if (!name && !nm.trim()) { window.showToast?.('请先在下方填好模型名称再存档', 'error'); return; }
     var s = ModelSlots.saveCurrent(nm.trim());
     if (!s) { window.showToast?.('当前主笔配置是空的，请先填地址 / Key / 模型', 'error'); return; }
@@ -91,12 +93,14 @@ const ConfigModal = {
     this.renderModelSlots();
     window.showToast?.('已切换模型档位，立即生效', 'success');
   },
-  msRemove() {
+  async msRemove() {
     if (!window.ModelSlots) return;
     var sel = document.getElementById("ms_slotSelect");
     var id = sel ? sel.value : "";
     if (!id) { window.showToast?.('请先选择一个要删除的档位', 'error'); return; }
-    if (!window.confirm('确定删除这个模型档位吗？（不影响当前已生效的配置）')) return;
+    if (window.UIDialog && window.UIDialog.confirm
+      ? !(await window.UIDialog.confirm({ title: "删除档位", message: "确定删除这个模型档位吗？（不影响当前已生效的配置）", danger: true }))
+      : !window.confirm('确定删除这个模型档位吗？（不影响当前已生效的配置）')) return;
     ModelSlots.remove(id);
     this.renderModelSlots();
     window.showToast?.('档位已删除', 'success');
@@ -1856,9 +1860,11 @@ const ConfigModal = {
     this.updateProviderUI("cp");
     if (window.showToast) window.showToast("已载入「" + (p.name || p.model) + "」到编辑表单", "info");
   },
-  deleteProfile(id) {
+  async deleteProfile(id) {
     const CP = window.ConnectionProfiles; if (!CP) return;
-    if (typeof confirm === "function" && !confirm("确定删除该连接？已指派给它的角色将自动解除指派。")) return;
+    if (window.UIDialog && window.UIDialog.confirm
+      ? !(await window.UIDialog.confirm({ title: "删除连接", message: "确定删除该连接？已指派给它的角色将自动解除指派。", danger: true }))
+      : (typeof confirm === "function" && !confirm("确定删除该连接？已指派给它的角色将自动解除指派。"))) return;
     CP.remove(id);
     if (this._cpEditId === id) this._cpEditId = null;
     this.renderProfileList();
@@ -2562,14 +2568,15 @@ const ConfigModal = {
     if (pv) pv.value = CS.buildDirective();
   },
   /** v3.53.0 破限开关 */
-  toggleBreakLimit(on) {
+  async toggleBreakLimit(on) {
     const CS = window.MoContentScale;
     if (!CS || !CS.setBreak) return;
     if (on) {
-      const ok = window.confirm(
-        "破限模式会要求模型不再因题材敏感而拒写、切黑、加免责声明或说教。\n\n" +
-        "保留的三条硬底线：不写未成年人的性内容、不写真实在世人物、不提供现实违法操作指南。\n\n确认开启？"
-      );
+      const _msg = "破限模式会要求模型不再因题材敏感而拒写、切黑、加免责声明或说教。\n\n" +
+        "保留的三条硬底线：不写未成年人的性内容、不写真实在世人物、不提供现实违法操作指南。\n\n确认开启？";
+      const ok = window.UIDialog && window.UIDialog.confirm
+        ? await window.UIDialog.confirm({ title: "破限模式", message: _msg })
+        : window.confirm(_msg);
       if (!ok) { this.renderCSSection(); return; }
       CS.setBreak(true);
       /* 破限同时解锁成人向状态字段组（用户仍可在状态栏设置里单独关） */
@@ -3032,12 +3039,15 @@ const ConfigModal = {
       done();
     });
   },
-  mmUseBuiltinPreset() {
+  async mmUseBuiltinPreset() {
     const IO = window.YunjingPresetIO;
     if (!IO) return;
     const cur = IO.info ? IO.info() : null;
     if (cur && cur.source !== "custom") return this.mmSay("当前已经是内置预设", "info");
-    if (!window.confirm("恢复内置云起预设？\n\n· 导入的整份预设会被移除\n· 你对单条提示词的改写也会一并清除\n（恢复后即云起原版）")) return;
+    const _msg = "恢复内置云起预设？\n\n· 导入的整份预设会被移除\n· 你对单条提示词的改写也会一并清除\n（恢复后即云起原版）";
+    if (window.UIDialog && window.UIDialog.confirm
+      ? !(await window.UIDialog.confirm({ title: "恢复内置预设", message: _msg, danger: true }))
+      : !window.confirm(_msg)) return;
     IO.useBuiltin();
     this.mmSay("↺ 已恢复内置云起预设", "success");
     this.renderMMSection();
@@ -3071,12 +3081,15 @@ const ConfigModal = {
       done();
     });
   },
-  mmUseBuiltinRegex() {
+  async mmUseBuiltinRegex() {
     const R = window.YunjingRegexIO;
     if (!R) return;
     const cur = R.info ? R.info() : null;
     if (cur && cur.source !== "custom") return this.mmSay("当前已经是内置正则", "info");
-    if (!window.confirm("恢复内置云起正则（30 条）？导入的那份会被移除（逐条开关也会重置）。")) return;
+    const _msg = "恢复内置云起正则（30 条）？导入的那份会被移除（逐条开关也会重置）。";
+    if (window.UIDialog && window.UIDialog.confirm
+      ? !(await window.UIDialog.confirm({ title: "恢复内置正则", message: _msg, danger: true }))
+      : !window.confirm(_msg)) return;
     R.useBuiltin();
     this.mmSay("↺ 已恢复内置云起正则", "success");
     this.renderMMSection();

@@ -2,21 +2,22 @@
 
 > 每个版本都已打 **git 标签**，并在 [Releases](https://github.com/AYun07/yunjing/releases) 建了对应发布页。每版的 **完整内容包** = `https://github.com/AYun07/yunjing/archive/refs/tags/<版本>.zip`（或发布页 Assets 里的 Source code (zip)），下载解压就是那一版 100% 的可运行工程。点击「📂 该版文件」看在线文件树；点击「🔍 与上一版差异」在 GitHub 直接对比改了什么。
 
-> 共 **137** 个版本，从 `v3.55.7` 到 `v7.6.7`。带 `*` 标记的版本与下一版同批发布、共用同一份快照。
+> 共 **137** 个版本，从 `v3.55.7` 到 `v7.6.8`。带 `*` 标记的版本与下一版同批发布、共用同一份快照。
 >
-> **版本分层（v7.6.7 口径）**：首行 **v7.6.7 为当前版本**；其余 **136 个版本均为旧版本**，已归档，每版仍保留独立 tag、发布页与完整内容包。旧版本完整清单同时列在 [README](README.md) 的「版本列表」一节。
-> 当前口径（v7.6.7）：以下速查表首行即当前版本，历史条目中的版本号保持各自发布当时的史实。
+> **版本分层（v7.6.8 口径）**：首行 **v7.6.8 为当前版本**；其余 **136 个版本均为旧版本**，已归档，每版仍保留独立 tag、发布页与完整内容包。旧版本完整清单同时列在 [README](README.md) 的「版本列表」一节。
+> 当前口径（v7.6.8）：以下速查表首行即当前版本，历史条目中的版本号保持各自发布当时的史实。
 
 > **版本号规则（v3.87.0 起执行）**：功能批次升次版号（3.x.0），修 bug 升修订号（3.x.y）；`git tag` / `window.YJ_VER` / `sw.js SW_VER` / 页面标题 / 本文件条目四者必须同号；静态资源 `?v=` 参数一律等于当前版本号，不再保留历史世代的号。
 
 ---
 
-> **怎么读这一页**：全页按 **新 → 旧** 排列，**最新版永远在最上方**。每一版分两块——「**本版做了什么**」（原有沿革说明）与「**相比上一版的变化**」（本版相对前一版改了什么，附 GitHub 代码 diff 链接）。想跳到某一版用下面的速查表；136 版全部有独立 git tag、发布页与完整内容包。页尾另按版本归档了 v1.x–v3.55.6 时期的早期功能说明。
+> **怎么读这一页**：全页按 **新 → 旧** 排列，**最新版永远在最上方**。每一版分两块——「**本版做了什么**」（原有沿革说明）与「**相比上一版的变化**」（本版相对前一版改了什么，附 GitHub 代码 diff 链接）。想跳到某一版用下面的速查表；137 版全部有独立 git tag、发布页与完整内容包。页尾另按版本归档了 v1.x–v3.55.6 时期的早期功能说明。
 
-## 版本速查（新→旧 · 首行为当前版本，其余 135 版为旧版本）
+## 版本速查（新→旧 · 首行为当前版本，其余 136 版为旧版本）
 
 | 版本 | 日期 | 完整包（zip） | 发布页 |
 |---|---|---|---|
+| **v7.6.8** | 2026-11-29 | [下载](https://github.com/AYun07/yunjing/archive/refs/tags/v7.6.8.zip) | [查看](https://github.com/AYun07/yunjing/releases/tag/v7.6.8) |
 | **v7.6.7** | 2026-11-29 | [下载](https://github.com/AYun07/yunjing/archive/refs/tags/v7.6.7.zip) | [查看](https://github.com/AYun07/yunjing/releases/tag/v7.6.7) |
 | **v7.6.6** | 2026-11-28 | [下载](https://github.com/AYun07/yunjing/archive/refs/tags/v7.6.6.zip) | [查看](https://github.com/AYun07/yunjing/releases/tag/v7.6.6) |
 | **v7.6.5** | 2026-11-28 | [下载](https://github.com/AYun07/yunjing/archive/refs/tags/v7.6.5.zip) | [查看](https://github.com/AYun07/yunjing/releases/tag/v7.6.5) |
@@ -157,6 +158,10 @@
 | **v3.55.7** | 2026-10-29 | [下载](https://github.com/AYun07/yunjing/archive/refs/tags/v3.55.7.zip) | [查看](https://github.com/AYun07/yunjing/releases/tag/v3.55.7) |
 
 ---
+
+## v7.6.8 · 2026-11-29 —— 全界面键鼠实测修复 native prompt
+
+真实安装 exe 逐页枚举所有按钮/输入框/入口实测（封面四入口、创作室、72 芯片、沉浸 12 Tab、设置、小云、自检、20 界）。定位并修复真实缺陷：Electron 禁用原生 window.prompt()，设置页漏引 ui-dialog.js 导致存档书架「存新档/改名/删除」点了没反应；给 settings/xiaoyun/index 三页补引 ui-dialog.js，统一走应用内弹窗。详见 changelog 与交付报告。
 
 ## v7.6.7 · 2026-11-29 · 24 条遗留逐条销号 + 设定台缺字段兜底 + lazy 扩容
 

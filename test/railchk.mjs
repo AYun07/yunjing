@@ -1,0 +1,11 @@
+import { chromium } from 'playwright';
+const CDP='http://127.0.0.1:9333',BASE='http://127.0.0.1:18760';const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const b=await chromium.connectOverCDP(CDP);const ctx=b.contexts()[0];const page=ctx.pages().find(x=>x.url().includes('http'))||ctx.pages()[0];
+await page.goto(BASE+'/studio.html?genre=wangyou',{waitUntil:'domcontentloaded'});await sleep(9000);
+const state=()=>page.evaluate(()=>{const r=document.querySelector('.imm-rail'),p=document.querySelector('.imm-panel')||document.querySelector('[class*=immers]');const rr=r?r.getBoundingClientRect():null;return{bodyClass:document.body.className,rail:r?{left:Math.round(rr.left),right:Math.round(rr.right),display:getComputedStyle(r).display,transform:getComputedStyle(r).transform,position:getComputedStyle(r).position,rightCss:getComputedStyle(r).right}:null, panelClass:p?p.className:null,btnClass:document.getElementById('readingToggle')?.className};});
+console.log('BEFORE',JSON.stringify(await state()));
+await page.locator('#readingToggle').click({timeout:1500});await sleep(900);
+console.log('AFTER1',JSON.stringify(await state()));
+await page.locator('#readingToggle').click({timeout:1500});await sleep(900);
+console.log('AFTER2',JSON.stringify(await state()));
+process.exit(0);
