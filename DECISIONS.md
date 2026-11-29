@@ -1949,3 +1949,17 @@ v6.4.0 的二创包是"整包收集"——把本机所有可持久化内容键�
 - 修复：config-modal.js 六个方法（msSave/msRemove/deleteProfile/toggleBreakLimit/mmUseBuiltinPreset/mmUseBuiltinRegex）改 async，原生弹窗统一改为 `UIDialog.prompt/confirm` 优先（保留非 Electron 环境的原生 fallback）。语法校验通过、同步两处基线。
 - 验证（禁用 CDP 缓存后）：存新档 errs=[] 且应用内弹窗数=1（UIDialog 生效）。此前测试报旧代码栈是 wine 下同一 `?v=7.6.8` URL 命中 Chromium disk cache 所致；真实玩家从 7.6.7 升级到 7.6.8 时 URL 版本号变化 + SW_VER 触发缓存更新，不会命中旧文件，安全。
 - 失效条件：新增 config-modal 交互若再用原生 prompt/confirm，Electron 下必失效；发版前须 grep `config-modal.js` 确认零裸弹窗。
+
+## DR-126 · v7.6.9 · 遮天正式模式世界卡「未知世界」标题竞态修复（2026-11-29）
+- 背景：100 条清单 P1-A 实锤——玩家不带 `dev=1` 从封面进遮天（shrouding），世界卡大标题显示「未知世界· 原著主角」而非「遮天」，`dev=1` 反而正常，观感严重。接手时源码 world-portal.js 的 `zhName()` 已优先读 `window.GenreStoryConfig.genreName`，shrouding config 也已导出 `genreName:'遮天'`，表面看已修——但界面实测仍复现，说明是时序问题而非取值问题。
+- 候选：① 只在 zhName 兜底值上做文章（改成"加载中…"）——治标，config 到位后仍不会自动刷新标题；② 让世界卡等 config 就绪再渲染——需大改首帧时序，风险高；③ 就地纠偏 + config 就绪轮询——改动最小且幂等。
+- 取舍：选 ③。根因确认：`configs/<genre>-config.js` 由 studio.html 动态 `appendChild` 异步加载，WorldPortal 首帧 `show()`（DOMContentLoaded 后 600ms）可能早于 config 挂载，标题兜底成「未知世界」；此后 `sync()` 因 `data-world` key 未变不重建，标题永久卡住，MutationObserver 只监听 setupWrap/setupContainer 的 childList，config 注入不触发它。修复：抽出 `titleHTML()/eyebrowHTML()`，`sync()` 中当 key 相同但标题 `data-resolved` 与最新 zhName() 不符时就地刷新；`init()` 增加最多 40 次×100ms 的 config 就绪轮询，就绪即 sync。
+- 后果：任何后续 sync（定时/MutationObserver/配置保存事件/轮询）都会把标题纠正为权威值，且只在文本变化时写 DOM；不改首帧结构，风险低。
+- 失效条件：若 config 注入方式从动态 script 改为同步内联、或 GenreStoryConfig 导出名变更，轮询与 zhName 取值需同步调整；若世界卡标题 DOM 结构（.wp-title/.wp-eyebrow）改名，纠偏选择器需更新。回归点：不带 dev=1 进遮天标题须为「遮天」。
+
+## DR-127 · v7.6.9 · markdown 清洗从「成组判定」改为「结构行单行即剥」（2026-11-29）
+- 背景：100 条清单 P1-B——v7.6.5 只 1 界 markdown 残留，v7.6.8 反升到 3 界（free/longzu/wulianfengdian），清单判定清洗层是逐界补正则的「打地鼠」。接手时 ai-response-handler.js 已是通用剥离（v7.6.6），但界面/函数级实测喂典型残留发现两类仍漏：单行 `- **舰船状态**：氧气 100` 与无前缀 `**当前通讯对象**：叶凡`——因原 `fieldRe` 要求「连续≥2 行成组才删」，单行字段全部漏网。
+- 候选：① 继续给每界补正则（清单明确否掉的打地鼠）；② 所有含加粗+冒号的行一律删（会误伤叙事里 `**强调**：整句`）；③ 按结构特征分两类、单行即剥 + 句读保护反例。
+- 取舍：选 ③。把 fieldRe 拆为 `listFieldRe`（带列表前缀 `[-+•·]`/单 `*` 非加粗/序号/圈号 + 可选加粗键 + 冒号 + 值，单行即删）与 `boldFieldRe`（无前缀 `**短键**：值`，键≤40 字且不含句读标点才判为面板字段）；列表前缀用 `\*(?!\*)` 排除加粗开局 `**`，避免叙事整句被当列表误删；标题 `^#{1,6}` 与表格行仍确定性单行删。
+- 后果：38 界模型面板字段（标题/表格/列表字段/加粗字段）统一剥离，与具体世界无关；反例（叙事含 # 号、叙事整句加粗强调）保留。6 组用例实测全通过（4 类残留 badGone=true、2 反例 keepOk=true）。
+- 失效条件：若模型改用无加粗无冒号的纯文本面板字段（如「当前通讯对象 叶凡」），本正则覆盖不到需重新评估；若叙事大量使用短键加粗+冒号句式，句读保护可能不足需加白名单。回归点：38 界实 API 正文 0 条 MD_LEFTOVER。

@@ -337,21 +337,33 @@ const StoryResponseHandler = {
            ③ 字段行：任意列表前缀(- * + • · 数字. 圈号) + 可选加粗键 + 冒号 + 值。
          仍保留「连续≥2 行成组才删」的判定，避免误伤正文偶发单行 **强调**：句式；
          标题/表格行是确定性结构，单行直接删。全部只作用于独立整行，不改行内正文。 */
-      var fieldRe = /^\s*(?:[-*+•·]|\d+[.、)]|[①-⑩])\s*\*{0,2}[^*\n]{1,80}?\*{0,2}\s*[:：]\s*\S/;
       var headRe = /^#{1,6}\s*\S|^\*{1,3}[^*\n]{1,60}\*{1,3}\s*$/;
       var tableRe = /^\s*\|.*\|\s*$/;
+      /* v7.6.9 · P1-B：终结「逐界打地鼠」。原实现 fieldRe 要求「连续≥2 行成组」
+         才删，导致 free/longzu/wulianfengdian 的**单行**面板字段残留：
+           - **舰船状态**：氧气 100     ← 带列表前缀的单行字段
+           **当前通讯对象**：叶凡        ← 无列表前缀的加粗字段行
+         这里拆成两类确定性结构，单行即剥，并用「键内不含句读标点 + 键长受限」
+         保护反例（叙事里偶发的 **强调**：整句不会被误删）。 */
+      // A. 带列表前缀的字段行：几乎必为结构行，单行即删
+      // 注意 `*` 前缀必须排除加粗开局 `**`（否则叙事整句 **…**： 会被当列表误删）
+      var listFieldRe = /^\s*(?:[-+•·]|\*(?!\*)|\d+[.、)]|[①-⑩])\s*\*{0,2}[^*\n]{1,80}?\*{0,2}\s*[:：]\s*\S/;
+      // B. 无前缀的加粗短键字段行：**键**：值（键≤40字且不含句读/感叹）
+      var boldFieldRe = /^\*{1,3}([^*\n]{1,40}?)\*{1,3}\s*[:：]\s*\S/;
+      function isPanelField(t) {
+        if (listFieldRe.test(t)) return true;
+        var m = t.match(boldFieldRe);
+        if (!m) return false;
+        var key = m[1];
+        // 键里若含句读标点，说明是叙事整句的加粗强调，不是面板字段名 → 保留
+        return !/[。！？!?，,；;、]/.test(key);
+      }
       return lines.filter(function (line) {
         var t = line.trim();
         if (headRe.test(t)) return false;
         if (tableRe.test(t)) return false;
+        if (isPanelField(t)) return false;
         return true;
-      }).filter(function (line, idx, arr) {
-        var t = line.trim();
-        if (!fieldRe.test(t)) return true;
-        // 成组判定：前一行或后一行也是字段结构行
-        var prev = idx > 0 && fieldRe.test(String(arr[idx - 1]).trim());
-        var next = idx < arr.length - 1 && fieldRe.test(String(arr[idx + 1]).trim());
-        return !(prev || next);
       }).join("\n");
     })(body);
     const out = body.trim();

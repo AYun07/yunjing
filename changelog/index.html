@@ -278,9 +278,9 @@
             .tag-filter { font-size: 10.5px; padding: 4px 11px; }
         }
     </style>
-    <link rel="stylesheet" href="../css/yunjing-theme.css?v=7.6.8">
-  <link rel="stylesheet" href="../css/desktop-shell.css?v=7.6.8">
-  <script src="../js/desktop-shell.js?v=7.6.8"></script>
+    <link rel="stylesheet" href="../css/yunjing-theme.css?v=7.6.9">
+  <link rel="stylesheet" href="../css/desktop-shell.css?v=7.6.9">
+  <script src="../js/desktop-shell.js?v=7.6.9"></script>
 </head>
 
 <body class="page-changelog">
@@ -317,11 +317,24 @@
         <div class="log-empty" id="logEmpty">此标签下暂无版本记录</div>
 
         <!-- ==================== 版本条目（新→旧） ==================== -->
-                        <article class="log-entry" data-tags="版本 发布 修复 实测" style="--entry-hue:#5a6ac0;">
+                        <article class="log-entry" data-tags="版本 发布 修复 实测" style="--entry-hue:#4a7ac0;">
+            <div class="entry-head">
+                <span class="entry-ver">v7.6.9</span>
+                <span class="entry-date">2026-11-29</span>
+                <span class="entry-badge new">当前版本</span>
+            </div>
+            <h3 class="entry-title">100 条清单逐条复核：修复遮天世界卡「未知世界」标题竞态 + markdown 通用清洗不彻底</h3>
+            <p class="entry-lead">按开发者收到的 100 条实测问题清单逐条复核，以界面实测甄别真实缺陷与历史误判，不虚报、不返工。真实修复 2 项，其余经实测确认已修或属测试误判。</p>
+            <div class="ver-diff">
+                <div><b>P1-A 遮天标题竞态（本版最大新实锤）</b>：正式模式进遮天，世界卡显示「未知世界· 原著主角」而非「遮天」，dev=1 反而正常。根因是 config 动态异步 script 晚于世界卡首帧渲染，<code>zhName()</code> 兜底成「未知世界」，而 sync 因 data-world 未变不再重建，标题永久卡住。改为标题/眉标就地纠偏 + config 就绪轮询，实测标题纠正为「遮天· 原著主角」。</div>
+                <div><b>P1-B markdown 通用清洗</b>：单行面板字段（<code>- **键**：值</code>、无前缀 <code>**键**：值</code>）因「连续≥2 行成组才删」的限制漏网（free/longzu/wulianfengdian 残留）。改为两类结构行单行即剥，并以句读检测保护叙事整句加粗反例；标题/表格行、列表/面板字段行、2 个反例共 6 组用例全通过。</div>
+                <div><b>逐条甄别不返工</b>：wangyou 三字段（timelines/identities/aptitudes）、settings 更新区收敛至 3 按钮、A＋ 字号反馈、小云 12 形态切换、studio 原创/穿越者/状态/骰子/导入存档——全部经界面实测确认已生效或属测试误判，不改。</div>
+            </div>
+        </article>
+        <article class="log-entry" data-tags="版本 发布 修复 实测" style="--entry-hue:#5a6ac0;">
             <div class="entry-head">
                 <span class="entry-ver">v7.6.8</span>
                 <span class="entry-date">2026-11-29</span>
-                <span class="entry-badge new">当前版本</span>
             </div>
             <h3 class="entry-title">全界面键鼠实测：修复设置页原生 prompt 被 Electron 禁用导致的「存新档点了没反应」</h3>
             <p class="entry-lead">真实安装 exe 后按界面逐页枚举所有按钮/输入框/入口实测（封面四入口、创作室、72 芯片、沉浸 12 Tab、设置、小云、自检、20 界），从报错中定位到一处真实缺陷并修复，其余fail均为测试态误判，逐条核实后不改。</p>
@@ -1450,7 +1463,7 @@
                 <span class="entry-date">2026-11-06</span>
             </div>
             <h3 class="entry-title">版本同源根因修复 · 静态文案与缓存参数不再漏网</h3>
-            <p class="entry-text">静态残留清零：index.html 页脚徽标 v3.93.0、studio.html 顶栏徽标 v3.87.0、QUICKSTART.txt 标题、changelog 页 CSS ?v=7.6.8 全部纳入同源，JS 未执行时也不会显示旧号 防复发：release.mjs 新增四条同源替换规则，以后每次发版自动同步，不再靠人工记得改这几处 全量同源：170 处 ?v= 参数、YJ_VER / SW_VER / 页面标题 / 版本徽标 / README / VERSIONS / changelog 统一到 3.96.1 本版只收口版本同源缺陷，不含功能改动；v3.96.0 的地图焕新与资料库布满成果原样保留</p>
+            <p class="entry-text">静态残留清零：index.html 页脚徽标 v3.93.0、studio.html 顶栏徽标 v3.87.0、QUICKSTART.txt 标题、changelog 页 CSS ?v=7.6.9 全部纳入同源，JS 未执行时也不会显示旧号 防复发：release.mjs 新增四条同源替换规则，以后每次发版自动同步，不再靠人工记得改这几处 全量同源：170 处 ?v= 参数、YJ_VER / SW_VER / 页面标题 / 版本徽标 / README / VERSIONS / changelog 统一到 3.96.1 本版只收口版本同源缺陷，不含功能改动；v3.96.0 的地图焕新与资料库布满成果原样保留</p>
                     <p class="ver-diff"><b>相比 v3.96.0 的变化</b>：版本同源根因修复 · 静态文案与缓存参数不再漏网；静态残留清零：index.html 页脚徽标 v3.93.0、studio.html 顶栏徽标 v3.87.0、QUICKSTART.txt… · <a href="https://github.com/AYun07/yunjing/compare/v3.96.0...v3.96.1" target="_blank" rel="noopener">看代码差异 ↗</a></p>
         </article>
         <article class="log-entry" data-tags="版本 地图 资料库 优化 体验" style="--entry-hue:#4f8fb8;">

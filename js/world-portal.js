@@ -293,6 +293,18 @@
     return !!(w && w.style.display !== 'none' && w.offsetParent !== null);
   }
 
+  /* v7.6.9 · P1-A：世界卡标题「未知世界」竞态修复。
+   * 抽出的标题/眉标 HTML 生成器，供 show() 首次渲染与 sync() 就地纠偏共用。
+   * 根因：configs/<genre>-config.js 是动态异步 script，WorldPortal.show() 首次渲染
+   * 可能早于 GenreStoryConfig 挂载 → zhName() 兜底成「未知世界」；此后 sync() 因
+   * data-world 未变不再重建，标题永久停在「未知世界」（遮天正式模式实锤）。 */
+  function titleHTML(w) {
+    return esc(w.name) + (w.hero ? ('<span class="wp-hero-tag">· ' + esc(w.hero) + '</span>') : '');
+  }
+  function eyebrowHTML(w) {
+    return (w.hero ? ('— 此世身份：' + esc(w.hero) + ' —') : '— 云境 · 待君入世 —');
+  }
+
   function show() {
     var host = document.getElementById('setupWrap');
     if (!host || !setupVisible() || (portal && portal.isConnected)) return;
@@ -310,8 +322,8 @@
       sceneHTML(w.arch) +
       '<div class="wp-inner">' +
         '<div class="wp-sig">' + esc(w.s) + '</div>' +
-        '<div class="wp-eyebrow">' + (w.hero ? ('— 此世身份：' + esc(w.hero) + ' —') : '— 云境 · 待君入世 —') + '</div>' +
-        '<h1 class="wp-title">' + esc(w.name) + (w.hero ? ('<span class="wp-hero-tag">· ' + esc(w.hero) + '</span>') : '') + '</h1>' +
+        '<div class="wp-eyebrow">' + eyebrowHTML(w) + '</div>' +
+        '<h1 class="wp-title">' + titleHTML(w) + '</h1>' +
         '<div class="wp-motto">' + esc(w.m) + '</div>' +
         '<div class="wp-divider"></div>' +
         '<div class="wp-lead">' + esc(LEAD[w.arch] || LEAD.xianxia) + '</div>' +
@@ -339,13 +351,36 @@
     var w = worldInfo();
     if (portal && portal.isConnected && portal.getAttribute('data-world') !== w.key) hide();
     if (!setupVisible()) { hide(); return; }
-    if (!portal || !portal.isConnected) show();
+    if (!portal || !portal.isConnected) { show(); return; }
+    /* v7.6.9 · P1-A 竞态纠偏：key 未变但首次渲染早于 config 就绪时，标题可能停在
+     * 「未知世界」。config 就绪后的任意一次 sync 都把标题/眉标刷新为权威值，
+     * 只在文本确实变化时写 DOM，避免无谓重排。 */
+    var titleEl = portal.querySelector('.wp-title');
+    if (titleEl && titleEl.getAttribute('data-resolved') !== w.name) {
+      titleEl.innerHTML = titleHTML(w);
+      titleEl.setAttribute('data-resolved', w.name);
+      var eb = portal.querySelector('.wp-eyebrow');
+      if (eb) eb.innerHTML = eyebrowHTML(w);
+    }
   }
 
   function init() {
     injectCSS();
     setTimeout(sync, 600);
     setTimeout(sync, 1500);
+    /* v7.6.9 · P1-A：动态 config script 可能晚于上面两个定时点才挂载。
+     * 若权威标题仍是兜底值，短间隔轮询等待 config 就绪，就绪后立即 sync 纠偏；
+     * 最多轮询 40 次（约 4 秒）兜底退出，避免无限轮询。 */
+    (function waitConfig(n) {
+      if (n <= 0) return;
+      try {
+        var g = window.GenreStoryConfig;
+        var fw = window.storyFramework && window.storyFramework.config;
+        var ready = (g && g.genreName) || (fw && fw.genreName);
+        if (!ready) { setTimeout(function () { waitConfig(n - 1); }, 100); return; }
+        sync();
+      } catch (e) { setTimeout(function () { waitConfig(n - 1); }, 100); }
+    })(40);
     var wrap = document.getElementById('setupWrap');
     if (wrap && window.MutationObserver) {
       var mo = new MutationObserver(function () { setTimeout(sync, 60); });
