@@ -1920,3 +1920,15 @@ v6.4.0 的二创包是"整包收集"——把本机所有可持久化内容键�
 - 沙箱真机测试（wine 9.0 + Xvfb + CDP 连真实 YunJing.exe）：四入口 4/4、20 界 dispatch、72 芯片高亮、键盘输入+回车、小云发送反馈、创作室按钮、0 pageerror 全部通过。专项复验脚本 v766-exe-reverify.mjs：A72芯片 PASS（chips=72/on=true/cls=cs-trait on）、B全按钮 PASS（12/24 可交互按钮真实点击、遮罩期跳过正确、存活）、0 JS 报错。
 - 测试方法论决策（诚实披露）：创作室「全按钮」在 wine 下用裸 page.mouse.click 命中偶发零尺寸 rect 会点到无边框窗口角触发 app.quit()（测试假象，非产品 bug）——用逐按钮 locator.click 诊断证明 24 按钮全程客户端存活、设置面板可正常开关（closeSettings 只隐藏 div、closeWindow IPC 调用为 0）、用 DOM click 关闭面板后客户端存活。故测试统一改用带命中检查的 locator.click，遮罩覆盖期跳过底层按钮（本就不可交互），不把测试工具的坐标误差计入产品缺陷，也不为凑数把跳过的按钮算作失败。
 - 失效条件：若将来 lazy 加载的 codex 数据结构或缓存键 `yunjingHeroTraits` 变更，需同步 _traitState 真源逻辑；若 setup.exe 的 NSIS 内嵌路径 `$PLUGINSDIR/app-64.7z` 变更，产物级校验脚本需改路径；若 Electron 外壳版本再次漏升，装完仍会判旧版——每次发版必须校验 app.asar 内 package.json 与 client/electron/package.json 同号。
+
+## DR-123 · v7.6.7 · 24 条遗留逐条销号 + 清单过期项核实 + 真机时序适配（2026-11-29）
+- 背景：v7.6.5 清单逐条真实状态对照后，24 条标「未修」的条目用户指令「全都修复完」。逐条重查后一半属清单过期（v7.6.2–7.6.6 间已修），一半真实欠账本轮补齐；出对照表时先纠正了自己上一轮报告「把未修算已修」的虚报。
+- 真实修复（本轮代码动作）：
+  - #54 缺字段兜底：全站多数界无 regions 预设、earth 缺 aptitudes——设定台对应区块此前整个消失。改为「本界暂无预设 X，可直接亲笔书写」常显输入框；连带修 payload 收集（customIdentity 等七字段在无 select 时此前恒丢玩家文本，customTimeline 原本硬编码空串）。
+  - #44 身份卡副标题折行：flex 子项缺 min-width:0 是根因，补齐后真机 8 卡 0 溢出。
+  - #46 空态留白：小云「已装模块」空态加 padding + 文案改玩家化并指向开工按钮。
+  - #45 lazy 扩容：studio 低频面板再转 demand 组 6 个（图鉴库/用户图鉴/导出/实体编辑/实时反馈/创作中枢），demand 累计 34 个。
+- 清单过期核实（不虚报，逐条给出证据）：#14 重生成提示（v7.6.6 已加 csIconAgain 提示）；#61-64 更新区（v7.6.5 时 DOM 就只有 3 个按钮——清单「14 个」把 JS 字符串计入，且说明文案与「当前→最新」结论逻辑在位）；#71 裸 onclick（studio 三处均有 if(window.X) 守卫）；#75 快捷芯片（xy_custom_chips 增删 v7.6.2 引入）；#76-81 settings 按钮反馈（v7.0.1/v7.6.2 起 msSave 空配置 toast、选中提示、代理前置说明均在）；#67/#69 文案（gitignore 长提示 v7.6.2 已精简、界面可见术语基本清零）；#55/#82-99 战斗面（combat-core 已覆盖 35/38 界且 DOMContentLoaded 自动注入——清单口径过期）。
+- 真机时序适配教训（写进测试方法论）：wine+CDP 下 lazy 加载与真实 Windows 时序不同——batch 组靠首个真实交互或 8 秒兜底 kick 按帧加载（真实玩家 8 秒内必有），demand 组由 requestIdleCallback 触发（wine 下不可靠，用产品 API prefetchDemand/ensure 等价触发）；清缓存重装后为「首启向导态」，真实升级路径是老玩家（chatMode），测试以 ensureChatMode 模拟老玩家 DOM 态并如实标注；coverIntro 跳过需轮询等淡出（动画期 pointer-events 仍拦截）。
+- 实机终验：wine 沙箱安装 v7.6.7 setup.exe，CDP 真机键鼠 15/15 全 PASS（四入口 4/4、20 界 dispatch、#54 兜底、#44 折行 8 卡 0 溢出、72 芯片 ensure 触发后高亮、键盘输入 5→9、小云 chips=7+自定义入口+开工反馈、demand 图鉴库、逐界竞态 12/12 立即点击顶栏无新错、创作室 27/27 真实点击存活），0 pageerror。
+- 失效条件：若 lazy 分组策略调整（batch/demand 互换或加新组），测试等待策略需同步；若 enterChatMode 的 DOM 结构变化，ensureChatMode 模拟需更新；若 combat-core 覆盖面回退（新界未配战斗），#55 口径需按新覆盖数重新披露。

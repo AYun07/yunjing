@@ -4850,7 +4850,10 @@ html.low-spec .typing-dot, html.low-spec .typing-dots span, html.low-spec .illus
 .wiz-stance-btn:hover { background: rgba(255,255,255,.09); }
 .wiz-stance-btn.on { background: rgba(217,139,166,.18); border-color: rgba(217,139,166,.55); }
 .wiz-stance-btn b { font-size: 12.5px; font-weight: 600; }
-.wiz-stance-btn i { font-style: normal; font-size: 10.5px; opacity: .62; line-height: 1.45; }
+/* v7.6.7 #44：身份卡副标题在窄容器里折行不全——flex 子项默认 min-width:auto，
+   内容会把按钮撑出容器而不是折行。补 min-width:0 让 <i> 正常换行显示完整。 */
+.wiz-stance-btn { min-width: 0; }
+.wiz-stance-btn i { font-style: normal; font-size: 10.5px; opacity: .62; line-height: 1.45; word-break: break-word; }
 
 /* 配角选择 chips */
 .wiz-side-chips { display: flex; gap: 8px; flex-wrap: wrap; }

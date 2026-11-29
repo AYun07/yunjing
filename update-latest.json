@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "7.6.6",
-  "releaseTag": "v7.6.6",
+  "version": "7.6.7",
+  "releaseTag": "v7.6.7",
   "releasePage": "https://github.com/AYun07/yunjing/releases/latest",
-  "publishedAt": "2026-11-29T01:09:41.000Z",
+  "publishedAt": "2026-11-29T12:35:56.000Z",
   "note": "国内直连更新元数据。downloadUrls 为国内可直连镜像候选，按序尝试并强制 SHA-256 校验。",
   "mirrors": [
     "https://ghproxy.net/",
@@ -11,27 +11,27 @@
   ],
   "assets": [
     {
-      "name": "YunJing-v7.6.6-win-unpacked-x64.zip",
+      "name": "YunJing-v7.6.7-win-unpacked-x64.zip",
       "kind": "unpacked",
-      "size": 852810138,
-      "digest": "sha256:bd4eaec2e2e325fc77f72588d4c6df8a8509985efc16df03e3e70b8922c34dbc",
-      "browser_download_url": "https://github.com/AYun07/yunjing/releases/download/v7.6.6/YunJing-v7.6.6-win-unpacked-x64.zip",
+      "size": 852813935,
+      "digest": "sha256:93f83a43478a93377cd268a97b34a1a26404184b3abbfa52b106f3ab303bc744",
+      "browser_download_url": "https://github.com/AYun07/yunjing/releases/download/v7.6.7/YunJing-v7.6.7-win-unpacked-x64.zip",
       "downloadUrls": [
-        "https://ghproxy.net/https://github.com/AYun07/yunjing/releases/download/v7.6.6/YunJing-v7.6.6-win-unpacked-x64.zip",
-        "https://ghfast.top/https://github.com/AYun07/yunjing/releases/download/v7.6.6/YunJing-v7.6.6-win-unpacked-x64.zip",
-        "https://github.com/AYun07/yunjing/releases/download/v7.6.6/YunJing-v7.6.6-win-unpacked-x64.zip"
+        "https://ghproxy.net/https://github.com/AYun07/yunjing/releases/download/v7.6.7/YunJing-v7.6.7-win-unpacked-x64.zip",
+        "https://ghfast.top/https://github.com/AYun07/yunjing/releases/download/v7.6.7/YunJing-v7.6.7-win-unpacked-x64.zip",
+        "https://github.com/AYun07/yunjing/releases/download/v7.6.7/YunJing-v7.6.7-win-unpacked-x64.zip"
       ]
     },
     {
-      "name": "YunJing-v7.6.6-Windows-setup-x64.exe",
+      "name": "YunJing-v7.6.7-Windows-setup-x64.exe",
       "kind": "setup",
-      "size": 825346633,
-      "digest": "sha256:4dd1edc9b4bbbe6052dcca7090cbc4e4a2944bf73af3cd4edf9bce7b1d0e0fcc",
-      "browser_download_url": "https://github.com/AYun07/yunjing/releases/download/v7.6.6/YunJing-v7.6.6-Windows-setup-x64.exe",
+      "size": 825349844,
+      "digest": "sha256:74327fb6a265462649d4525232a0840386545b5263f52f65de37dc3e497109af",
+      "browser_download_url": "https://github.com/AYun07/yunjing/releases/download/v7.6.7/YunJing-v7.6.7-Windows-setup-x64.exe",
       "downloadUrls": [
-        "https://ghproxy.net/https://github.com/AYun07/yunjing/releases/download/v7.6.6/YunJing-v7.6.6-Windows-setup-x64.exe",
-        "https://ghfast.top/https://github.com/AYun07/yunjing/releases/download/v7.6.6/YunJing-v7.6.6-Windows-setup-x64.exe",
-        "https://github.com/AYun07/yunjing/releases/download/v7.6.6/YunJing-v7.6.6-Windows-setup-x64.exe"
+        "https://ghproxy.net/https://github.com/AYun07/yunjing/releases/download/v7.6.7/YunJing-v7.6.7-Windows-setup-x64.exe",
+        "https://ghfast.top/https://github.com/AYun07/yunjing/releases/download/v7.6.7/YunJing-v7.6.7-Windows-setup-x64.exe",
+        "https://github.com/AYun07/yunjing/releases/download/v7.6.7/YunJing-v7.6.7-Windows-setup-x64.exe"
       ]
     }
   ]

@@ -351,7 +351,14 @@ const StorySetupWizard = {
                 </select>
                 <div class="wiz-desc" id="wiz_desc_${field}"></div>
                 <textarea id="wiz_custom_${field}" class="wiz-input custom-field-input" rows="${long ? 7 : 3}" maxlength="${long ? 1200 : 400}" style="display:none" placeholder="${ph2 || "✎ 自定义：亲笔书写，写多细 AI 执行多细"}"></textarea>
-            </div>` : "";
+            </div>` : /* v7.6.7 #54：38 界 config 字段深度不一致——此前缺字段的界整个区块直接消失，
+                玩家不知道是「没有这项」还是「没加载出来」。改为兜底区块：说明本界无此设定项，
+                并直接给出亲笔书写入口（不再依赖下拉），跨界体验统一。 */ `
+            <div class="wiz-section">
+                <div class="wiz-label">${num()} ${label} <span class="wiz-hint">（本界暂无预设${label}，可直接亲笔书写）</span></div>
+                <div class="wiz-desc" style="opacity:.75">✎ 这一项本界没有预设选项，写不写都可以；想指定的话直接在下面写。</div>
+                <textarea id="wiz_custom_${field}" class="wiz-input custom-field-input" rows="${long ? 7 : 3}" maxlength="${long ? 1200 : 400}" style="display:block" placeholder="${ph2 || "✎ 自定义：亲笔书写，写多细 AI 执行多细"}"></textarea>
+            </div>`;
     const ph = config.roleplayPlaceholders || {};
     const subIntro = config.roleplayIntro || "自定义身份，踏入原著世界开放漫游 —— 你不是原著主角，而是这个世界里自己的人：AI 主持整个世界，所有原著人物按原著性格与命运行动，你只能凭自己的身份与际遇活出一条路";
     const idPh = ph.identity || "自定义身份详述（家世/师承/技能/财产/目标/秘密/人际关系皆可写）——例：我姓陈，江南基地市旧城区人。父亲是退役军士长，教过我三年军体拳；母亲在武馆街区开小饭馆。白天在训练营做陪练，夜里自学监考资料。拳力已过900公斤，就差神经反应一关。家里欠着债，我必须考上武者——写多细，开局就多细";
@@ -532,7 +539,8 @@ const StorySetupWizard = {
     const selEl = document.getElementById("wiz_" + field);
     const ta = document.getElementById("wiz_custom_" + field);
     if (!ta) return;
-    const isCustom = !!selEl && selEl.value === "custom";
+    /* v7.6.7 #54：本界无预设选项（无 select）时，亲笔框就是唯一入口，保持常显 */
+    const isCustom = !selEl || selEl.value === "custom";
     ta.style.display = isCustom ? "block" : "none";
     if (field === "identity") {
       const bgSec = document.getElementById("wiz_backgroundSection");
@@ -1304,6 +1312,8 @@ const StorySetupWizard = {
       return ta && ta.style.display !== "none" ? ta.value.trim() || "" : "";
     };
     const isCustomSel = (f) => selVal(f) === "custom";
+    /* v7.6.7 #54：缺预设字段的界没有 select 元素（只有常显自定义框） */
+    const hasSel = (f) => !!document.getElementById("wiz_" + f);
     const fwVal = (f) => {
       const selEl = document.getElementById("fw_" + f);
       if (!selEl) return "";
@@ -1395,22 +1405,22 @@ const StorySetupWizard = {
       background: isCustomSel("identity") ? "" : ((_r = document.getElementById("wiz_background")) == null ? void 0 : _r.value.trim()) || "",
       identity: (identity == null ? void 0 : identity.name) || "",
       identityDesc: (identity == null ? void 0 : identity.desc) || "",
-      customIdentity: isCustomSel("identity") ? customText("identity") : "",
+      customIdentity: (!hasSel("identity") || isCustomSel("identity")) ? customText("identity") : "",
       timeline: worldCode.era || "玩家自定世界",
       timelineDesc: "",
-      customTimeline: "",
+      customTimeline: (!hasSel("timeline") || isCustomSel("timeline")) ? customText("timeline") : "",
       aptitude: (aptitude == null ? void 0 : aptitude.name) || "",
       aptitudeDesc: (aptitude == null ? void 0 : aptitude.desc) || "",
-      customAptitude: isCustomSel("aptitude") ? customText("aptitude") : "",
+      customAptitude: (!hasSel("aptitude") || isCustomSel("aptitude")) ? customText("aptitude") : "",
       perspective: (perspective == null ? void 0 : perspective.name) || "",
       perspectiveDesc: (perspective == null ? void 0 : perspective.desc) || "",
-      customPerspective: isCustomSel("perspective") ? customText("perspective") : "",
+      customPerspective: (!hasSel("perspective") || isCustomSel("perspective")) ? customText("perspective") : "",
       style: (style == null ? void 0 : style.name) || "",
       styleDesc: (style == null ? void 0 : style.desc) || "",
-      customStyle: isCustomSel("style") ? customText("style") : "",
+      customStyle: (!hasSel("style") || isCustomSel("style")) ? customText("style") : "",
       scale: scale.name,
       scaleDesc: scale.desc || "",
-      customScale: isCustomSel("scale") ? customText("scale") : "",
+      customScale: (!hasSel("scale") || isCustomSel("scale")) ? customText("scale") : "",
       totalChapters: scale.chapters || 40,
       targetWords: scale.words || 0,
       entryEvent: this.state.opening,

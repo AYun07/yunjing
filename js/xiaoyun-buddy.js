@@ -559,7 +559,8 @@
     function renderList() {
       ul.innerHTML = '';
       var ms = mods();
-      if (!ms.length) ul.appendChild(el('li', null, '<span style="color:#8a84b0">还没有装上模块——让小云造第一个吧。</span>'));
+      /* v7.6.7 #46：空态文案此前紧贴上一区块（模块预览），视觉挤；加留白并弱化句尾 */
+      if (!ms.length) ul.appendChild(el('li', null, '<span style="color:#8a84b0;display:block;padding:10px 4px 2px;">还没有装上模块——点上方「⚡ 让小云开工」造第一个吧。</span>'));
       ms.forEach(function (m, i) {
         var li = el('li');
         li.appendChild(el('b', null, m.name));
