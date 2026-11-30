@@ -432,6 +432,12 @@
                      currentImg: function () { return face().img; } };
   img.src = face().img;
   setTimeout(rotateTips, 900); setInterval(rotateTips, 7000);
+  /* v7.7.0 · P0 修复：gfetch 原是本 IIFE 私有函数，下方「造物工坊」IIFE 的
+     handleErr(自修复) / go.onclick(点开工) 调它时跨 IIFE 解析不到 → 同步抛
+     ReferenceError「gfetch is not defined」，填 key 点开工永久卡"正在开发中"、0 请求。
+     暴露到 window（gfetch 内部走 window.AIGovernor.run 或原生 fetch，本身安全），
+     第二个 IIFE 经全局作用域即可解析到，不再 ReferenceError。 */
+  window.gfetch = gfetch;
 })();
 
 /* ============ 造物工坊：小云独立开发模式 ============ */
