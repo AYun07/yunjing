@@ -350,6 +350,13 @@ const StoryResponseHandler = {
       var listFieldRe = /^\s*(?:[-+•·]|\*(?!\*)|\d+[.、)]|[①-⑩])\s*\*{0,2}[^*\n]{1,80}?\*{0,2}\s*[:：]\s*\S/;
       // B. 无前缀的加粗短键字段行：**键**：值（键≤40字且不含句读/感叹）
       var boldFieldRe = /^\*{1,3}([^*\n]{1,40}?)\*{1,3}\s*[:：]\s*\S/;
+      /* E. v7.7.0 · 裸 emoji 面板标题行（模型漏写 `#` 前缀时整行残留，实测 cthulhu/daoguiyixian）：
+         「📊 世界观状态推演」「⚔️ 战斗结算」「🗺 世界状态」这类。headRe 只认 `#` 开头，
+         裸 emoji 标题判不出 → 玩家正文里残留一句没头没尾的 emoji 短语。
+         保守判定：行首**恰好一个图形 emoji**（可带变体符 \uFE0F）+ 1~24 个**不含句读/冒号**字符到行尾。
+         排除集含句末标点（。！？，；、）与冒号（：:）：正常叙事行末有句读、或行内含「键：值」
+         冒号字段的，一律保留不误删；只剥「行首 emoji + 纯短词组、无标点无冒号」的标题特征。 */
+      var emojiHeadRe = /^\p{Extended_Pictographic}(?:\uFE0F)?\s*[^\n。！？!?，,；;、：:]{1,24}$/u;
       function isPanelField(t) {
         if (listFieldRe.test(t)) return true;
         var m = t.match(boldFieldRe);
@@ -363,6 +370,7 @@ const StoryResponseHandler = {
         if (headRe.test(t)) return false;
         if (tableRe.test(t)) return false;
         if (isPanelField(t)) return false;
+        if (emojiHeadRe.test(t)) return false;
         return true;
       }).join("\n");
     })(body);

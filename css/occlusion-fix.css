@@ -127,3 +127,17 @@ body .input-area { visibility: visible !important; pointer-events: auto !importa
   background-color: rgba(18,16,28,.55) !important;
   border-radius: 9px;
 }
+
+/* ============================================================
+   v7.7.0 右栏「◈ 完整状态栏」标题单行化
+   实测（1440/1280 视口，右栏 277px 宽）：section-title 默认 white-space:normal，
+   「◈ 完整状态栏」文字 + 「⚙ 设置」按钮在窄栏里被撑成 2 行（titleH≈40px），
+   观感像标题竖排/截断。改为 flex 横排：文字与设置按钮同行，标题 nowrap。
+   只调布局，不动 8 套皮肤对 .section-title 的 color/font/border 覆盖。 */
+#yjStatusSection .section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+#yjStatusSection .section-title .yj-st-cog { flex: none; margin-left: auto; }
