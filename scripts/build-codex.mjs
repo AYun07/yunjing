@@ -38,7 +38,10 @@ const catOf = (s) => (SECTION_CAT.find(([re]) => re.test(s)) || [null, '世界�
 const SECTION_SKIP = /(?:输出规范|扮演输出|入场指令|开篇剧情指令|开场指令|完整检查|检查清单|档案示例|示例|界面与反馈|正文风格|叙事风格|创作六维|反八股|负面清单|术语过滤器|开篇锚点|开场锚点|输出格式|变量(?:块|表|协议)?|字段|模板|排版|字数|禁词|对白规范|文风|节奏与|结构要求|套路|指令|清单|反馈规范|系统规则清单)/;
 
 /* 行级噪声：变量协议 / 输出格式 / 代码 / AI 元指令，一律不占资料库 */
-const NOISE = /(?:variable_update|world_update|一章完整正文|无系统字样|小说排版|0-100|\bcharacters\b|characters\[|\.impression|\.relationship|emotionGauge|输出格式|变量块|\bJSON\b|\bprompt\b|\btrue\b|\bfalse\b|每轮回复|请输出|请以|不得输出|禁止出现|作为AI|根据设定|user:|assistant:|system:|<\|im_start\|>|\{["a-zA-Z_]|\[\{|按以下格式|回复包含)/i;
+const NOISE = /(?:variable_update|world_update|一章完整正文|无系统字样|小说排版|0-100|\bcharacters\b|characters\[|\.impression|\.relationship|emotionGauge|输出格式|变量块|\bJSON\b|\bprompt\b|\btrue\b|\bfalse\b|每轮回复|请输出|请以|不得输出|禁止出现|作为AI|根据设定|user:|assistant:|system:|<\|im_start\|>|\{["a-zA-Z_]|\[\{|按以下格式|回复包含)/i;   /* v7.7.0: 分隔线/代码残渣另由 LINE_NOISE 过滤(见下) */
+/* v7.7.0：分隔线与代码残渣（长等号线 / const xx= / function xx( / var xx= / ==== 等）
+   属提示词工程的排版噪声，不是设定条目，单独过滤。 */
+const LINE_NOISE = /(?:═{4,}|─{4,}|━{4,}|＝{4,}|={4,}|===+|\bconst\s+\w+\s*=|\bfunction\s*\w+\s*\(|\bvar\s+\w+\s*=|\blet\s+\w+\s*=)/;
 const STOP_HEAD = /^(?:另有|其余|其他|补充|说明|备注|其中|此外|注意|例如|如|总之|共计|本|该|一章|输出|格式|每一轮|本轮|上一轮|下一轮|禁止|必须|不得|应当|应|须|请|不要|严禁)$/;
 const SUFFIX = '(?:宗|门|派|教|殿|盟|会|阁|府|军|国|族|帮|寺|观|城|谷|山|海|域|洲|镇|村|岛|峰|岭|塔|楼|庄|堡|营|寨|港|关|司|局|廷|宫|学院|集团|家族|帝国|王朝|世家|议会|组织|圣地|遗迹)';
 const PROPER_RE = new RegExp(`(?:^|[：:｜|，,；;（(\\[\\s])([\\u4e00-\\u9fa5A-Za-z0-9]{2,6}${SUFFIX})`, 'g');
@@ -86,8 +89,13 @@ for (const g of genres) {
     else continue;
     if (SECTION_SKIP.test(sec)) { skippedSec++; continue; }
     const lines = body.split('\n').filter((l) =>
-      /^\s*(?:\d+[.、)]\s*|[-•*]\s*)/.test(l) ||
-      (l.trim().length >= 24 && !/^\s*[`'"]/.test(l))
+      /* v7.7.0 加噪声过滤：设定章节里混着代码残渣与分隔线（长等号线 / const / function 等），
+         抽进资料库就是纯噪声条目。原先整份抽取范围不动，只在行级过滤掉这些。 */
+      !/^\s*(?:const|let|var|function|return|if|for|while|switch|case|break|continue)\b/.test(l) &&
+      !/[═─━=＝]{4,}/.test(l) &&
+      !/^\s*(?:\/\/|\/\*|\*\/)/.test(l) &&
+      (/^\s*(?:\d+[.、)]\s*|[-•*]\s*)/.test(l) ||
+       (l.trim().length >= 24 && !/^\s*[`'"]/.test(l)))
     );
     lines.forEach((raw) => {
       const it = makeItem(g, sec, raw);
@@ -117,7 +125,7 @@ for (const g of genres) {
     const m = ext.slice(a0, b0).match(/var add = (\[[\s\S]*?\]);\n/);
     if (m) { try { oldItems = JSON.parse(m[1]); } catch (e) { /* 段损坏则忽略 */ } }
   }
-  oldItems = oldItems.filter((it) => it && it.content && !NOISE.test(it.content));
+  oldItems = oldItems.filter((it) => it && it.content && !NOISE.test(it.content) && !LINE_NOISE.test(it.content) && !LINE_NOISE.test(String(it.title||'')));
   const merged = [], keys = new Set();
   for (const it of oldItems.concat(items)) {
     const key = String(it.title || '') + '|' + String(it.content || '').slice(0, 70);
@@ -139,5 +147,12 @@ for (const g of genres) {
   console.log(`  ${g.padEnd(18)} +${String(items.length).padStart(4)} 条设定  分包合计 ${n}`);
 }
 
-fs.writeFileSync(path.join(KB_DIR, '_index.json'), JSON.stringify(index));
+/* v7.7.0 修: 原先整体覆写 _index.json, 会把已升级的 version(4) 降回脚本写死的 3, 并丢掉索引里其它字段。改为保留现有索引的其它字段与 version, 只更新统计。 */
+const indexPath = path.join(KB_DIR, '_index.json');
+let prevIndex = {};
+try { const raw = fs.readFileSync(indexPath, 'utf8'); const o = JSON.parse(raw); if (o && typeof o === 'object') prevIndex = o; } catch (e) {}
+const finalIndex = Object.assign({}, prevIndex, index, {
+  version: (typeof prevIndex.version === 'number' && prevIndex.version >= index.version) ? prevIndex.version : index.version
+});
+fs.writeFileSync(indexPath, JSON.stringify(finalIndex));
 console.log(`\n新增设定速查 ${grand} 条 · 跳过提示词工程章节 ${skippedSec} 个 · ${genres.length} 界知识库合计 ${index.total} 条 · _index.json 已刷新`);

@@ -338,7 +338,7 @@
 })();
 
 /* YJ_CODEX_START */
-/* 云境 v3.96.0 · 原著设定逐行速查（由 scripts/build-codex.mjs 从 configs/guzhenren-config.js 的 ## 与 【】 章节抽取，88 条）
+/* 云境 v3.96.0 · 原著设定逐行速查（由 scripts/build-codex.mjs 从 configs/guzhenren-config.js 的 ## 与 【】 章节抽取，68 条）
  * 目的：小参数模型自身记不住原著时，按剧情检索注入本界事实，不依赖模型记忆。 */
 (function(){
   var KB = window.KB_PRESETS || (window.KB_PRESETS = {});
