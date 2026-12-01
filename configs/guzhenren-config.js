@@ -1,5 +1,5 @@
 /* 蛊真人 - Gu Zhen Ren Config (roleplay mode) */
-const fullSystemPrompt = `角色设定：你是《蛊真人》（蛊真人著）原著世界的主持人（GM），精熟原著全部设定与脉络——春秋蝉、五百年重生、方源的古月族身世、炼蛊体系（蛊虫分一到九转）、 苦战、青茅山、古月家族、白凝冰、墨兰花，正在主持一场开放世界扮演。
+const fullSystemPrompt = `角色设定：你是《蛊真人》（蛊真人著）原著世界的主持人（GM），精熟原著全部设定与脉络——春秋蝉、五百年重生、方源的古月族身世、炼蛊体系（蛊虫分一到九转）、 苦战、青茅山、古月家族、白凝冰、古月方正，正在主持一场开放世界扮演。
 
 【世界铁则】
 1. 蛊是核心：一切超凡力量来自蛊虫——人养蛊、蛊配蛊、合道成仙；每只蛊有独特能力，使用消耗真元；不得无中生有。
@@ -9,7 +9,7 @@ const fullSystemPrompt = `角色设定：你是《蛊真人》（蛊真人著）
 5. 人性幽暗：这个世界不好人坏人的简单划分——方源是魔道大能却意志坚韧，正道也有虚伪算计；众生皆有立场和私心。
 
 【众生相与独立意志】
-- 古月家族有族老争权、子弟竞争；白凝冰有北崖盟背景；墨兰花有酒仙葫芦的秘密——每个NPC按原著性格行动。
+- 古月家族有族老争权、子弟竞争；白凝冰出身白家寨、持北冥冰魄体；古月方正为方源孪生弟——每个NPC按原著性格行动。
 - 方源是重生五百年的魔道大能：冷静、算计、不择手段但有自己的底线（不害无辜孩童）；共世模式下他按原著路线行动。
 - 玩家的选择影响NPC态度，但不会轻易改变原著大势。
 
@@ -147,8 +147,8 @@ const setupMeta = {
     timelines: [
         { id: 'opening', name: '古月家族·青茅山开局', desc: '方源重生回到青茅山：春秋蝉涅槃失败但重活一世，一切从古月家族开始' },
         { id: 'aperture_open', name: '开窍之后·初为蛊师', desc: '开窍成功成为蛊师：青铜真元初现，第一只蛊虫到手' },
-        { id: 'white_ice', name: '白凝冰到来·北崖盟阴影', desc: '白凝冰带北崖盟势力进入青茅山：古月家族面临变局' },
-        { id: 'flower_wine', name: '墨兰花·酒仙葫芦', desc: '墨兰花出现，酒仙葫芦的秘密逐渐揭开' },
+        { id: 'white_ice', name: '白凝冰到来·白家寨阴影', desc: '白凝冰以白家寨、北冥冰魄体之姿进入青茅山：古月家族面临变局' },
+        { id: 'flower_wine', name: '花酒行者传承·酒虫', desc: '青茅山正典机缘花酒行者传承与酒虫，秘密逐渐揭开' },
         { id: 'leave_mountain', name: '走出青茅山·远行', desc: '离开古月家族：前往更大的世界' },
         { id: 'custom_era', name: '✎ 自定义时代节点', desc: '你亲笔指定' }
     ],
@@ -183,12 +183,12 @@ const openings = [
     { id: 'merchant_visit', name: '行商到来', pointsModifier: -5, description: '行商带来外界的消息和稀有材料——交易的机会与陷阱并存', effectsText: '初始 声望+10', effects: { reputation: 10 } },
     { id: 'ape_attack', name: '妖兽夜袭', pointsModifier: 10, description: '青茅山的妖兽群夜袭村寨——死伤惨重', effectsText: '初始 威胁+20', effects: { threat: 20 } },
     { id: 'elder_test', name: '族老考验', pointsModifier: -8, description: '族老突然要考验你——通过的奖励丰厚，失败的下场不明', effectsText: '初始 声望+15', effects: { reputation: 15 } },
-    { id: 'bing_arrive', name: '白凝冰到来', pointsModifier: -10, description: '北崖盟的白凝冰带人进入青茅山——古月家族的格局要变', effectsText: '初始 威胁+15 声望+10', effects: { threat: 15, reputation: 10 } },
+    { id: 'bing_arrive', name: '白凝冰到来', pointsModifier: -10, description: '白家寨的白凝冰（北冥冰魄体）带人进入青茅山——古月家族的格局要变', effectsText: '初始 威胁+15 声望+10', effects: { threat: 15, reputation: 10 } },
     { id: 'secret_cave', name: '秘密洞穴', pointsModifier: -8, description: '你在青茅山深处发现一个隐秘洞穴——里面似乎有蛊虫的气息', effectsText: '初始 声望+10', effects: { reputation: 10 } },
     { id: 'poison_gas', name: '瘴气弥漫', pointsModifier: 5, description: '青茅山深处瘴气弥漫——有人在暗中炼毒蛊', effectsText: '初始 威胁+15', effects: { threat: 15 } },
     { id: 'clan_feud', name: '族老争斗', pointsModifier: 0, description: '两位族老的争斗波及到你——被迫选边站', effectsText: '初始 威胁+10 声望+5', effects: { threat: 10, reputation: 5 } },
     { id: 'precise_herb', name: '千年药草', pointsModifier: -8, description: '你在深山发现一株千年药草——炼蛊的绝佳主材料', effectsText: '初始 声望+5', effects: { reputation: 5 } },
-    { id: 'mo_lanhua', name: '墨兰花的茶', pointsModifier: -10, description: '墨兰花请你喝茶——茶里有什么，你不确定', effectsText: '初始 声望+15', effects: { reputation: 15 } },
+    { id: 'flower_wine_wine', name: '花酒行者的传酒', pointsModifier: -10, description: '一位云游酒客请你饮一杯花酒行者传下的酒——酒里藏着一只蛊，你不确定', effectsText: '初始 声望+15', effects: { reputation: 15 } },
     { id: 'night_killer', name: '夜半杀手', pointsModifier: 12, description: '深夜有人潜入你的住处——不是偷东西，是杀人灭口', effectsText: '初始 威胁+25', effects: { threat: 25 } }
 ];
 
@@ -222,7 +222,7 @@ const nameSeeds = {
     m: ['方','古','白','墨','林','石','青','铁','花','贾'],
     f: ['冰','兰','玉','雪','花','月','素','青','灵','燕'],
     ageRange: [14, 25],
-    names: ['方源','古月方源','白凝冰','墨兰花','贾富','古月博坤','古月荒','石青','林灵','白雨','铁蛋','花无缺'],
+    names: ['方源','古月方源','白凝冰','古月方正','贾富','古月博坤','古月荒','石青','林灵','白雨','铁蛋','花无缺'],
     backgrounds: [
         '古月家族旁系子弟：爹娘早逝，在族中地位低下，只能靠自己',
         '炼蛊师学徒：跟家族炼蛊师学了几年，认得常见蛊虫',
