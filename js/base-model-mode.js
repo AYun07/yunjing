@@ -282,6 +282,19 @@
     if (!isLite()) return cfg; // full 档尊重用户设定，不锁
     const c = Object.assign({}, cfg);
     if (typeof c.temperature !== 'number' || c.temperature > 0.75) c.temperature = 0.75;
+    /* v7.7.0 · 尊重玩家显式设定：玩家开「尊重模型上限设定」开关时，不再把 maxTokens
+       死锁在 8k——按 contextWindow 的 1/3 给输出上限（给输入留余量），玩家填的大输出
+       真正生效，解决「填了大窗口仍被压到 8k/2k → 动不动截断」。没开则走下方保守安全锁
+       （小模型默认保护，不变）。 */
+    try {
+      if (localStorage.getItem('yjRespectModelLimits') === '1') {
+        var ctxW = (window.PromptBudget && window.PromptBudget.ctxTokens && window.PromptBudget.ctxTokens()) || Number(c.contextWindow || 0);
+        var cap = ctxW > 0 ? Math.max(8000, Math.floor(ctxW * 0.33)) : 8000;
+        c.maxTokens = Math.max(1000, Math.min(Number(c.maxTokens) || cap, cap));
+        /* 尊重档不再进下方 tiny/small 的微压（那是给"没填窗口的小模型"的保守值） */
+        return c;
+      }
+    } catch (e) { /* 读开关失败则回落到保守锁 */ }
     if (!c.maxTokens || c.maxTokens > 8000) c.maxTokens = 8000;
     /* v4.01.0 8K 档输出上限按实测重定。
        上一版压到 1400，理由是「输入 6300 字符已占七成窗口」——但实测发现更糟：
@@ -352,6 +365,10 @@
      折中：按 "##" 分段，每段保「段标题 + 首句 + 所有铁律句」，把 8k 字压到 2.5k 字左右，
      信息密度保住，字数砍掉七成。段落顺序与原文一致，模型仍能建立结构感。 */
   const MUST_RE = /铁律|禁止|不得|严禁|切勿|必须|不可|唯一|绝不|不是|禁止|勿|切勿|只有|方能/;
+  /* v7.7.0 · 破限/尺度强化：低配档压缩此前把「内容尺度」「破限模式」「不可越过的底线」
+     这几块当普通段压掉了 → 模型收不到破限指令，"开了破限/成人档却没用"。
+     这几块本身很短(几十~几百字)，整段原样保留，确保破限/尺度/底线在任何档位都生效。 */
+  const SCALE_KEEP_RE = /破限模式|内容尺度|不可越过的底线|成人向|露骨|成人/;
   function compactSystemPrompt(text, budget) {
     var src = String(text || '');
     if (!src) return '';
@@ -361,11 +378,26 @@
     var parts = src.split(/\n(?=##\s)/);
     if (parts.length < 3) parts = src.split(/\n(?=【)/);
     if (parts.length < 3) parts = src.split(/\n{2,}/);
+    /* v7.7.0 必保留块(尺度/破限/底线)整段原样保留, 优先占预算; 其余块走逐句压缩 */
+    var mustKeep = [], others = [];
+    for (var k = 0; k < parts.length; k++) {
+      var _b = parts[k].trim();
+      if (!_b) continue;
+      if (SCALE_KEEP_RE.test(_b)) mustKeep.push(_b); else others.push(_b);
+    }
     var out = [];
     var used = 0;
-    for (var i = 0; i < parts.length; i++) {
-      var block = parts[i].trim();
-      if (!block) continue;
+    /* 先塞必保留块(整段, 不筛句), 超预算的底线块也优先保(安全底线不可丢) */
+    for (var mi = 0; mi < mustKeep.length; mi++) {
+      var seg2 = mustKeep[mi];
+      var remain2 = B - used;
+      if (seg2.length > remain2) seg2 = seg2.slice(0, Math.max(0, remain2));
+      if (seg2) { out.push(seg2); used += seg2.length + 1; }
+      if (used >= B) break;
+    }
+    if (used < B) {
+      for (var i = 0; i < others.length; i++) {
+      var block = others[i];
       var lines = block.split('\n');
       var headLine = lines.length && /^(#|【)/.test(lines[0].trim()) ? lines[0].trim() : '';
       var body = headLine ? lines.slice(1).join('\n') : block;
@@ -387,6 +419,7 @@
       out.push(seg);
       used += seg.length + 1;
       if (used >= B) break;
+      }
     }
     var res = out.join('\n');
     return res || src.slice(0, B);

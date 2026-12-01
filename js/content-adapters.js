@@ -17,7 +17,7 @@
   var KINDS = {
     dlc:       { label: 'DLC',       ls: [/^storyDLC_/i, /^yunjing.*dlc/i, /^DLC/i, /^yj_.*dlc/i] },
     plugin:    { label: '插件',       ls: [/^yunjing.*plugin/i, /^yj_.*plugin/i, /^plugin/i] },
-    tool:      { label: '小云工具',   ls: [/^yj_.*tool/i, /^yunjing.*tool/i, /^moTool/i] },
+    tool:      { label: '小云工具',   ls: [/^yj_.*tool/i, /^yunjing.*tool/i, /^moTool/i, /^xy_modules$/i] },
     save:      { label: '存档',       ls: [/^storySave_/i, /^yunjingSave/i, /^saveSlot/i], sensitive: true },
     preset:    { label: '预设',       ls: [/^yunjing.*[Pp]reset/i, /^yj_.*preset/i, /^yunqi.*preset/i, /^statusPreset/i] },
     worldbook: { label: '世界书',     ls: [/^storyKB/i, /^yunjing.*[Kk][Bb]/i, /^yj_.*(worldbook|kb)/i, /^worldExt/i] },

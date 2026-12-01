@@ -548,6 +548,15 @@ const StoryResponseHandler = {
         }
         continue;
       }
+      /* v7.7.0 · 思维链强化：模型(如 agnes-3.0-flash)常直接以中文推理口癖开头
+         （"让我想想…/首先/接下来/我注意到/我分析"），不带 "Thinking process" 标记,
+         旧版起点判不出 → 整段裸思维链漏进正文。这里把「行首中文口癖 + 短 + 无句末标点」
+         也纳入 inChain 起点（保守：对白"让我看看"带句读/较长不触发, 不误伤叙事）。 */
+      if (!inChain && /^\s*(?:让我想想|让我来|让我先|让我分析|让我梳理|首先我来|首先我先|我注意到|我意识到|我分析|我决定|我推断|我需要先|我需要再|先来分析|分析一下接下来|接下来我将|好的[，,]?让我)/.test(trimmed)
+          && trimmed.length <= 60 && !/[。！？…]["'”]$/ .test(trimmed)) {
+        inChain = true;
+        continue;
+      }
       if (inChain) {
         /* 思维链特征行 → 继续剥 */
         if (this._isThinkingLine(trimmed)) continue;

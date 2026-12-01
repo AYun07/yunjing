@@ -591,11 +591,14 @@
         if (window.showToast) window.showToast('先写下你想要的小工具，再让小云开工', 'info');
         return;
       }
-      /* v7.6.6：点下去的瞬间就给一条可见反馈，无 key 时明确说将用内置模板，
-         避免玩家在生成成功前以为按钮没反应。 */
-      if (window.showToast) window.showToast('小云开工中…（未填模型 Key 将用内置模板演示）', 'info');
-      go.disabled = true; st.className = 'status'; st.textContent = '小云正在开发中：分析需求 → 设计界面 → 编写代码…';
+      /* v7.7.0 后台化：点开工不再锁死界面（去掉 go.disabled=true），玩家可继续游玩；
+         LLM 在后台生成，完成时弹醒目弹窗提醒（notifyDone）。用 DEV.busy 防重复点，
+         整页不被锁死——玩家点了可去创作室继续玩，做好了小云弹窗叫你回来收。 */
+      if (DEV.busy) { if (window.showToast) window.showToast('小云还在后台做一个，做好会弹窗提醒你', 'info'); return; }
+      DEV.busy = true;
       saveCfg({ u: inU.value.trim(), m: inM.value.trim(), k: inK.value.trim() });
+      st.className = 'status';
+      st.innerHTML = '⚡ 小云正在后台开发：分析需求 → 设计界面 → 编写代码… 完成会弹窗提醒你 · <a href="studio.html" style="color:#b9c0ff">先去创作室玩 →</a>';
       var key = inK.value.trim(), base = inU.value.trim(), model = inM.value.trim();
       curAPI = (key && base) ? { key: key, base: base, model: model } : null;
       if (key && base) {
@@ -634,6 +637,46 @@
           st.textContent = demoMode ? '✅ 做好了（内置模板演示）——接入 AI 后就能按你的想法自由创作' : '✅ 做好了，运行正常——可以装进大厅或导出保存';
         }
       }, 2200);
+      /* v7.7.0 后台化收尾：生成完成 → 弹醒目提醒弹窗（玩家可能在别处游玩，做完了主动叫回来收） */
+      notifyDone(lastName, demoMode);
+    }
+    /* v7.7.0 · 后台生成完成弹窗：不锁界面，做好后主动提醒玩家来收模块。
+       玩家点开工后可去创作室继续玩，完成时此弹窗弹出（含"查看/装进大厅"入口），
+       12 秒不处理自动收起，不打断游玩。 */
+    function notifyDone(name, demoMode) {
+      function escHtml(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+      var old = document.getElementById('xyDoneModal');
+      if (old) { old.parentNode.removeChild(old); }
+      var m = document.createElement('div');
+      m.id = 'xyDoneModal';
+      m.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(10,8,20,.42);display:flex;align-items:flex-end;justify-content:center;padding:24px;box-sizing:border-box';
+      var card = el('div', null,
+        '<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">' +
+          '<span style="font-size:30px">✅</span>' +
+          '<b style="font-size:16px;color:#efeaf8">' + (demoMode ? '小云演示模块做好了' : '小云把模块做好啦') + '：「' + escHtml(name) + '」</b>' +
+        '</div>' +
+        '<div style="font-size:13px;color:#c9c2e8;margin-bottom:14px;line-height:1.6">' +
+          (demoMode ? '这是内置演示（未填模型 Key）。填上你自己的 API 就能按你的想法真生成。' : '已调你配的模型生成，可装进大厅随时运行，或导出到文件夹。') +
+        '</div>' +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+          '<button id="xyDoneView" style="cursor:pointer;border:1px solid var(--gold,#e4c874);background:var(--gold,#e4c874);color:#1a1530;font-weight:700;border-radius:9px;padding:8px 16px">查看模块</button>' +
+          '<button id="xyDoneMount" style="cursor:pointer;border:1px solid rgba(233,223,196,.5);background:transparent;color:#e9dfc4;border-radius:9px;padding:8px 16px">装进大厅</button>' +
+          '<button id="xyDoneClose" style="cursor:pointer;border:1px solid rgba(233,223,196,.3);background:transparent;color:#9a94c0;border-radius:9px;padding:8px 16px">收起</button>' +
+        '</div>');
+      m.appendChild(card);
+      document.body.appendChild(m);
+      function close() { if (document.getElementById('xyDoneModal')) document.getElementById('xyDoneModal').remove(); }
+      function goView() {
+        /* 定位到模块预览区(作用域内的 prev, class='prev') */
+        if (prev && prev.scrollIntoView) prev.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        close();
+      }
+      document.getElementById('xyDoneView').onclick = goView;
+      document.getElementById('xyDoneMount').onclick = function () { bMount.onclick(); goView(); };
+      document.getElementById('xyDoneClose').onclick = close;
+      m.onclick = function (e) { if (e.target === m) close(); };
+      clearTimeout(DEV.modalT);
+      DEV.modalT = setTimeout(close, 12000);
     }
     bMount.onclick = function () {
       if (!DEV.html) return;

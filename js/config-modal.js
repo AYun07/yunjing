@@ -505,6 +505,14 @@ const ConfigModal = {
                                 <input id="cfg_contextWindow" type="number" min="2000" max="2000000" placeholder="默认 1048576（1M）；低端模型填 8192 / 16384 / 32768" title="模型单次请求可容纳的总 token 数。主流长上下文模型默认 1048576（1M）；8K/16K 等低端模型云境会自动缩放提示词预算">
                                 <div class="form-tip">主流模型默认 1M 上下文；8K/16K 等低端模型会自动下调预算，避免爆窗。留空则按模型名自动推断，推断不出按保守档处理。</div>
                             </div>
+                            <!-- v7.7.0 尊重玩家上限设定：解决"填了大窗口/大输出仍被安全锁压死→动不动截断" -->
+                            <label class="check-row" style="margin:10px 0">
+                                <input type="checkbox" id="cfg_respectLimits">
+                                <div>
+                                    <b>尊重我填的模型上限（不自动压死输出）</b>
+                                    <i style="display:block;margin-top:2px">开启后：按你填的上下文窗口给足输出上限（约窗口的 1/3 留作输出），不再把大模型的输出死锁在 8k / 2k。适合你清楚自己模型真实能力、嫌正文老被截断的情况；关闭则对没标窗口的小模型保持保守保护（防爆窗）。</i>
+                                </div>
+                            </label>
                             <label class="check-row">
                                 <input type="checkbox" id="cfg_stream" checked>
                                 <b>流式输出</b><i>推荐开启：边生成边显示，长正文不超时；「假流式」中转模型必须开启。个别老接口不兼容时可关闭</i>
@@ -1270,6 +1278,14 @@ const ConfigModal = {
     document.getElementById("dw_provider").addEventListener("change", () => this.onProviderChange("dw"));
     document.getElementById("va_provider").addEventListener("change", () => this.onProviderChange("va"));
     document.getElementById("img_provider").addEventListener("change", () => this.onImgProviderChange());
+    /* v7.7.0 尊重模型上限开关：独立全局键(非 storyApiConfig), 改动即存, 下次生成生效 */
+    try {
+      var rlCb = document.getElementById("cfg_respectLimits");
+      if (rlCb) rlCb.addEventListener("change", () => {
+        try { if (rlCb.checked) localStorage.setItem("yjRespectModelLimits", "1"); else localStorage.removeItem("yjRespectModelLimits"); } catch(e){}
+        window.showToast?.(rlCb.checked ? "已开启：按你填的窗口给足输出上限" : "已关闭：小模型保守保护", rlCb.checked ? "success" : "info");
+      });
+    } catch (e) {}
     const csCb = document.getElementById("cs_adultConfirm");
     if (csCb) {
       csCb.addEventListener("change", () => {
@@ -3288,6 +3304,8 @@ const ConfigModal = {
       }
     } catch(e){console.warn("[swallowed] config-modal",e)}
     document.getElementById("cfg_stream").checked = c.stream !== false;
+    /* v7.7.0 尊重模型上限开关回填（独立全局键 yjRespectModelLimits，默认关=小模型保守保护） */
+    try { var _rl = document.getElementById("cfg_respectLimits"); if (_rl) _rl.checked = localStorage.getItem("yjRespectModelLimits") === "1"; } catch(e){}
     /* v3.55.11 模型能力档位回填（apiConfig 优先，其次 localStorage；默认 auto） */
     const tierVal = (typeof c.baseModelMode === 'string' && (c.baseModelMode === 'auto' || c.baseModelMode === 'lite' || c.baseModelMode === 'full')) ? c.baseModelMode : (window.BaseModelMode && BaseModelMode.getTier ? BaseModelMode.getTier() : 'auto');
     document.getElementById("cfg_baseMode").value = tierVal;
