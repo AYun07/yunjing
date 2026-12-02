@@ -1,0 +1,49 @@
+E:\work Buddy workspace\yunjing-v769\docs\qa-visual-report\g1-harness.py:122: SyntaxWarning: invalid escape sequence '\/'
+  TURN_CHECK_JS = """(g) => {
+[server] 8911 already up
+== scifi ==
+   [scifi] opening sent, waiting...
+   [scifi] opening ok=True
+   [scifi] atlas ensure=True
+   [scifi] atlas open=True
+   [scifi] turn 1 sending...
+   [scifi] turn 2 sending...
+   [scifi] turn 3 sending...
+   scifi: status=world_timeout jsErr=0 dead=0 turns=[None, None, None] elapsed=1500.2s
+== wuxia ==
+Traceback (most recent call last):
+  File "E:\work Buddy workspace\yunjing-v769\docs\qa-visual-report\g1-harness.py", line 599, in <module>
+    asyncio.run(main())
+  File "C:\Program Files\Python312\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python312\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python312\Lib\asyncio\base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "E:\work Buddy workspace\yunjing-v769\docs\qa-visual-report\g1-harness.py", line 575, in main
+    r = await asyncio.wait_for(test_world(browser, g), timeout=480)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python312\Lib\asyncio\tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "E:\work Buddy workspace\yunjing-v769\docs\qa-visual-report\g1-harness.py", line 281, in test_world
+    await pg.screenshot(path=str(s1a), full_page=False)
+  File "C:\Users\13011\AppData\Roaming\Python\Python312\site-packages\playwright\async_api\_generated.py", line 10842, in screenshot
+    await self._impl_obj.screenshot(
+  File "C:\Users\13011\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_page.py", line 828, in screenshot
+    encoded_binary = await self._channel.send(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\13011\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\13011\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Page.screenshot: Timeout 30000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+  - fonts loaded
+

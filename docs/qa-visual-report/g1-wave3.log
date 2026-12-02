@@ -1,0 +1,19 @@
+E:\work Buddy workspace\yunjing-v769\docs\qa-visual-report\g1-harness.py:126: SyntaxWarning: invalid escape sequence '\/'
+  TURN_CHECK_JS = """(g) => {
+[server] 8911 already up
+== doupocangqiong ==
+   [doupocangqiong] browser dead, relaunching
+   [doupocangqiong] browser dead, relaunching
+   [doupocangqiong] browser dead, relaunching
+   [doupocangqiong] opening sent, waiting...
+   [doupocangqiong] opening ok=True
+   [doupocangqiong] atlas ensure=True
+   [doupocangqiong] atlas open=True
+   [doupocangqiong] turn 1 sending...
+   [doupocangqiong] turn 2 sending...
+   [doupocangqiong] turn 3 sending...
+   doupocangqiong: status=ok jsErr=0 dead=1 turns=['ok', 'ok', 'ok'] elapsed=639.3s
+== wanmeishijie ==
+   [wanmeishijie] browser dead, relaunching
+   [wanmeishijie] browser dead, relaunching
+   [wanmeishijie] browser dead, relaunching

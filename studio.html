@@ -210,9 +210,9 @@
              另有 Esc 关闭，故标 aria-hidden。 -->
         <div id="ssPanelBadge" style="display:none" onclick="if(window.SceneState)SceneState.open()" role="button" tabindex="0" aria-label="打开舞台状态面板" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();if(window.SceneState)SceneState.open();}"></div>
             <div class="panel-utils">
-                <button class="btn-ghost" onclick="if(window.StoryInput)StoryInput.exportSave()">导出存档</button>
-                <button class="btn-ghost" onclick="document.getElementById('importFile').click()">导入存档</button>
-                <button class="btn-ghost danger" onclick="if(window.StoryInput)StoryInput.restart()">重新开篇</button>
+                <button class="btn-ghost" onclick="if(window.StoryInput)StoryInput.exportSave();else window.showToast&&showToast('模块加载中，请稍候再点','info')">导出存档</button>
+                <button class="btn-ghost" onclick="if(window.StoryInput)document.getElementById('importFile').click();else window.showToast&&showToast('模块加载中，请稍候再点','info')">导入存档</button>
+                <button class="btn-ghost danger" onclick="if(window.StoryInput)StoryInput.restart();else window.showToast&&showToast('模块加载中，请稍候再点','info')">重新开篇</button>
                 <input type="file" id="importFile" accept=".json" style="display:none" onchange="if(window.StoryInput)StoryInput.importSave(this.files[0])">
             </div>
         </div>
