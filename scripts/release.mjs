@@ -152,6 +152,11 @@ if (DRY) { console.log('[dry] 到此为止，未提交未推送'); process.exit(
 
 /* ---------- 4. 提交 / 打标签 / 推送 ---------- */
 sh('git add -A');
+/* v7.7.0 纯净发布：add -A 后强制把开发残留目录从“本次提交的树”里剔除，
+   使 GitHub 自动生成的 Source code (zip) 完整包不含历史版本快照 / 备份 / 测试残留。
+   --ignore-unmatch 保证这些目录未入库时幂等不报错；--cached 不删本地文件。
+   （与 .gitignore 的 /versions/、/docs/qa-visual-report/、_bak_* 等规则互为双保险。） */
+sh("git rm -q --cached --ignore-unmatch -r -- 'versions' 'docs/qa-visual-report' '.codebuddy' '_bak_*' '_legacy*' 2>/dev/null || true");
 sh(`git commit -q -m "release: v${nextVer} ${(title || '').replace(/"/g, "'")}"`);
 sh(`git tag -f ${tag}`);
 const remote = TOKEN ? `https://x-access-token:${TOKEN}@github.com/${REPO}.git` : 'origin';

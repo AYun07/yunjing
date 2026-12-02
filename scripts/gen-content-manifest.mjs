@@ -31,10 +31,13 @@ const INCLUDE_EXT = new Set([
 ]);
 
 // 排除的目录片段（大小写不敏感匹配路径任意层级）
+// v7.7.0 纯净发布：versions/(历史版本快照) 与 docs/qa-visual-report/(测试报告) 不再入库/分发，
+// 热更清单也不得再列出它们（否则客户端去 CDN 拉这些路径会 404）。
 const EXCLUDE_DIRS = [
   'node_modules', '.git', '_bak', 'shots', 'dist', 'build',
   'client', 'scripts', 'tools', 'test', 'tests', 'docs-src',
-  '.codebuddy', '__pycache__', 'vendor'
+  '.codebuddy', '__pycache__', 'vendor',
+  'versions', 'qa-visual-report'
 ];
 // 排除的单个文件（构建清单本身、私密文件、备份）
 const EXCLUDE_FILES = new Set([

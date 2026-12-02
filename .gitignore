@@ -98,3 +98,19 @@ client/electron/build/
 # 这两份是运行时 loadOne / plugin-runtime 真实依赖，必须进仓库并经 CDN 分发。
 !js/kb/_common.js
 !js/kb/_index.json
+
+# ===== v7.7.0 纯净发布：历史快照 / 备份 / 测试残留 / scratch 一律不随发布包分发 =====
+# 历史版本目录（v4.45.0…v7.0.4 快照、_reports、_legacy-screenshots）仅本地留证，不进 Release 源码包。
+# 根锚定（/versions/）避免误伤任何运行时可能出现的同名子目录。
+/versions/
+# 测试 / 视觉验收报告（本地留证，不随包分发）
+/docs/qa-visual-report/
+# 根级备份 / legacy / 旧截图残留
+/_bak_*/
+/_legacy*/
+/_legacy-screenshots/
+/_reports/
+# 慢推 / 探针日志等 scratch（补齐 _*.log，_*.sh 此前漏了）
+_slowpush*
+_*.log
+_*.sh

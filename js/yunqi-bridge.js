@@ -13,7 +13,10 @@
 (function () {
   'use strict';
 
-  var PREFIX = '📕文风·';
+  /* v7.7.0：预设文风块实际前缀是「🎨文风·」（此前误写「📕文风·」，索引恒 0 → 面板「共 0 档」）。
+     且这 15 个 🎨文风· 块都是「通用块」——名字里没有全角｜的世界分档，需回落到它们。 */
+  var PREFIX = '🎨文风·';
+  var GENERIC_KEY = '*'; /* 通用文风块的索引键：所有世界共用 */
 
   /**
    * 出厂默认开着、但与云境语境冲突 → 渲染时关掉（预设原文一字不动，只翻开关）。
@@ -153,7 +156,12 @@
       if (name.indexOf(PREFIX) !== 0) return;
       var rest = name.slice(PREFIX.length);
       var i = rest.indexOf('｜');
-      if (i < 0) return;
+      if (i < 0) {
+        /* v7.7.0 通用文风块：名字没有「｜」世界分档（如 🎨文风·武侠仙侠）。
+           归到 GENERIC_KEY，供「无专属世界分档」时回落。 */
+        (_index[GENERIC_KEY] = _index[GENERIC_KEY] || []).push(rest);
+        return;
+      }
       var world = rest.slice(0, i);
       var pick = rest.slice(i + 1);
       (_index[world] = _index[world] || []).push(pick);
@@ -174,45 +182,61 @@
   }
 
   /**
-   * 解析当前应启用的文风块名。
-   * 优先级：玩家显式选的 setup.style → 该世界第一档（推荐档）
+   * v7.7.0 文风块来源解析：
+   *  · 某世界有「｜」专属分档 → 用专属档（key=world，generic=false）；
+   *  · 无专属分档 → 回落到通用 🎨文风· 块（index 的 GENERIC_KEY 桶，generic=true）。
+   * picks 为「块名」：专属档是档位短名（配合 world 拼全名），通用块是完整 style 名。
+   */
+  function effectiveStyle(world) {
+    var idx = index();
+    var specific = idx[world] || [];
+    if (specific.length) return { key: world, generic: false, picks: specific };
+    var generic = idx[GENERIC_KEY] || [];
+    return { key: GENERIC_KEY, generic: generic.length > 0, picks: generic };
+  }
+
+  /**
+   * 解析当前应启用的文风块名（返回值即「完整块名」，可直接作 override key）。
+   * 优先级：玩家显式选的 setup.style → 命中的档 → 该来源第一档（默认/推荐档）。
    */
   function resolveStyleBlock() {
     var world = worldName();
     if (!world) return '';
-    var picks = index()[world] || [];
+    var es = effectiveStyle(world);
+    var picks = es.picks;
     if (!picks.length) {
-      /* v4.11.0 内置兜底：预设未为各世界分档文风时，用云境内置「本世界文风适配」，
-         保证 38 界全部有文风档（此前 38/38 空属预设数据源特性，非代码缺陷）。 */
+      /* 内置兜底：连通用 🎨文风· 块都没有时，才用云境内置「本世界文风适配」。 */
       if (BUILTIN_STYLE[world]) return 'BUILTIN:' + world;
       return '';
     }
+    /* 通用块没有「｜」世界分档，完整块名 = PREFIX + style；专属档 = PREFIX + world + ｜ + pick */
+    function fullBlock(pick) { return es.generic ? (PREFIX + pick) : (PREFIX + world + '｜' + pick); }
 
     var setup = window.storyFramework && window.storyFramework.storyState && window.storyFramework.storyState.setup;
     var want = (setup && setup.style) || '';
 
     // 1) 完全同名
-    if (want && picks.indexOf(want) >= 0) return PREFIX + world + '｜' + want;
+    if (want && picks.indexOf(want) >= 0) return fullBlock(want);
 
     // 2) setup.style 是「名字（描述）」形式，剥离括号后再比
     var bare = want.replace(/[（(].*?[)）]\s*$/, '').trim();
-    if (bare && picks.indexOf(bare) >= 0) return PREFIX + world + '｜' + bare;
+    if (bare && picks.indexOf(bare) >= 0) return fullBlock(bare);
 
     // 3) 包含匹配（玩家选「原著文风」→ 命中「原著文风·xxx（推荐）」）
     if (bare) {
       for (var i = 0; i < picks.length; i++) {
         if (picks[i].indexOf(bare) === 0 || bare.indexOf(picks[i]) === 0) {
-          return PREFIX + world + '｜' + picks[i];
+          return fullBlock(picks[i]);
         }
       }
       // 4) 关键词命中（如 style 含「恐怖」）
       for (var j = 0; j < picks.length; j++) {
-        if (picks[j].indexOf(bare) >= 0) return PREFIX + world + '｜' + picks[j];
+        if (picks[j].indexOf(bare) >= 0) return fullBlock(picks[j]);
       }
     }
 
-    // 5) 兜底：该世界第一档（约定第一档是「推荐」）
-    return PREFIX + world + '｜' + picks[0];
+    // 5) 兜底：该来源第一档（通用块第一档 = 预设默认档「白描写实（默认）」）
+    return fullBlock(picks[0]);
   }
 
   /**
@@ -350,15 +374,19 @@
     return { system: parts.join('\n\n'), vars: vars, included: included };
   }
 
-  /** 当前世界的档位列表（供 UI 下拉） */
+  /** 当前世界的档位列表（供 UI 下拉）
+   *  v7.7.0：无「｜」专属分档时回落通用 🎨文风· 块，面板不再「共 0 档」。 */
   function listStyles(world) {
     var w = world || worldName();
-    return (index()[w] || []).slice();
+    if (!w) return [];
+    return effectiveStyle(w).picks.slice();
   }
 
-  /** 列出所有世界的名字（调试/UI 用） */
+  /** 列出所有世界的名字（调试/UI 用；排除通用桶 '*'） */
   function listWorlds() {
-    return Object.keys(index());
+    var keys = Object.keys(index());
+    keys.splice(keys.indexOf(GENERIC_KEY), 1);
+    return keys;
   }
 
   window.YunqiPresetBridge = {

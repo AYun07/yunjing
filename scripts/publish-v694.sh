@@ -21,9 +21,19 @@ REPO="AYun07/yunjing"
 TAG="v6.9.4"
 API="https://api.github.com"
 
-echo "=== 1. 暂存全部源码（含此前未跟踪的封面动画/社区/css/js）==="
+echo "=== 1. 暂存源码（纯净发布：剔除历史版本/备份/测试残留，不打进 Release）==="
+# v7.7.0 纯净发布修复：以前 `git add -A` 会把 versions/(历史快照)、docs/qa-visual-report/、
+# .codebuddy/、根级 _bak_*/_legacy*/_slowpush* 等开发残留一并暂存，导致 GitHub 自动生成的
+# “Source code (zip)” 完整包里混着旧版本。现在：先 add -A，再把这些目录从索引里强制剔除。
+# （.gitignore 已忽略它们；此处 git reset / git rm --cached 是双保险，防止尚未 untrack 的历史跟踪被 add -A 带进提交。）
 git add -A
+# 双保险：无论本地 .gitignore 是否完整，强制把开发残留目录从“本次提交的树”里剔除，
+# 使 GitHub 自动生成的 Source code (zip) 完整包不含旧版本快照。
+# git rm --cached 不删本地文件；--ignore-unmatch 保证目录已不在跟踪时幂等不报错。
+git rm -q --cached --ignore-unmatch -r -- \
+  'versions' 'docs/qa-visual-report' '.codebuddy' '_bak_*' '_legacy*' 2>/dev/null || true
 echo "暂存文件数: $(git diff --cached --name-only | wc -l)"
+echo "本次提交树中残留开发目录(必须为 0): $(git diff --cached --name-only | grep -Ec '^(versions/|docs/qa-visual-report/|\.codebuddy/)' || true)"
 
 echo "=== 2. 提交 ==="
 git -c user.name="yunjing" -c user.email="yunjing@local" commit -q -m "release: v6.9.4 电影片头 + 横竖封面 + 五方式分发" || echo "（无新变更或已提交）"
