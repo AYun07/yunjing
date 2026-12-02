@@ -278,9 +278,9 @@
             .tag-filter { font-size: 10.5px; padding: 4px 11px; }
         }
     </style>
-    <link rel="stylesheet" href="../css/yunjing-theme.css?v=7.6.9">
-  <link rel="stylesheet" href="../css/desktop-shell.css?v=7.6.9">
-  <script src="../js/desktop-shell.js?v=7.6.9"></script>
+    <link rel="stylesheet" href="../css/yunjing-theme.css?v=7.7.0">
+  <link rel="stylesheet" href="../css/desktop-shell.css?v=7.7.0">
+  <script src="../js/desktop-shell.js?v=7.7.0"></script>
 </head>
 
 <body class="page-changelog">
@@ -317,11 +317,24 @@
         <div class="log-empty" id="logEmpty">此标签下暂无版本记录</div>
 
         <!-- ==================== 版本条目（新→旧） ==================== -->
-                        <article class="log-entry" data-tags="版本 发布 修复 实测" style="--entry-hue:#4a7ac0;">
+            <article class="log-entry" data-tags="版本 发布 世界 稳定" style="--entry-hue:#4a7ac0;">
+            <div class="entry-head">
+                <span class="entry-ver">v7.7.0</span>
+                <span class="entry-date">2026-12-02</span>
+                <span class="entry-badge new">当前版本</span>
+            </div>
+            <h3 class="entry-title">寰宇纪元世界框架重构：六区服贯通、地图完善与数值卡死引擎 + 小云后台化与二创对接 + 全量 QA 修复</h3>
+            <p class="entry-lead">v7.6.9 之后的累积批次：寰宇纪元六大区六本/圣堂框架重构并贯通统一度量衡，地图六区服 216 点位分层、区服独特命名、数值卡死引擎与 40 界资料库审计纠错；小云后台化+弹窗、二创对接、破限/思维链强化、截断可调；QA 41 界测试 P2 缺陷修复；版本号 7.6.9 → 7.7.0 单一来源同步。</p>
+            <div class="ver-diff">
+                <div><b>寰宇纪元框架重构</b>：六大区六本/圣堂全面丰富，六区服贯通 + 统一度量衡；地图六区服 216 点位与层级分层，区服独特命名，数值卡死引擎，40 界资料库审计纠错。</div>
+                <div><b>小云体验</b>：小云后台化 + 弹窗，二创对接，破限强化、思维链强化、截断可调；P0 修复造物工坊「填 key 点开工」卡死（暴露跨 IIFE 的 gfetch）。</div>
+                <div><b>稳定收尾</b>：裸 emoji 面板标题通用剥离、右栏状态栏标题单行化、QA 41 界测试 P2 缺陷修复与 QA 报告入库；CI 七道闸全绿后合并推出。</div>
+            </div>
+        </article>
+        <article class="log-entry" data-tags="版本 发布 修复 实测" style="--entry-hue:#4a7ac0;">
             <div class="entry-head">
                 <span class="entry-ver">v7.6.9</span>
                 <span class="entry-date">2026-11-29</span>
-                <span class="entry-badge new">当前版本</span>
             </div>
             <h3 class="entry-title">100 条清单逐条复核：修复遮天世界卡「未知世界」标题竞态 + markdown 通用清洗不彻底</h3>
             <p class="entry-lead">按开发者收到的 100 条实测问题清单逐条复核，以界面实测甄别真实缺陷与历史误判，不虚报、不返工。真实修复 2 项，其余经实测确认已修或属测试误判。</p>
@@ -1463,7 +1476,7 @@
                 <span class="entry-date">2026-11-06</span>
             </div>
             <h3 class="entry-title">版本同源根因修复 · 静态文案与缓存参数不再漏网</h3>
-            <p class="entry-text">静态残留清零：index.html 页脚徽标 v3.93.0、studio.html 顶栏徽标 v3.87.0、QUICKSTART.txt 标题、changelog 页 CSS ?v=7.6.9 全部纳入同源，JS 未执行时也不会显示旧号 防复发：release.mjs 新增四条同源替换规则，以后每次发版自动同步，不再靠人工记得改这几处 全量同源：170 处 ?v= 参数、YJ_VER / SW_VER / 页面标题 / 版本徽标 / README / VERSIONS / changelog 统一到 3.96.1 本版只收口版本同源缺陷，不含功能改动；v3.96.0 的地图焕新与资料库布满成果原样保留</p>
+            <p class="entry-text">静态残留清零：index.html 页脚徽标 v3.93.0、studio.html 顶栏徽标 v3.87.0、QUICKSTART.txt 标题、changelog 页 CSS ?v=7.7.0 全部纳入同源，JS 未执行时也不会显示旧号 防复发：release.mjs 新增四条同源替换规则，以后每次发版自动同步，不再靠人工记得改这几处 全量同源：170 处 ?v= 参数、YJ_VER / SW_VER / 页面标题 / 版本徽标 / README / VERSIONS / changelog 统一到 3.96.1 本版只收口版本同源缺陷，不含功能改动；v3.96.0 的地图焕新与资料库布满成果原样保留</p>
                     <p class="ver-diff"><b>相比 v3.96.0 的变化</b>：版本同源根因修复 · 静态文案与缓存参数不再漏网；静态残留清零：index.html 页脚徽标 v3.93.0、studio.html 顶栏徽标 v3.87.0、QUICKSTART.txt… · <a href="https://github.com/AYun07/yunjing/compare/v3.96.0...v3.96.1" target="_blank" rel="noopener">看代码差异 ↗</a></p>
         </article>
         <article class="log-entry" data-tags="版本 地图 资料库 优化 体验" style="--entry-hue:#4f8fb8;">
