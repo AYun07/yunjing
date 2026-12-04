@@ -1978,3 +1978,11 @@ v6.4.0 的二创包是"整包收集"——把本机所有可持久化内容键�
 - 取舍：选 ③。对 `slim-unsigned.apk` 先 `zipalign -f -p 4` 生成 aligned 包（resources.arsc 由 BAD-2 变 OK、Verification successful），再用同证书 yunjing-release.jks 重签 v1+v2+v3 得 `slim-v2.apk`。签名后复验：resources.arsc 仍 OK、v1/v2/v3 全真、证书指纹 `02903ee2…ce3a` 不变、版本 770/7.7.0、CRC 无错、1852 条目与原包完全一致、1028 非媒体文件 byte-diff=0。以新文件名 slim-v2.apk 发布并删除有缺陷的 slim.apk（旧的 729MB universal.apk 保留回退）。
 - 教训（写进验证口径）：凡用 Python `zipfile` 或 apktool 重建 APK，签名前必须跑 zipalign，且静态验证必须包含 `zipalign -c -v 4` 对 `resources.arsc` 与 `.so` 的对齐检查；只验签名/CRC/版本不足以判定「可安装」。
 - 失效条件：若未来构建改走 Gradle 正式打包（Gradle 默认已 zipalign+签名，顺序由插件保证），无需手动 zipalign；若新增带 .so 的依赖，zipalign 需加 `-p` 并对齐 .so；真机安装仍未验证（沙箱无 adb/模拟器），须用户侧确认。
+
+## DR-130 · v7.7.0 · APK 封面画质修复：图片恢复原样，只压非封面视频（2026-12-04）
+- 背景：v2 包用户装上后反馈「封面画质为什么那么差」。取证：v2 把 493 张图片（含封面）全部量化到 256 色，`girl_land_blink.png` 3.38MB→146KB（-96%）、封面动画 `girl_live.mp4` 4.37MB→670KB，渐变与细节严重丢失。同时用户问「为什么是旧版本 7.7.0 / 功能内容没对上」——取证：APK 内 content-manifest generatedAt 2026-11-28、679 项、41 个世界配置、34 页面、369 JS，与源码 7.7.0 完全一致，`update-latest.json` 线上最新也是 7.7.0；仅 index.html/studio.html 差一行平板 CSS 引用（APK 为平板多加的）。即版本号与内容都是正确的 7.7.0，非旧版。
+- 候选：① 图片继续压但提高质量（256 色是 PNG 调色板上限，无法兼顾，否）；② 全部图片原样 + 全量视频高质量重编码（画质 100% 恢复，体积 208MB→485MB）；③ 封面原样 + 其他图片轻度压缩 + 视频高质量（~300MB，但实现复杂且非封面图仍会轻微损失）。
+- 取舍：选 ② 先保画质（用户明确抱怨画质差，且体积 485MB 仍比原包 729MB 小 34%）。写 slim_rebuild_v3.py：仅重编码 `assets/public/assets/videos/` 下 288 个小云视频（VP9 CRF32/good、OpenH264 900k），cover-anim 与全部图片逐字节原样，其他代码/配置零改动。验证：493 张图片 byte-diff=0（v2 曾 493 全坏）、封面动画 4.37MB 原样、1028 非媒体文件 byte-diff=0、1852 条目齐全。按 DR-129 教训先 zipalign → 再 apksigner：resources.arsc OK、v1/v2/v3 全真、指纹不变、CRC 无错，出包 485428968 字节。
+- 体积与画质取舍：想再小（如 300MB）必须牺牲非封面图片画质，已把这个选择摆给用户，不擅自决定。
+- 未验证项：真机安装与界面观感仍待用户确认（沙箱无 adb）；「功能内容没对上」用户未指出具体项，证据显示内容与 7.7.0 源码一致，可能是 APK 离线快照（11-28）与桌面版热更新后内容的差异，需用户具体指向再处理。
+- 失效条件：若用户明确要更小体积，转方案 ③（封面原样 + 其他图 WebP 重编码）；若反馈某具体功能确实缺失，按该项单独核 APK 内对应文件而非全盘替换。
