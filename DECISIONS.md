@@ -1970,3 +1970,11 @@ v6.4.0 的二创包是"整包收集"——把本机所有可持久化内容键�
 - 取舍：选 ③。瘦身用 Python zipfile 逐条重建：133 个 webm 重编码 VP9/CRF40、158 个 mp4 重编码 OpenH264/600k、135 png + 130 webp 量化/重编码；非媒体文件（HTML/JS/CSS/配置/代码）逐字节原样写回；删除 2 个含明文 PAT 的旧脚本（_upload77.sh/_upload_zip.sh）与旧签名文件；保留 AndroidManifest 的 770/7.7.0。输出 217910021 字节（208MB，较原包 -70%），用同一 yunjing-release.jks（yunjing2026）重签 v1+v2+v3，证书指纹与原包一致。以新文件名 `YunJing-v7.7.0-slim.apk` 上传，绕开旧 URL 缓存；旧 729MB 包保留作回退。
 - 证据：784 个媒体全部同名同路径；1028 个非媒体条目 byte-diff=0；抽样 12 个压缩媒体 ffprobe 全部可解码；ZIP 全量 CRC 无错；v1/v2/v3 全真、指纹不变；aapt badging 770/7.7.0。
 - 失效条件：若用户手机已缓存旧 URL 的残缺文件，须用新文件名链接（重签包 URL）而非旧 universal.apk；若后续媒体格式变更（新增 AVIF/新编码），需扩展 MEDIA_EXT 与压缩分支；若 ffmpeg 不可用，回退为原样写入（体积回到 729MB，但功能不受影响）。未验证项：无 adb/模拟器，未做真机安装与启动实测，仅有 aapt 解析 + 静态签名/完整性校验；真机能否安装须用户侧确认。
+
+## DR-129 · v7.7.0 · Android「无效安装包/与操作系统不兼容」真因：zipalign 对齐缺失（2026-12-04）
+- 背景：DR-128 的 slim.apk 发布后用户实机仍装不上，报错从「未包含任何证书」变为「无效安装包 / 与操作系统不兼容」。说明包已完整下载，问题在 APK 本身，DR-128 把故障归因于下载链路只说对了一半。
+- 定位：用 build-tools 34 的 `zipalign -c -v 4` 逐条核对，发现 slim.apk 的 `resources.arsc` 为 `BAD - 2`（未按 4 字节对齐），而原包为 OK。Android 11+（本项目 targetSdk 34）强制要求 `resources.arsc` 与 `.so` 必须 4 字节对齐，否则 PackageInstaller 直接判「无效安装包 / 与操作系统不兼容」，与截图一字不差。根因是 DR-128 用 Python `zipfile` 重建 ZIP 时丢失了对齐——这是纯 Python 重建 APK 的经典坑，之前静态验证口径（签名/CRC/版本）没覆盖对齐，导致误判「全过」。
+- 候选：① 让用户换旧 729MB 包——体积问题没解决且旧包也有部分条目未对齐；② 签名后再 zipalign——顺序错误，签名块会破坏对齐；③ 按 Android 官方顺序「先 zipalign 对齐 → 再 apksigner 签名」，签名后复验对齐保持。
+- 取舍：选 ③。对 `slim-unsigned.apk` 先 `zipalign -f -p 4` 生成 aligned 包（resources.arsc 由 BAD-2 变 OK、Verification successful），再用同证书 yunjing-release.jks 重签 v1+v2+v3 得 `slim-v2.apk`。签名后复验：resources.arsc 仍 OK、v1/v2/v3 全真、证书指纹 `02903ee2…ce3a` 不变、版本 770/7.7.0、CRC 无错、1852 条目与原包完全一致、1028 非媒体文件 byte-diff=0。以新文件名 slim-v2.apk 发布并删除有缺陷的 slim.apk（旧的 729MB universal.apk 保留回退）。
+- 教训（写进验证口径）：凡用 Python `zipfile` 或 apktool 重建 APK，签名前必须跑 zipalign，且静态验证必须包含 `zipalign -c -v 4` 对 `resources.arsc` 与 `.so` 的对齐检查；只验签名/CRC/版本不足以判定「可安装」。
+- 失效条件：若未来构建改走 Gradle 正式打包（Gradle 默认已 zipalign+签名，顺序由插件保证），无需手动 zipalign；若新增带 .so 的依赖，zipalign 需加 `-p` 并对齐 .so；真机安装仍未验证（沙箱无 adb/模拟器），须用户侧确认。
