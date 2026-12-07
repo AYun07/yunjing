@@ -142,8 +142,9 @@
     video.autoplay = true; video.loop = true; video.muted = true;
     video.playsInline = true; video.setAttribute('muted', '');
     video.className = 'xy-emo-video';
-    video.src = picked.src;
-    // 加载失败（该形态情绪视频尚未生成）→ 回退到该形态最接近的基础动作 → 再不行回静态图，全程本地
+    // v7.7.0：视频已外置（APK 不再内嵌 469MB 素材），由 YJVideo.resolve 首次联网
+    // 下载到 Cache Storage 后返回 blob URL；未注入引导脚本时回退原相对路径。
+    // 加载失败（视频缺失）→ 回退到该形态最接近的基础动作 → 再不行回静态图。
     video.onerror = function () {
       window.__emoErr = (video.error && video.error.code) || 'unknown';
       window.__emoSrc = video.currentSrc || video.src;
@@ -156,12 +157,22 @@
     };
     img.style.display = 'none';
     orb.insertBefore(video, img);
-    var p = video.play();
-    if (p && p.catch) p.catch(function(e){console.warn("[swallowed-promise] xiaoyun-emotion",e)});
     playing = true;
     window.__emoPlaying = picked.desc;
-    clearTimeout(resetTimer);
-    resetTimer = setTimeout(function () { reset(true); }, opts.keepMs || KEEP_MS);
+
+    function playWhenReady(src) {
+      if (!video || video.parentNode !== orb) return; // 期间已被 reset
+      video.src = src;
+      var p = video.play();
+      if (p && p.catch) p.catch(function(e){console.warn("[swallowed-promise] xiaoyun-emotion",e)});
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(function () { reset(true); }, opts.keepMs || KEEP_MS);
+    }
+    if (window.YJVideo && window.YJVideo.resolve) {
+      window.YJVideo.resolve(picked.src, playWhenReady);
+    } else {
+      playWhenReady(picked.src);
+    }
     return true;
   }
 

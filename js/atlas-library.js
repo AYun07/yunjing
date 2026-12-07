@@ -21,7 +21,7 @@
     // 玩家自建 DLC 世界没有专属底图，回退到通用壁纸，避免 404
     var d = V()[worldId];
     var id = (d && d.dlc) ? "freeworld" : worldId;
-    return "assets/map-art/" + id + ".webp";
+    return window.YJAsset("assets/map-art/" + id + ".webp");
   }
 
   function toast(msg, kind) { try { window.showToast && window.showToast(msg, kind || "info"); } catch(e){console.warn("[swallowed] atlas-library",e)} }

@@ -81,7 +81,8 @@
     var lv = currentLevel();
     var graded = /^douluodalu__dou\d$/.test(era.art) && lv > 0;
     return {
-      src: "assets/map-art/" + era.art + (graded ? "__L" + lv : "") + ".webp",
+      // v7.7.0 地图底图外置：APK 不含 139MB 底图，按相对路径从 CDN 取
+      src: window.YJAsset("assets/map-art/" + era.art + (graded ? "__L" + lv : "") + ".webp"),
       zoom: graded ? 1 : Math.min(view.k, 1.55),
       x: view.cx, y: view.cy, graded: graded
     };

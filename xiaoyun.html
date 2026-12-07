@@ -3,6 +3,8 @@
 <head>
 <!-- v6.3.3 唯一启动界面守卫：单独打开本页（无参数/无封面会话/非同源）弹回封面；开发者 ?dev=1 豁免 -->
 <script src="js/entry-guard.js?v=7.7.0"></script>
+<!-- v7.7.0：小云视频已外置，先加载按需下载/缓存引导 -->
+<script src="js/asset-external.js?v=7.7.0"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e0b1e">
@@ -270,8 +272,14 @@ function renderForms(){ var box=document.getElementById('forms');box.innerHTML='
     };box.appendChild(b);}); }
 function play(type,key,label){ clearTimeout(timer);
   var src=type==='emo'?'assets/videos/xiaoyun-'+cur+'-emo-'+key+'.webm':'assets/videos/xiaoyun-'+cur+'-'+key+'.webm';
-  video.src=src;video.load();video.onloadeddata=function(){video.play().catch(function(){});};
-  video.onerror=function(){stop();};stage.classList.add('playing');timer=setTimeout(stop,4400); }
+  /* v7.7.0 视频外置：YJVideo.resolve 先查本机缓存，未命中则联网下载并缓存；
+     彻底失败时回退 CDN 直链，仍失败则由 onerror 回到静态立绘。 */
+  function apply(u){
+    video.onerror=function(){stop();};
+    video.onloadeddata=function(){video.play().catch(function(){});};
+    video.src=u;video.load();stage.classList.add('playing');timer=setTimeout(stop,4400);
+  }
+  if(window.YJVideo&&window.YJVideo.resolve)window.YJVideo.resolve(src,apply);else apply(src); }
 function stop(){clearTimeout(timer);try{video.pause();}catch(e){}stage.classList.remove('playing');video.removeAttribute('src');}
 function renderActs(){var eb=document.getElementById('emoActs');eb.innerHTML='';
   EMOS.forEach(function(e){var b=document.createElement('button');b.className='emo';b.textContent=e[1];

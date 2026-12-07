@@ -190,7 +190,7 @@
         if (act) detailAction(act.getAttribute("data-dact"), act.getAttribute("data-genre"));
       });
     }
-    var art = "assets/map-art/" + ((window.ATLAS_VERIFIED && window.ATLAS_VERIFIED[g] && window.ATLAS_VERIFIED[g].dlc) ? "freeworld" : g) + ".webp";
+    var art = window.YJAsset("assets/map-art/" + ((window.ATLAS_VERIFIED && window.ATLAS_VERIFIED[g] && window.ATLAS_VERIFIED[g].dlc) ? "freeworld" : g) + ".webp");
     host.innerHTML =
       '<div class="cp-dlg" style="--card-hue:' + esc(info.hue) + '">' +
         '<div class="cp-dlg-head">' +

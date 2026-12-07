@@ -18305,7 +18305,9 @@
     /* v5.2.2 生图地图底图：按「世界__层id」加载对应美术底图，斗罗每部各用各的、互不串图。
        缺图时 onerror 隐藏该 <image>，自动回退到下方矢量地形 bgSvg，功能零影响。 */
     const artKey = (state.genre || "") + "__" + String(layer.id || "main").replace(/^era_/, "");
-    const artImg = `<image href="assets/map-art/${escA(artKey)}.webp" x=".6" y=".6" width="98.8" height="98.8" preserveAspectRatio="xMidYMid slice" opacity=".85" pointer-events="none" clip-path="url(#agArtClip)" class="atlas-art" onerror="this.style.display='none'"/>`;
+    // v7.7.0 底图外置：CDN 取图，缺图时 onerror 隐藏 <image>，自动回退矢量地形
+    const artHref = window.YJAsset("assets/map-art/" + escA(artKey) + ".webp");
+    const artImg = `<image href="${artHref}" x=".6" y=".6" width="98.8" height="98.8" preserveAspectRatio="xMidYMid slice" opacity=".85" pointer-events="none" clip-path="url(#agArtClip)" class="atlas-art" onerror="this.style.display='none'"/>`;
     const visitedIds = state.visits.map((v) => v.id);
     const layerNodes = layer.nodes.concat((state.dyn || []).filter((d) => d.layerId === layer.id));
     const byId = {};
