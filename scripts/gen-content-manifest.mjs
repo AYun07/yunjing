@@ -37,7 +37,7 @@ const EXCLUDE_DIRS = [
   'node_modules', '.git', '_bak', 'shots', 'dist', 'build',
   'client', 'scripts', 'tools', 'test', 'tests', 'docs-src',
   '.codebuddy', '__pycache__', 'vendor',
-  'versions', 'qa-visual-report'
+  'versions', 'qa-visual-report', '_reports', '_legacy-screenshots'
 ];
 // 排除的单个文件（构建清单本身、私密文件、备份）
 const EXCLUDE_FILES = new Set([

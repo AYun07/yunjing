@@ -7,8 +7,9 @@ android {
         applicationId "com.yunjing.studio"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 694
-        versionName "6.9.4"
+        // 与发布名 v7.7.0 对齐；旧包 versionCode=694/6.9.4 会导致覆盖安装被判为降级
+        versionCode 770
+        versionName "7.7.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,10 +17,26 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        // 云境 release 签名：keystore 放于 capacitor-app/yunjing-release.keystore
+        // 密码与 alias 与项目一致（storepass/keypass=yunjing，alias=yunjing）
+        release {
+            storeFile rootProject.file('../yunjing-release.keystore')
+            storePassword 'yunjing'
+            keyAlias 'yunjing'
+            keyPassword 'yunjing'
+            // Android 9+/14/15 要求 v1+v2+v3 全覆盖；只 v1+v2 会在新机型报"未签名/签名无效"
+            // 注意本工程 AGP 的 DSL 属性名是 enableV1/2/3Signing（不是 v1/2/3SigningEnabled）
+            enableV1Signing true
+            enableV2Signing true
+            enableV3Signing true
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
         }
     }
 }
