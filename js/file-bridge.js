@@ -265,8 +265,13 @@
       var refs = hr.text.match(/(?:src|href)\s*=\s*["']([^"'#][^"']*)["']/g) || [];
       refs.forEach(function (m) {
         var u = (m.match(/["']([^"']*)["']/) || [])[1] || '';
-        if (!u || /^(https?:|data:|javascript:|#|mailto:)/i.test(u)) return;
-        var rel = (base ? base + '/' + u : u).replace(/\?.*$/, '');
+        if (!u || /^(https?:|data:|blob:|javascript:|#|mailto:)/i.test(u)) return;
+        /* 资源文件（图片/字体/音视频）本就不在 ALLOW 索引里，动态拼接串也会被
+           截成 `assets/xiaoyun-` 这种残缺路径——两者都不该算“代码引用缺失”。 */
+        var clean = u.split(/[?#]/)[0];
+        if (!/\.[a-z0-9]+$/i.test(clean)) return;
+        if (/\.(png|jpe?g|gif|ico|webp|svg|bmp|avif|woff2?|ttf|otf|eot|mp3|wav|m4a|ogg|mp4|webm|mov|pdf|zip)$/i.test(clean)) return;
+        var rel = base ? base + '/' + clean : clean;
         if (!idx[rel]) rep.missing.push({ from: hp, ref: u });
       });
       var ids = hr.text.match(/\sid\s*=\s*["']([^"']+)["']/g) || [];
@@ -439,7 +444,10 @@
         this.render('✅ 授权成功：' + h.name + '（共 ' + Object.keys(fileIndex || {}).length + ' 个可读文件）');
         if (window.showToast) window.showToast('已授权项目文件夹：' + h.name, 'ok');
       } catch (e) {
-        if (e && e.name === 'AbortError') return;
+        if (e && e.name === 'AbortError') {
+          this.render('已取消授权，未选择文件夹。');
+          return;
+        }
         this.render('❌ 授权失败：' + (e && e.message ? e.message : e));
       }
     },
