@@ -2738,6 +2738,15 @@ details[open] .char-name::before { transform: rotate(90deg); }
     .ce-cf-row { flex-wrap: wrap; }
     .ce-cf-key { flex: 1 1 40%; }
     .ce-cf-val { flex: 1 1 100%; order: 3; }
+    /* v7.7.0 手机"文字穿过屏幕"修复：以下长文本区块此前在窄屏无 overflow 约束，
+       长专名/URL/考据句会横向顶出视口。补换行 + 折字，把溢出按死在源头（不全局乱改，只圈定明显溢出的区块）。 */
+    .ad-detail-desc, .ad-detail-c, .ad-region-item span,
+    .opening-desc, .tech-desc, .fate-copy span, .wizard-sub, .wiz-desc,
+    .kb-item-preview, .history-item, .foreshadow-item, .dlc-desc {
+        overflow-wrap: anywhere; word-break: break-word; min-width: 0;
+    }
+    /* 舆图详情卡/下钻：整卡可横向折字，避免长名顶破 */
+    .ad-detail { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 }
 
 /* 角色徽标（扮演模式：玩家 / 原著人物 / 原创配角） */

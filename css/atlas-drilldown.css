@@ -157,4 +157,7 @@
   .ad-era-tab { font-size:11px; padding:5px 9px; }
   .ad-legend { flex-wrap:wrap; white-space:normal; gap:10px; }
   .ad-legend-hint { margin-left:0; }
+  /* v7.7.0 手机"文字穿过屏幕"：详情卡描述/考据长句此前无折字约束，顶破视口。补换行。 */
+  .ad-detail-desc, .ad-detail-c, .ad-detail-next { overflow-wrap:anywhere; word-break:break-word; min-width:0; }
+  .ad-detail { overflow-x:auto; -webkit-overflow-scrolling:touch; }
 }

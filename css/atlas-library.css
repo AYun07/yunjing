@@ -78,3 +78,13 @@
 #alEditModal .al-row > div { flex: 1; }
 #alEditModal .al-mfoot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
 #alEditModal .al-hint { font-size: 10.5px; color: #9a9385; margin-top: 4px; }
+
+/* v7.7.0 手机"文字穿过屏幕"：资料库表格多列 + 专名 nowrap，窄屏会横向顶破视口。
+   让外层可横向滚动（保留整表结构），并给 nowrap 专名列加最小折字，避免无限撑宽。 */
+@media (max-width: 560px) {
+  #atlasLibraryOverlay { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  #atlasLibraryOverlay table { min-width: 560px; }
+  #atlasLibraryOverlay .al-nm, #atlasLibraryOverlay .al-xy,
+  #atlasLibraryOverlay .al-lv, #atlasLibraryOverlay .al-cat { overflow-wrap: anywhere; }
+  #atlasLibraryOverlay .al-where, #atlasLibraryOverlay .al-src { max-width: 180px; word-break: break-word; }
+}

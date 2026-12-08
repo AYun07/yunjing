@@ -114,3 +114,9 @@ client/electron/build/
 _slowpush*
 _*.log
 _*.sh
+# APK构建产物(走GitHub Release上传, 不进版本库)
+client/capacitor-app/dist/
+client/capacitor-app/_pruned-baseline/
+dist/
+# 发布签名密钥(不进版本库)
+client/capacitor-app/yunjing-release.keystore

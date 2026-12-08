@@ -90,6 +90,8 @@ body{margin:0;background:radial-gradient(circle at 50% -10%,#22243a,var(--bg) 60
 <!-- v7.0.0 游戏化客户端外壳：仅 Electron 生效，PWA 浏览器版零注入 -->
 <link rel="stylesheet" href="css/desktop-shell.css?v=7.7.0">
 <script src="js/desktop-shell.js?v=7.7.0"></script>
+<!-- v7.7.0：移动端物理返回键（Capacitor 套壳 APK 专用；浏览器/PWA 零影响） -->
+<script src="js/mobile-back-button.js?v=7.7.0"></script>
 </head>
 <body>
 <div class="top">
@@ -377,6 +379,12 @@ body{margin:0;background:radial-gradient(circle at 50% -10%,#22243a,var(--bg) 60
   // ===== 更新与公告 =====
   var D = window.YunJingDesktop; // 桌面外壳注入；PWA 浏览器版为 undefined
   var hasDesktop = !!D;
+  /* v7.7.0：Capacitor 套壳 APK（手机）既不是 Electron 桌面壳、也不是普通浏览器/PWA。
+     用 window.Capacitor（原生桥注入）或 mobile-back-button.js 打出的 window.__YJ_MOBILE__ 识别。
+     识别后：①「当前版本」读 APK 真实版本（App.getInfo）而非误报"浏览器版（PWA）"；
+             ②「检查更新」按钮不再提示"浏览器版会自动更新"，改为 APK 口径。 */
+  var CapApp = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) ? window.Capacitor.Plugins.App : null;
+  var isMobileApp = !!(window.__YJ_MOBILE__ || (window.Capacitor && CapApp));
   // 公告来自本地 JSON，但做简单转义，防未来 JSON 被篡改导致注入
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function say(msg){$('updateMsg').textContent=msg||'';}
@@ -409,8 +417,20 @@ body{margin:0;background:radial-gradient(circle at 50% -10%,#22243a,var(--bg) 60
     if(isNaN(d.getTime())) return String(v);
     return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
   }
-  // 版本信息：桌面读真实值，PWA 给出说明；每条调用单独兜底
+  // 版本信息：桌面读真实值；Capacitor 套壳读 APK 真实版本；纯浏览器/PWA 才给"浏览器版"说明；每条调用单独兜底
   function loadVersions(){
+    if(!hasDesktop && isMobileApp){
+      // Capacitor 套壳 APK：读 App.getInfo() 的 versionName，避免误报成"浏览器版（PWA）"。
+      $('verCurrent').textContent='读取中…';
+      if(CapApp && CapApp.getInfo){
+        Promise.resolve(CapApp.getInfo()).then(function(info){
+          $('verCurrent').textContent='APK 当前版本 v'+((info&&info.version)?String(info.version):'?');
+        }).catch(function(){$('verCurrent').textContent='当前版本读取失败';});
+      }else{ $('verCurrent').textContent='当前版本读取失败'; }
+      $('verContent').textContent='内容随安装包更新（重装最新版即可拿到全部内容）';
+      $('verLastSync').textContent='无在线更新通道，重装新 APK 即更新';
+      return;
+    }
     if(!hasDesktop){
       $('verCurrent').textContent='浏览器版（PWA）';
       $('verContent').textContent='内容随浏览器缓存更新';
@@ -442,6 +462,13 @@ body{margin:0;background:radial-gradient(circle at 50% -10%,#22243a,var(--bg) 60
 
   // 检查更新
   $('checkUpdateBtn').onclick=function(){
+    // v7.7.0：Capacitor 套壳 APK 不是浏览器/PWA——不能误报"浏览器版会自动更新"，
+    // 给 APK 专属口径（重装新版 APK 即更新），避免玩家以为"支持更新"却点不动。
+    if(isMobileApp){
+      say('这是 APK 套壳版：内容随安装包更新，重装最新版即可（无需在线检查）。');
+      var st=$('verUpdateState'); if(st) st.textContent='APK 版：重装更新';
+      return;
+    }
     if(!hasDesktop||!D.checkUpdate){say('浏览器版会自动更新，无需手动检查');return;}
     say('正在检查更新…');
     try{
