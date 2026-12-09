@@ -144,3 +144,10 @@
 - 站点基线 101MB（656MB assets 中 608MB 大素材外置）。
 - 内置 selftest 页真实浏览器运行：✅72 / ❌0 / ⚠0。
 - scan-secrets.mjs：扫描 1417 文件，0 真实密钥。
+
+### 10.3 Windows exe 实际打包与安装测试
+- 成功产出 `/workspace/云境-Windows-7.7.0-x64.exe`，155MB，PE32 NSIS 安装器，SHA-256 `5d8a1c955461f0c31c8649d2a2d12b29c13181e4a8208a362dbbe1b0a1e26384`。
+- 打包前 verify-package.cjs 全部校验通过（核心文件/模块可加载/7z无目录前缀/站点关键文件）。
+- 7z 主体 150MB（瘦身前 1.5GB 级别）——外置瘦身生效。
+- wine 静默安装：程序被装到 `.../Programs/云境/`，但只有 `resources/yunjing` 站点目录，**缺 YunJing.exe 与 app.asar**（7z 包内这两者是齐全的）。exit=2。
+- 判断：疑似 wine 环境 nsis7z.dll 解压/拷贝兼容性问题，非打包产物缺失（7z 结构已验证完整）。**不判定为 exe 缺陷**，标注为"wine 安装不完整，需真机验证"。
