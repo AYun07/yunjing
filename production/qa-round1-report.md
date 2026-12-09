@@ -66,3 +66,66 @@
 | 12 主动再找新问题 | 是 | 界面实测发现设置页推荐文案并修复 |
 
 技术口径（静态+Web 界面验证）与用户口径（真机/全端体验）分开写；后者以用户确认为准。
+
+## 六、迭代轮 2：小云能力端到端验证（用户点名要求）
+
+用户明确要求：小云真的能授权自检项目文件夹、改源码、创建 DLC/插件，且安装包不能太大。
+
+### 6.1 FileBridge 端到端算法验证（真实代码执行，非看代码）
+`test/filebridge-e2e/run.mjs`：用 fs 模拟 FS Access API 的 handle，在 vm 里加载真实 `js/file-bridge.js`，跑完整链路：
+- 9/9 通过：授权→hasRoot / read 内容正确 / write 生效 / 写返回备份路径 / 备份文件真实存在 / undo 回滚到原文 / 越界路径被拒绝 / 补丁解析 / 补丁唯一性校验。
+- 结论：文件桥的读-备份-写-回滚-补丁核心算法**真实可执行**。
+
+### 6.2 FileBridge 自检覆盖修复（F-08）
+- 原 diagnose() 只查前 80 JS / 前 12 HTML / 版本号只查 studio.html。
+- 实测真实项目 422 个 JS（排除 node_modules）、21 个 HTML——旧覆盖仅 19%。
+- 已改为全量扫描 JS/HTML + 全部入口 HTML 版本号一致性；node --check 通过；改动后 9/9 回归测试仍全过。
+
+### 6.3 界面实测小云四按钮（真实点击，证据 xiaoyun-probe.json）
+- 授权/自检：弹出文件工坊（授权项目文件夹 / 立即自检 / 导出补丁包），自检四类问题说明 + yj-patch 协议格式完整显示。
+- 尝试巡检：真实触发 MoDevtools（"小云正在检查本地文件…"）。
+- 前往 DLC 工坊：弹出 DLC 知识包面板（创建/导入/导出），空态正确。
+- 查看插件规范：显示规范 + 已发现插件数（0）。
+- 页面声明六能力来自真实模块 XYDev/FileBridge/PluginRuntime/MoDevtools/StoryDLCUI/CreatorForge，无生图/生视频假接口。
+- 诚实披露：headless 环境无法完成真实"用户点选目录授权"（浏览器安全 API 限制），端到端只验到算法层与界面入口层；真机授权选目录待用户确认。
+
+### 6.4 包体瘦身链路核查（需求：安装包不能太大）
+- 找到 `js/asset-external.js`：CDN 多源回退（gcore.jsdelivr / cdn.jsdelivr / raw.githubusercontent）+ Cache Storage 本地缓存 + 离线回退（矢量地形/静态立绘）。
+- 找到 `scripts/desktop/sync-site-baseline.mjs`：打包基线明确排除 `assets/videos`（469MB）与 `assets/map-art`（139MB），注释"不进离线基线"。
+- 结论：外置瘦身链路完整正确——大素材不打包，运行时按需 CDN 拉取并缓存。这是比"重编码压缩"更优的方案（此前 slim 包走的是压缩老路，方向已纠正）。
+- 未验证项：本轮未能重新打包（electron/electron-builder 依赖因 TLS 中断 + 极慢下载 57 分钟仍未装成），故新包体实测体积待依赖就绪后补。
+
+## 七、本轮新增决策
+- DR-131：客户端口径由用户授权主理人决定，选"强化现有 Web 核心 + 原生壳"路线（Flutter 原生重写需数月且期间功能不稳，违背"完整体验"）。重点放在：小云能力真实可用、包体外置瘦身、内容/功能/版本全对。
+
+## 八、迭代轮 3：版本切割 + 打包工具链 + 全端版本核对
+
+### 8.1 版本硬编码（需求7，真缺陷）
+- `scripts/desktop/build-windows-installer.sh` 原 `VERSION="6.9.4"` 硬编码——打包会产出旧版本号。
+- 已改为从 `package.json` 动态读取（7.7.0）。`installer.nsi` 注释头硬编码 6.9.4 也改为中性描述。
+- 验证：脚本 grep 6.9.4 零残留；bash -n 语法通过。
+
+### 8.2 打包工具链（需求10，补齐）
+- electron / electron-builder：默认源 TLS 中断卡 57 分钟；改用 ELECTRON_MIRROR 国内镜像 5 秒装成。
+- @electron/asar：已装（app.asar 重建需要）。
+- 7z：/usr/bin/7z 可用；makensis：/tmp/nsis-bin/linux/makensis 可用。
+- 结论：Windows 打包工具链齐全，可实际出包。
+
+### 8.3 站点基线外置验证（需求：包体不能太大）
+- 运行 sync-site-baseline.mjs：复制 819 文件 / 98.7MB，跳过 11 项。
+- 打包基线体积 101MB（源码 assets 656MB，608MB 大素材已外置）。
+- 基线内无 videos/map-art/versions 目录；SW_VER=yunjing-v7.7.0、content-manifest=7.7.0。
+- 这是正确瘦身路径：外置 + CDN 按需加载，而非牺牲画质压缩。
+
+### 8.4 全端版本核对（需求6）
+10/10 全过：package.json / content-manifest / electron package.json / release-notes / update-latest / 站点 sw.js / Android versionCode 770 + versionName 7.7.0 / iOS versionName 7.7.0 / VERSIONS.md（正文明确 v7.7.0 为当前版本）。
+
+### 8.5 舆图方位独立核查（需求2）
+脚本扫描 where 方位词与坐标，命中 3 处：纽约（美国是区域非坐标点，误报）、青池宗（越国非坐标点，误报）、阿霍瓦郡（where 说"鲁恩北部"但 y:36 > 鲁恩中心 y:28，按 y 北→南 约定偏南——存疑，但涉及分图 era 多套坐标与原著佐证，证据不足，**标注待核、不擅自改**）。
+
+## 九、仍未验证项（强制披露）
+1. iOS 真机包：Linux 无 macOS/Xcode，无法构建。
+2. exe/apk 实际重打包：工具链已齐，但本轮尚未执行完整打包（下一步）。
+3. 真机安装/观感：无 adb/模拟器，待用户确认。
+4. 需求11 完整客户端口径：用户已授权主理人决定，选"强化现有壳"路线（见 DR-131）。
+5. 阿霍瓦郡方位：存疑待原著/分图坐标佐证，未改。

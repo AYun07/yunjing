@@ -10,8 +10,10 @@
 # token/密钥不参与此脚本，产物内不含任何密钥。
 
 set -e
-VERSION="6.9.4"
+# 版本从 package.json 单一来源读取（需求7：新版本不许出现旧版本号）
 ROOT="/workspace/yunjing"
+VERSION="$(node -p "require('$ROOT/package.json').version")"
+echo "构建版本: $VERSION (来源 package.json)"
 ELECTRON_DIR="$ROOT/client/electron"
 NSIS_BIN="/tmp/nsis-bin"
 WORK="/tmp/nsis-build/nsiswork"

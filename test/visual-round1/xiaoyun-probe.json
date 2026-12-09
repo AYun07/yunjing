@@ -1,0 +1,42 @@
+{
+  "授权 / 自检": {
+    "found": true,
+    "clicked": true,
+    "visible_modal": 6,
+    "body_has_授权": true,
+    "body_has_自检": true,
+    "body_has_DLC": true,
+    "body_snippet": "造内容仅存本机，不联网上传、不触碰 Git 仓库。\n\n🛠 文件工坊 · 让小云直接改项目 ✕\n未授权。点下面「授权项目文件夹」，选中云境项目根目录即可。授权只在本机生效，不会上传任何文件。\n📂 授权项目文件夹 🔍 立即自检 📤 导出补丁包\n自检会检查：JS 语法错误、HTML 引用缺失、重复 id、脚本版本号不一致。\n最近改动（点「回滚」还原到写入前）\n还没有改动记录。\n补丁协议（告诉小云要改什么时用这个格式）\n```yj-patch\n{\"path\":\"js/某文件.js\",\"find\":\"原来的那段代码\",\"replace\":\"改后的代码\"}\n```\nfind 必须在文件里唯一命中；留空 find 表示整文件覆盖（会二次确认）。小云给出补丁后，这里会列出差异预览，你点确认才真正落盘。\n关闭",
+    "errors": []
+  },
+  "尝试巡检": {
+    "found": true,
+    "clicked": true,
+    "visible_modal": 0,
+    "body_has_授权": true,
+    "body_has_自检": true,
+    "body_has_DLC": true,
+    "body_snippet": "件从授权目录被发现并挂到 7 个扩展点；DLC 激活后注入知识库参与创作；原创设定落成世界书条目。后两项在创作室完成，造物页一键直达。\n\n关于大模型：让小云\"按任意需求独立开发\"需要你在工坊里填自己的模型接口与 Key；不填也能用内置模板体验完整流程。代码层无任何上传、无 git 操作，唯一外发是把你的需求文本发给你自己配置的模型。\n\n版本 · 小云创造中枢 v4.36.0。六项能力均来自项目既有真实模块（XYDev / FileBridge / PluginRuntime / MoDevtools / StoryDLCUI / CreatorForge），未新增任何生图或生视频接口；形象与动作视频为本地预设。所有创造内容仅存本机，不联网上传、不触碰 Git 仓库。\n\n小云正在检查本地文件…",
+    "errors": []
+  },
+  "前往 DLC 工坊": {
+    "found": true,
+    "clicked": true,
+    "visible_modal": 6,
+    "body_has_授权": false,
+    "body_has_自检": false,
+    "body_has_DLC": true,
+    "body_snippet": "入存档\n重新开篇\n☁\n小云 · 温柔模式\nAI 管家\n⟲ 归位\n今天想写点什么呢？我在哦～\n💡 剧情灵感\n🔎 资料召回\n🩹 正文急救\n💬 聊聊剧情\n发送\n温柔\n傲娇\n可爱\n高傲\n雨\n青春\n🌍 随回合 第0日\n📦 DLC 知识包 · 自由创作\n✕\n0\nDLC 总数\n0\n已激活\n0\n未激活\n0\n知识条目\nDLC 知识包可将多个相关知识条目（如一整套世界观、系列人物设定）组合管理。激活后包内条目会注入知识库并参与 AI 写作（在 📚 知识库 中以 📦 标记显示）；停用则整体移出，不影响手动创建的条目。\n📦 创建新 DLC\n📥 导入 DLC\n📤 导出全部\n📦 暂无 DLC 知识包：可点击「创建新 DLC」用 JSON 组装，或「导入 DLC」加载分享的包文件（兼容原框架 DLC 与知识库格式）\n关闭",
+    "errors": []
+  },
+  "查看插件规范": {
+    "found": true,
+    "clicked": true,
+    "visible_modal": 0,
+    "body_has_授权": true,
+    "body_has_自检": true,
+    "body_has_DLC": true,
+    "body_snippet": "挂到 7 个扩展点；DLC 激活后注入知识库参与创作；原创设定落成世界书条目。后两项在创作室完成，造物页一键直达。\n\n关于大模型：让小云\"按任意需求独立开发\"需要你在工坊里填自己的模型接口与 Key；不填也能用内置模板体验完整流程。代码层无任何上传、无 git 操作，唯一外发是把你的需求文本发给你自己配置的模型。\n\n版本 · 小云创造中枢 v4.36.0。六项能力均来自项目既有真实模块（XYDev / FileBridge / PluginRuntime / MoDevtools / StoryDLCUI / CreatorForge），未新增任何生图或生视频接口；形象与动作视频为本地预设。所有创造内容仅存本机，不联网上传、不触碰 Git 仓库。\n\n插件规范已显示在下方（已发现 0 个插件）",
+    "errors": []
+  }
+}

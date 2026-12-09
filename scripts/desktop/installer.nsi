@@ -1,4 +1,4 @@
-; 云境 v6.9.4 Windows 安装器 (NSIS Unicode)
+; 云境 Windows 安装器 (NSIS Unicode) —— 版本由构建脚本注入
 ; 严格复刻 electron-builder 官方解压逻辑：
 ;   嵌入 7z 时 SetCompress off（避免二次压缩），
 ;   解压先用 nsis7z 到临时 7z-out 目录，再 CopyFiles 到安装目录（原子、可重试）。
