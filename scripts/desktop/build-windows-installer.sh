@@ -35,11 +35,16 @@ echo "=== 2. 生成应用主体 nsis.7z ==="
 # 由 electron-builder 产出；若 dist 已有完整 nsis.7z（含 YunJing.exe + resources/yunjing），可跳过。
 if [ ! -f "$ELECTRON_DIR/dist/yunjing-desktop-${VERSION}-x64.nsis.7z" ]; then
   cd "$ELECTRON_DIR"
+  # electron-builder 可能装在 client/electron/node_modules 或根目录 node_modules
+  EB="$ELECTRON_DIR/node_modules/.bin/electron-builder"
+  if [ ! -x "$EB" ]; then EB="$ROOT/node_modules/.bin/electron-builder"; fi
+  if [ ! -x "$EB" ]; then echo "electron-builder 未找到（已尝试 client/electron 与根目录）"; exit 1; fi
+  echo "使用 electron-builder: $EB"
   export ELECTRON_BUILDER_BINARIES_MIRROR="$MIRROR"
   export ELECTRON_BUILDER_NSIS_DIR="$NSIS_BIN"
   export ELECTRON_BUILDER_NSIS_RESOURCES_DIR="$NSIS_BIN/nsis-resources-3.4.1"
   # 注意：末步 wine 校验可能因沙箱缺 wine32 报错（退出码1），但 nsis.7z 已生成即成功
-  timeout 1200 ./node_modules/.bin/electron-builder --win --x64 -c.win.target=nsis || true
+  timeout 1200 "$EB" --win --x64 -c.win.target=nsis || true
 fi
 [ -f "$ELECTRON_DIR/dist/yunjing-desktop-${VERSION}-x64.nsis.7z" ] || { echo "缺少应用主体 nsis.7z"; exit 1; }
 
@@ -79,7 +84,7 @@ cp "$ROOT/scripts/desktop/license.txt" "$WORK/license.txt"
 echo "=== 4. 用本地 makensis 编译安装器 ==="
 cd "$WORK"
 export NSISDIR="$NSIS_BIN"
-"$NSIS_BIN/linux/makensis" installer.nsi
+"$NSIS_BIN/linux/makensis" -DPRODUCT_VERSION=${VERSION} installer.nsi
 
 echo "=== 4b. 关键修复（DR-094）：7z 必须用 LZMA 非 solid，不能用 LZMA2+solid+BCJ ==="
 echo "  2019 版 nsis7z.dll 解压 LZMA2+solid 超大包会失败（真机报'程序文件解压失败'）。"

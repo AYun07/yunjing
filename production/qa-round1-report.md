@@ -129,3 +129,18 @@
 3. 真机安装/观感：无 adb/模拟器，待用户确认。
 4. 需求11 完整客户端口径：用户已授权主理人决定，选"强化现有壳"路线（见 DR-131）。
 5. 阿霍瓦郡方位：存疑待原著/分图坐标佐证，未改。
+
+## 十、主动找新问题（需求12）：打包版本硬编码
+
+### 10.1 发现并修复（真缺陷，需求7）
+实际跑打包时发现：makensis 产出 `云境-Windows-7.6.8-x64.exe`（旧版本号），而构建脚本期望 7.7.0，cp 失败。
+- 根因：`scripts/desktop/installer.nsi` 的 `PRODUCT_VERSION "7.6.8"` 与 `OutFile "云境-Windows-7.6.8-x64.exe"` 两处硬编码。
+- 修复：installer.nsi 改用 `!ifndef PRODUCT_VERSION ... !define 7.7.0 !endif` + `OutFile "云境-Windows-${PRODUCT_VERSION}-x64.exe"`；构建脚本 makensis 调用注入 `/DPRODUCT_VERSION=${VERSION}`（VERSION 来源 package.json）。
+- 验证：scripts/desktop/ 下 grep 7.6.8 零残留。
+
+### 10.2 首次成功构建的关键数据
+- electron-builder 产出 nsis.7z = 150MB（瘦身前 1.5GB 级别）；wine 校验失败是沙箱缺 wine32，脚本已容错。
+- app.asar 重建完成（含 5 个必需文件）。
+- 站点基线 101MB（656MB assets 中 608MB 大素材外置）。
+- 内置 selftest 页真实浏览器运行：✅72 / ❌0 / ⚠0。
+- scan-secrets.mjs：扫描 1417 文件，0 真实密钥。
