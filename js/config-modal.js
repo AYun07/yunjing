@@ -158,15 +158,15 @@ const ConfigModal = {
   /** AI 厂商库（v1.6.4：每家独立细分；选厂商自动带出协议 / 地址 / 常见模型）
    *  type 仍是运行时协议（openai / gemini），由厂商派生，用户不再手选协议 */
   PROVIDERS: [
-    // ---- 云境主力推荐（v7.0.5：玩家实测主力模型，列为首选预设）----
+    // ---- 聚合站（均为可选第三方服务，云境不推荐任何模型，由玩家自行配置）----
     {
       id: "agnes",
-      name: "Agnes · 云境主力",
-      group: "云境主力推荐",
+      name: "Agnes（apihub 中转）",
+      group: "聚合站",
       type: "openai",
       endpoint: "https://apihub.agnes-ai.com/v1",
       models: ["agnes-3.0-flash", "agnes-3.0-pro", "agnes-image-2.5-flash"],
-      tip: "云境实测主力模型；agnes-3.0-flash 快且便宜适合主笔，pro 更强，image 系列用于生图。apihub 中转站返回跨域许可，浏览器可直连"
+      tip: "第三方 apihub 中转服务；agnes-3.0-flash / pro / image 系列可选。是否使用、用哪家完全由玩家自行决定，云境不做推荐"
     },
     // ---- 国内厂商直连 ----
     {
@@ -430,7 +430,7 @@ const ConfigModal = {
                     </div>
                     <div class="dw-config-body" id="cfgSectionBody">
                         <div class="form-tip dw-intro">
-                            <b>主笔</b>负责全部小说正文与开篇：文笔、长上下文最敏感。推荐长上下文高文笔模型（如 DeepSeek-V3 / qwen-max / kimi 长文本档 / claude 系）。
+                            <b>主笔</b>负责全部小说正文与开篇：对文笔与长上下文较敏感。具体用哪家、哪个模型完全由你自行决定并填写，云境不预设、不推荐任何厂商或模型。
                         </div>
                         <!-- v6.6.1 主笔模型档位：提前存好多个模型，一键即时切换 -->
                         <div class="dw-subgroup" id="msSlotBox" style="border:1px solid rgba(201,168,106,.35);border-radius:10px;padding:10px 12px;margin-bottom:12px;background:rgba(201,168,106,.06);">
@@ -572,7 +572,7 @@ const ConfigModal = {
                     </div>
                     <div class="dw-config-body" id="dwSectionBody" style="display:none">
                         <div class="form-tip dw-intro">
-                            主笔 AI 写正文，<b>第二模型</b>每隔 N 轮在幕后推演"主角视线之外正在发生的事"（势力动向 / 远方传闻 / 伏笔暗流），远方事件与 NPC 档案会并入状态面板。可与主接口用不同厂商（推荐廉价长文本模型，也可复用同一接口换个模型）。
+                            主笔 AI 写正文，<b>第二模型</b>每隔 N 轮在幕后推演"主角视线之外正在发生的事"（势力动向 / 远方传闻 / 伏笔暗流），远方事件与 NPC 档案会并入状态面板。可与主接口用不同厂商，也可复用同一接口换个模型；用哪家、用什么模型由你自行决定。
                         </div>
                         <label class="check-row">
                             <input type="checkbox" id="dw_enabled">
@@ -757,7 +757,7 @@ const ConfigModal = {
                     </div>
                     <div class="dw-config-body" id="vaSectionBody" style="display:none">
                         <div class="form-tip dw-intro">
-                            <b>提取器分流</b>：主笔 AI 只写正文（系统提示词去掉变量语法铁律、历史不再携带变量块，上下文更干净）；<b>第三模型</b>每轮通读正文，把章节 / 字数 / 仪表盘 / NPC 档案 / 伏笔 / 道具 / 大事记登记成变量并并入状态面板。推荐廉价强指令跟随模型（低温），可与主接口不同厂商。
+                            <b>提取器分流</b>：主笔 AI 只写正文（系统提示词去掉变量语法铁律、历史不再携带变量块，上下文更干净）；<b>第三模型</b>每轮通读正文，把章节 / 字数 / 仪表盘 / NPC 档案 / 伏笔 / 道具 / 大事记登记成变量并并入状态面板。宜选指令跟随稳定、响应成本可控的模型并设较低温度，可与主接口不同厂商；具体选择由你自行决定。
                         </div>
                         <label class="check-row">
                             <input type="checkbox" id="va_enabled">
@@ -904,7 +904,7 @@ const ConfigModal = {
                     </div>
                     <div class="dw-config-body" id="imgSectionBody" style="display:none">
                         <div class="form-tip dw-intro">
-                            启用后主笔在正文中输出<b>生图提示词</b>（提示词直接显示在正文里），系统自动调用生图接口，把生成的插图<b>插入正文对应位置</b>。全部工坊/世界通用，画风按本界自动适配（十五界内置画风库，画风补充可叠加）。推荐：硅基流动 Kolors / 豆包 Seedream（中文提示词友好）。
+                            启用后主笔在正文中输出<b>生图提示词</b>（提示词直接显示在正文里），系统自动调用生图接口，把生成的插图<b>插入正文对应位置</b>。全部工坊/世界通用，画风按本界自动适配（十五界内置画风库，画风补充可叠加）。生图模型由你自行配置（任意兼容生图接口均可），云境不推荐任何具体厂商或模型。
                         </div>
                         <label class="check-row">
                             <input type="checkbox" id="img_enabled">
@@ -976,8 +976,8 @@ const ConfigModal = {
                                 <div>
                                     <label for="img_promptLang">提示词语言</label>
                                     <select id="img_promptLang">
-                                        <option value="zh">中文（国产模型推荐）</option>
-                                        <option value="en">英文（海外模型推荐）</option>
+                                        <option value="zh">中文</option>
+                                        <option value="en">英文</option>
                                     </select>
                                 </div>
                                 <div>
@@ -1010,7 +1010,7 @@ const ConfigModal = {
                     </div>
                     <div class="dw-config-body" id="peSectionBody" style="display:none">
                         <div class="form-tip dw-intro">
-                            <b>专职提示词扩写</b>：正文写完后，本章全部插图提示词先交由第五模型<b>一次批量扩写</b>（细节 / 镜头语言 / 光影 / 色调 / 画风关键词），再送第四接口生图。改写结果本地缓存（同提示词不重复调用），失败自动回退原始描述，绝不阻断生图。任意对话模型即可胜任，推荐与主笔不同的廉价模型。
+                            <b>专职提示词扩写</b>：正文写完后，本章全部插图提示词先交由第五模型<b>一次批量扩写</b>（细节 / 镜头语言 / 光影 / 色调 / 画风关键词），再送第四接口生图。改写结果本地缓存（同提示词不重复调用），失败自动回退原始描述，绝不阻断生图。任意对话模型即可胜任，具体用哪个模型由你自行决定。
                         </div>
                         <label class="check-row">
                             <input type="checkbox" id="pe_enabled">
@@ -2015,7 +2015,7 @@ const ConfigModal = {
     document.getElementById("va_model").value = e.model || "";
     this.updateProviderUI("va");
     this.resetVarModelList();
-    (_d = window.showToast) == null ? void 0 : _d.call(window, "已复用额外API配置（变量AI与动态世界共用同一廉价模型）", "info");
+    (_d = window.showToast) == null ? void 0 : _d.call(window, "已复用额外API配置（变量AI与动态世界共用同一接口）", "info");
     this.refreshApiCardStates();
   },
   /** 第三接口：连通测试（用表单当前值，无需先保存） */
@@ -2489,7 +2489,7 @@ const ConfigModal = {
     document.getElementById("pe_model").value = c.model || "";
     this.updateProviderUI("pe");
     this.resetPeModelList();
-    (_d = window.showToast) == null ? void 0 : _d.call(window, "已复用变量AI配置（改写与提取都是小活，共用廉价模型正好）", "info");
+    (_d = window.showToast) == null ? void 0 : _d.call(window, "已复用变量AI配置（改写与提取都是小活，共用同一接口即可）", "info");
     this.refreshApiCardStates();
   },
   /** 快捷复用：把生图接口（第四接口）配置填入提示词工程师表单 */

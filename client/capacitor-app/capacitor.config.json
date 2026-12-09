@@ -18,5 +18,10 @@
     "includePlugins": [
       "@capacitor/app"
     ]
+  },
+  "ios": {
+    "contentInset": "always",
+    "scheme": "YunJing",
+    "versionName": "7.7.0"
   }
 }

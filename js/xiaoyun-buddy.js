@@ -443,7 +443,7 @@
 /* ============ 造物工坊：小云独立开发模式 ============ */
 (function () {
   var PRESETS = [
-    { n: 'Agnes · 云境主力', u: 'https://apihub.agnes-ai.com/v1', m: 'agnes-3.0-flash' },
+    { n: 'Agnes（apihub 中转）', u: 'https://apihub.agnes-ai.com/v1', m: 'agnes-3.0-flash' },
     { n: 'OpenAI', u: 'https://api.openai.com/v1', m: 'gpt-4o-mini' },
     { n: 'DeepSeek', u: 'https://api.deepseek.com/v1', m: 'deepseek-chat' },
     { n: '智谱 GLM', u: 'https://open.bigmodel.cn/api/paas/v4', m: 'glm-4-flash' },

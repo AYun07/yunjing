@@ -62,7 +62,7 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:4px;font-size:11.5p
 <tr><th>条目</th><th>状态</th><th>核实结果 / 修复动作 / 验收证据</th></tr>
 <tr><td>P1-1 版本信息不同源</td><td><span class="badge b-fixed">已修</span></td><td class="evidence">changelog 补 v7.0.3/v7.0.4/v7.0.5 三条，VERSIONS 补三段+计数+速查表，README 逐版表补齐。<b>验证</b>：<code>t_version_sync</code> 从 16/19 → <b>19/19</b>。</td></tr>
 <tr><td>P1-2 档位存了看不见</td><td><span class="badge b-ok">沙箱已同源</span></td><td class="evidence">核实：设置页与"全部接口配置"弹层<b>都用 ModelSlots、同一 key</b>，弹层 open() 会刷新。旧基线问题，沙箱无需改。顺带修了档位摘要同词重复（P3-3）。</td></tr>
-<tr><td>P1-3 三入口默认不一</td><td><span class="badge b-fixed">已修</span></td><td class="evidence">设置页/弹层/小云的端点与模型占位统一为 <code>apihub.agnes-ai.com/v1</code> + <code>agnes-3.0-flash</code>；Agnes 列为首选预设。初始化本就读已存配置回填。</td></tr>
+<tr><td>P1-3 三入口默认不一</td><td><span class="badge b-fixed">已修</span></td><td class="evidence">设置页/弹层/小云的端点与模型占位统一为 <code>apihub.agnes-ai.com/v1</code> + <code>agnes-3.0-flash</code>；Agnes 列为可选预设（已取消首选/推荐表述）。初始化本就读已存配置回填。</td></tr>
 </table>
 </div>
 
