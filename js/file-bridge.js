@@ -259,8 +259,8 @@
     var idx = await index();
     var paths = Object.keys(idx);
     rep.files = paths.length;
-    // 1) JS 语法（限 80 个文件、单文件 1.5MB 以内，避免卡死）
-    var js = paths.filter(function (p) { return /\.js$/i.test(p); }).slice(0, 80);
+    // 1) JS 语法（全量扫描；单文件 1.5MB 以内跳过，避免超大文件卡死）
+    var js = paths.filter(function (p) { return /\.js$/i.test(p); });
     for (var i = 0; i < js.length; i++) {
       var p = js[i];
       try {
@@ -271,8 +271,8 @@
         }
       } catch (e) { /* 读不动就跳过 */ }
     }
-    // 2) HTML 引用缺失 + 重复 id
-    var html = paths.filter(function (p) { return /\.html?$/i.test(p); }).slice(0, 12);
+    // 2) HTML 引用缺失 + 重复 id（全量扫描）
+    var html = paths.filter(function (p) { return /\.html?$/i.test(p); });
     for (var j = 0; j < html.length; j++) {
       var hp = html[j];
       var hr = await read(hp).catch(function () { return null; });
@@ -299,19 +299,20 @@
       });
       Object.keys(dup).forEach(function (id) { rep.dupId.push({ from: hp, id: id }); });
     }
-    // 3) 版本号一致性（?v=x.y.z 出现多种版本通常是忘记同步）
+    // 3) 版本号一致性：扫描全部入口 HTML（F-08：此前只查 studio.html，漏检其余入口）
     var vers = {};
-    paths.filter(function (p) { return /\.html$/i.test(p); }).slice(0, 6).forEach(function () {});
-    var main = await read('studio.html').catch(function () { return null; });
-    if (main) {
-      (main.text.match(/\?v=([\d.]+)/g) || []).forEach(function (m) {
+    var entries = paths.filter(function (p) { return /\.html$/i.test(p) && p.indexOf('/') === -1; });
+    for (var ei = 0; ei < entries.length; ei++) {
+      var eh = await read(entries[ei]).catch(function () { return null; });
+      if (!eh) continue;
+      (eh.text.match(/\?v=([\d.]+)/g) || []).forEach(function (m) {
         var v = m.slice(3); vers[v] = (vers[v] || 0) + 1;
       });
-      var vs = Object.keys(vers);
-      if (vs.length > 1) {
-        var top = vs.sort(function (a, b) { return vers[b] - vers[a]; })[0];
-        vs.forEach(function (v) { if (v !== top) rep.version.push({ version: v, count: vers[v], top: top }); });
-      }
+    }
+    var vs = Object.keys(vers);
+    if (vs.length > 1) {
+      var top = vs.sort(function (a, b) { return vers[b] - vers[a]; })[0];
+      vs.forEach(function (v) { if (v !== top) rep.version.push({ version: v, count: vers[v], top: top }); });
     }
     rep.ms = Date.now() - t0;
     return rep;
