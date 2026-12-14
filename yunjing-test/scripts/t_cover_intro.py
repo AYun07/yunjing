@@ -19,6 +19,52 @@ def check(name, cond, detail=""):
 def op(pg, sel):
     return pg.eval_on_selector(sel, "el=>+getComputedStyle(el).opacity")
 
+# v7.8.0：浏览器内像素差比对（替代 numpy+PIL，零第三方依赖）
+#
+# 背景：这行断言原先靠 numpy + PIL 解 PNG。本地装了所以绿，CI 的 Python 环境只有
+# playwright，import numpy 直接 ModuleNotFoundError 崩在第 90 行 —— CI 判红，
+# 失败信息还完全看不出是「环境缺包」而不是「封面不动」。这类假红最费时间。
+#
+# 做法：两次截图 → base64 → 丢进页面 → 用 Image + canvas.getImageData 解码求差。
+# 纯浏览器原生 API，Python 侧只需要 base64，CI/本地/任何机器口径一致。
+_DIFF_JS = """
+async ([b1, b2]) => {
+  const load = (b64) => new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => res(im);
+    im.onerror = rej;
+    im.src = 'data:image/png;base64,' + b64;
+  });
+  const [i1, i2] = await Promise.all([load(b1), load(b2)]);
+  const w = Math.min(i1.width, i2.width), h = Math.min(i1.height, i2.height);
+  const grab = (im) => {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const cx = c.getContext('2d');
+    cx.drawImage(im, 0, 0, w, h);
+    return cx.getImageData(0, 0, w, h).data;
+  };
+  const a = grab(i1), b = grab(i2);
+  let changed = 0, total = 0;
+  for (let p = 0; p < a.length; p += 4) {
+    const dr = Math.abs(a[p] - b[p]);
+    const dg = Math.abs(a[p+1] - b[p+1]);
+    const db = Math.abs(a[p+2] - b[p+2]);
+    if (Math.max(dr, dg, db) > 5) changed++;
+    total++;
+  }
+  return total ? (changed / total * 100) : 0;
+}
+"""
+
+def _pixel_diff_ratio(pg, gap_ms=900):
+    """取两帧截图，返回「像素变化通道超过阈值(>5)」的占比(%)。"""
+    import base64
+    b1 = base64.b64encode(pg.screenshot()).decode("ascii")
+    pg.wait_for_timeout(gap_ms)
+    b2 = base64.b64encode(pg.screenshot()).decode("ascii")
+    return float(pg.evaluate(_DIFF_JS, [b1, b2]))
+
 def main():
     with sync_playwright() as p:
         b = p.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage",
@@ -87,13 +133,14 @@ def main():
         check("S4 标题层级高于视频层", bz>lz, f"brand={bz} layer={lz}")
         check("S4 入口可见", op(pg,"#menu")>0.9, op(pg,"#menu"))
         # 定格后整幅画面在动（视频+粒子），非静态图
-        import numpy as np
-        from PIL import Image
-        f1 = np.asarray(Image.open(io.BytesIO(pg.screenshot())).convert("RGB"), dtype=int)
-        pg.wait_for_timeout(900)
-        f2 = np.asarray(Image.open(io.BytesIO(pg.screenshot())).convert("RGB"), dtype=int)
-        changed = float((np.abs(f1-f2).max(axis=2)>5).mean()*100)
-        check("S4 定格后整幅在动(像素差>10%)", changed>10.0, f"{changed:.1f}%")
+        #
+        # v7.8.0 修：原来这段用 numpy + PIL 解 PNG 算像素差，但 CI 的 Python 环境
+        # 只有 playwright，没有 numpy/PIL —— 脚本在第 90 行直接 ModuleNotFoundError
+        # 崩掉，CI 判红；而本地恰好装了 numpy 所以本地绿。这种「本地绿 CI 红」
+        # 最容易骗人，所以改成**在浏览器里用 canvas 比对**：截图 → base64 → 页面内
+        # Image 解码 → getImageData → 逐像素求差。零第三方依赖，本地与 CI 同口径。
+        changed = _pixel_diff_ratio(pg)
+        check("S4 定格后整幅在动(像素差>10%)", changed > 10.0, f"{changed:.1f}%")
         # 粒子常驻：只要停在封面页，动效就一直保持（引擎从不 stop）
         check("S4 粒子持续运行(live)", pg.evaluate("()=>window.CoverIntro.particlesLive"))
         pa1 = pg.evaluate("()=>({a:window.CoverIntro._engine.alpha,r:window.CoverIntro._engine.running})")

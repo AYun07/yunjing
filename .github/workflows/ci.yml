@@ -106,6 +106,51 @@ jobs:
           python3 -m pip install playwright
           python3 -m playwright install --with-deps chromium
 
+      # v7.8.0 新增：CI 跑测试前先做「第三方依赖体检」。
+      # 起因：⑫ 封面开场动画在 CI 里报 ModuleNotFoundError: numpy —— 本地装了 numpy
+      # 所以本地绿，CI 只有一个干净 Python 所以红。这类漂移最坑的地方是失败信息
+      # 完全看不出是环境缺包，浪费一整轮排查。这里在跑测试之前先静态扫一遍所有
+      # CI 会执行的 Python 脚本的 import，缺什么当场报缺什么，而不是跑到一半崩。
+      - name: '⓪ 测试脚本第三方依赖体检'
+        run: |
+          python3 - <<'PY'
+          import ast, pathlib, sys
+          STD = set(sys.stdlib_module_names)
+          LOCAL = {"playwright", "t_player", "truthdiff"}
+          scripts = [
+            "yunjing-test/scripts/t_body_probe.py",
+            "yunjing-test/scripts/t_atlas_map.py",
+            "yunjing-test/scripts/t_ui_layout.py",
+            "yunjing-test/scripts/t_ui_v69.py",
+            "yunjing-test/scripts/t_cover_intro.py",
+          ]
+          missing = []
+          for s in scripts:
+              p = pathlib.Path(s)
+              if not p.exists():
+                  print(f"::error file={s}::脚本不存在"); missing.append((s, "文件缺失")); continue
+              tree = ast.parse(p.read_text(encoding="utf-8"))
+              mods = set()
+              for n in ast.walk(tree):
+                  if isinstance(n, ast.Import):
+                      mods |= {a.name.split(".")[0] for a in n.names}
+                  elif isinstance(n, ast.ImportFrom) and n.level == 0 and n.module:
+                      mods.add(n.module.split(".")[0])
+              third = sorted(mods - STD - LOCAL)
+              if third:
+                  # 逐个探测是否真的可导入（有些包名在模块内是可选依赖）
+                  import importlib.util
+                  for m in third:
+                      if importlib.util.find_spec(m) is None:
+                          missing.append((s, m))
+          if missing:
+              for s, m in missing:
+                  print(f"::error file={s}::CI 环境缺少 Python 依赖：{m}")
+              print("处理办法：① 在本步骤前加 pip install；② 更好的做法是让脚本不依赖它（首选）")
+              sys.exit(1)
+          print("✓ CI 测试脚本第三方依赖齐备")
+          PY
+
       - name: '起本地静态站（127.0.0.1:8899）'
         run: |
           nohup python3 -m http.server 8899 --bind 127.0.0.1 >/tmp/static.log 2>&1 &
@@ -152,5 +197,13 @@ jobs:
           # 本脚本用 playwright-core 驱动 Chromium（CI 已装 playwright，浏览器在
           # ~/.cache/ms-playwright 下）。找不到 playwright-core 时用 python playwright
           # 的 chromium 也可，但这里统一用 node 版，断言口径与本地一致。
+          #
+          # v7.8.0 加固：显式把「pip playwright 装出来的 chromium 可执行文件路径」
+          # 传给 node 脚本。原因是 npm 的 playwright-core 与 pip 的 playwright 是两套
+          # 独立版本流，一旦版本对不上，它会去自己的缓存目录里找一个不存在的版本，
+          # 报「Executable doesn't exist」——这是纯粹的版本错配，不是代码缺陷，
+          # 但会让 CI 变成不可复现的红。用 python 直接问出真实路径最稳。
           npm install --no-save playwright-core
-          node test/t_dlc_split.js
+          YJ_CHROME="$(python3 -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()")"
+          echo "使用浏览器：$YJ_CHROME"
+          YJ_CHROME="$YJ_CHROME" node test/t_dlc_split.js

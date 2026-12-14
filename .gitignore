@@ -99,6 +99,13 @@ client/electron/build/
 !js/kb/_common.js
 !js/kb/_index.json
 
+# ===== v7.8.0：舆图补录核心文件例外（同一类误伤的新实例）=====
+# js/atlas-supplement/_core.js 是主体 7 界的补录数据，运行时由
+# js/atlas-supplement/index.js 的按需加载器真实依赖，也是 sw.js 预缓存条目。
+# 它同样被上面的 _*.js 规则误伤 → 干净 checkout 里缺失 → CI ③ 预缓存校验报
+# 「死条目 js/atlas-supplement/_core.js」→ 闸门红。必须入库。
+!js/atlas-supplement/_core.js
+
 # ===== v7.7.0 纯净发布：历史快照 / 备份 / 测试残留 / scratch 一律不随发布包分发 =====
 # 历史版本目录（v4.45.0…v7.0.4 快照、_reports、_legacy-screenshots）仅本地留证，不进 Release 源码包。
 # 根锚定（/versions/）避免误伤任何运行时可能出现的同名子目录。

@@ -14,7 +14,16 @@ const { chromium } = require('playwright-core');
 const BASE = process.env.YJ_BASE || 'http://127.0.0.1:8966';
 
 /* 浏览器可执行文件：本地沙箱是 /usr/bin/chromium，CI 是 playwright 自带的缓存目录。
-   找不到就交给 playwright-core 自己定位（它会读 PLAYWRIGHT_BROWSERS_PATH）。 */
+   找不到就交给 playwright-core 自己定位（它会读 PLAYWRIGHT_BROWSERS_PATH）。
+
+   v7.8.0 加固：playwright 缓存目录结构在不同版本间变过 ——
+     旧版 chromium-1208/chrome-linux/chrome
+     新版 chromium-1208/chrome-linux64/chrome
+     headless 变体 headless_shell-1208/chrome-headless-shell-linux64/chrome-headless-shell
+   只认旧路径会在 CI 上悄悄回落成「让 playwright-core 自己找」，一旦 npm 的
+   playwright-core 与 pip 的 playwright 版本不一致，就报「Executable doesn't exist」。
+   这里把三种布局全列上，并且优先选带版本的 chromium-<n>（完整浏览器），
+   headless_shell 作为兜底。 */
 function findChrome() {
   const fs = require('fs');
   const path = require('path');
@@ -23,12 +32,21 @@ function findChrome() {
   for (const c of cands) { try { if (fs.existsSync(c)) return c; } catch (e) {} }
   const root = process.env.PLAYWRIGHT_BROWSERS_PATH ||
     path.join(require('os').homedir(), '.cache', 'ms-playwright');
+  const RELS = [
+    'chrome-linux64/chrome',            // 新版布局
+    'chrome-linux/chrome',              // 旧版布局
+    'chrome-linux/headless_shell',
+    'chrome-headless-shell-linux64/chrome-headless-shell',
+  ];
   try {
-    for (const d of fs.readdirSync(root)) {
-      if (!/chromium/.test(d)) continue;
-      for (const rel of ['chrome-linux/chrome', 'chrome-linux/headless_shell']) {
+    const dirs = fs.readdirSync(root).filter(d => /^chromium(_headless_shell)?-\d+/.test(d));
+    // 完整 chromium 优先于 headless_shell
+    const ordered = dirs.filter(d => d.startsWith('chromium-'))
+      .concat(dirs.filter(d => d.startsWith('chromium_headless_shell-')));
+    for (const d of ordered) {
+      for (const rel of RELS) {
         const p = path.join(root, d, rel);
-        if (fs.existsSync(p)) return p;
+        try { if (fs.existsSync(p)) return p; } catch (e) {}
       }
     }
   } catch (e) {}
