@@ -1,0 +1,122 @@
+[
+  {
+    "g": "chaoshenxueyuan",
+    "expect": 625,
+    "actual": 620,
+    "delta": -5
+  },
+  {
+    "g": "cthulhu",
+    "expect": 566,
+    "actual": 565,
+    "delta": -1
+  },
+  {
+    "g": "dazhuzai",
+    "expect": 706,
+    "actual": 696,
+    "delta": -10
+  },
+  {
+    "g": "dibao",
+    "expect": 579,
+    "actual": 578,
+    "delta": -1
+  },
+  {
+    "g": "ditandali",
+    "expect": 601,
+    "actual": 600,
+    "delta": -1
+  },
+  {
+    "g": "doupocangqiong",
+    "expect": 512,
+    "actual": 511,
+    "delta": -1
+  },
+  {
+    "g": "earth",
+    "expect": 1125,
+    "actual": 1123,
+    "delta": -2
+  },
+  {
+    "g": "free",
+    "expect": 482,
+    "actual": 474,
+    "delta": -8
+  },
+  {
+    "g": "freeworld",
+    "expect": 550,
+    "actual": 541,
+    "delta": -9
+  },
+  {
+    "g": "guzhenren",
+    "expect": 601,
+    "actual": 600,
+    "delta": -1
+  },
+  {
+    "g": "longzu",
+    "expect": 586,
+    "actual": 585,
+    "delta": -1
+  },
+  {
+    "g": "menglongguojiang",
+    "expect": 140,
+    "actual": 139,
+    "delta": -1
+  },
+  {
+    "g": "quanqiubingfeng",
+    "expect": 640,
+    "actual": 639,
+    "delta": -1
+  },
+  {
+    "g": "quanzhifashi",
+    "expect": 659,
+    "actual": 658,
+    "delta": -1
+  },
+  {
+    "g": "scifi",
+    "expect": 524,
+    "actual": 523,
+    "delta": -1
+  },
+  {
+    "g": "wangyou",
+    "expect": 1972,
+    "actual": 1965,
+    "delta": -7
+  },
+  {
+    "g": "wanxiangzhiwang",
+    "expect": 687,
+    "actual": 676,
+    "delta": -11
+  },
+  {
+    "g": "wudongqiankun",
+    "expect": 710,
+    "actual": 701,
+    "delta": -9
+  },
+  {
+    "g": "yuanzun",
+    "expect": 704,
+    "actual": 683,
+    "delta": -21
+  },
+  {
+    "g": "zhanhen",
+    "expect": 612,
+    "actual": 611,
+    "delta": -1
+  }
+]
