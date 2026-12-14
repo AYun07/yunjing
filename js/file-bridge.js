@@ -54,7 +54,11 @@
                    ? /ios|android/i.test(window.Capacitor.getPlatform())
                    : true));
       var inAndroidWebView = !!(window.AndroidBridge) || !!window.__MOSHU_ANDROID__;
-      return uaMobile || coarse || inCapacitor || inAndroidWebView;
+      /* v7.7.0 修正：触屏笔记本（Windows/Mac/ChromeOS 桌面 UA）也有 coarse 指针，
+         不能单凭 coarse 判为手机，否则桌面触屏用户会看不到授权按钮。
+         仅当「粗指针 + 非桌面 UA」或明确的移动信号才算移动端。 */
+      var desktopUA = /windows|macintosh|mac os|cros/i.test(ua);
+      return uaMobile || inCapacitor || inAndroidWebView || (coarse && !desktopUA);
     } catch (e) { return false; }
   }
   function safePath(p) {
@@ -416,11 +420,14 @@
     var noState;
     if (ready) {
       noState = '✅ 已授权项目文件夹，小云可以读写并修改文件（写入前自动备份，可一键回滚）。';
-    } else if (supported()) {
-      noState = '未授权。点下面「授权项目文件夹」，选中云境项目根目录即可。授权只在本机生效，不会上传任何文件。';
     } else if (isMobileEnv()) {
+      /* v7.7.0 修正：必须先判移动端再判 supported()。
+         手机 Chrome / APK(Capacitor WebView) 也带 showDirectoryPicker，supported() 会返回 true，
+         若不先拦截，就会错误提示"点授权"——而该 API 在手机手势下根本无法完成目录授权。 */
       noState = '⚠️ 当前环境（手机 / APK 套壳）不支持文件夹授权——该能力只有桌面版 Chrome / Edge 才有（需用户手势）。' +
         '手机上请改用下方「导出补丁包」把改动交给外部编辑器；要直接改文件，请回桌面用 Chrome / Edge 打开工坊。';
+    } else if (supported()) {
+      noState = '未授权。点下面「授权项目文件夹」，选中云境项目根目录即可。授权只在本机生效，不会上传任何文件。';
     } else {
       noState = '⚠️ 当前浏览器不支持文件授权（需 Chrome / Edge 等）。可以改用「导出补丁包」，把小云给的改动交给外部编辑器应用。';
     }
@@ -461,12 +468,14 @@
     isMobileEnv: isMobileEnv,
     hasRoot: function () { return !!root; },
     authorize: async function () {
+      /* v7.7.0 修正：移动端优先拦截（手机 Chrome / APK WebView 也带 showDirectoryPicker，
+         仅判 supported() 会漏）。先拦移动端，再判 API 支持。 */
+      if (isMobileEnv()) {
+        this.render('⚠️ 手机 / APK 套壳环境不支持文件夹授权（需桌面 Chrome / Edge 的用户手势）。' +
+          '<div class="fb-note">请在桌面端用 Chrome / Edge 打开工坊再授权；手机上可用「导出补丁包」把改动交给外部编辑器。</div>');
+        return;
+      }
       if (!supported()) {
-        if (isMobileEnv()) {
-          this.render('⚠️ 手机 / APK 套壳环境不支持文件夹授权（需桌面 Chrome / Edge 的用户手势）。' +
-            '<div class="fb-note">请在桌面端用 Chrome / Edge 打开工坊再授权；手机上可用「导出补丁包」把改动交给外部编辑器。</div>');
-          return;
-        }
         this.render('⚠️ 当前浏览器不支持文件授权，请使用 Chrome / Edge 打开。');
         return;
       }
