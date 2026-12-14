@@ -151,8 +151,12 @@ for (const g of genres) {
 const indexPath = path.join(KB_DIR, '_index.json');
 let prevIndex = {};
 try { const raw = fs.readFileSync(indexPath, 'utf8'); const o = JSON.parse(raw); if (o && typeof o === 'object') prevIndex = o; } catch (e) {}
+/* v7.7.0 修2: total 不能靠 index.total += n 累加——脚本重复运行/只处理部分界时,
+   累加值会与 genres 实际求漂移(实测 25461 vs 实际 25374, 差 87)。以 genres 求和为唯一权威重算。 */
+index.total = Object.values(index.genres).reduce((a, b) => a + b, 0);
 const finalIndex = Object.assign({}, prevIndex, index, {
-  version: (typeof prevIndex.version === 'number' && prevIndex.version >= index.version) ? prevIndex.version : index.version
+  version: (typeof prevIndex.version === 'number' && prevIndex.version >= index.version) ? prevIndex.version : index.version,
+  total: index.total
 });
 fs.writeFileSync(indexPath, JSON.stringify(finalIndex));
 console.log(`\n新增设定速查 ${grand} 条 · 跳过提示词工程章节 ${skippedSec} 个 · ${genres.length} 界知识库合计 ${index.total} 条 · _index.json 已刷新`);
