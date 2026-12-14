@@ -394,7 +394,33 @@
   }
 
   /* ==================== 面板 ==================== */
+  /* v7.7.0 修正：小云页(xiaoyun.html)未引入定义 .modal-overlay 的 base-style.css，
+     导致文件工坊弹窗 position:static、按钮被挤到页面底部 y2000+，用户点不到授权按钮。
+     这里注入作用域严格限定 #fbModal 的自包含样式（fixed 遮罩 + 居中 + 可滚动），
+     不依赖任何外部 CSS，保证在任何页面都能正确弹出。 */
+  function injectModalStyle() {
+    if (document.getElementById('fbModalStyle')) return;
+    var s = document.createElement('style');
+    s.id = 'fbModalStyle';
+    s.textContent =
+      '#fbModal{position:fixed!important;top:0;left:0;right:0;bottom:0;inset:0;' +
+      'display:none;align-items:center;justify-content:center;padding:16px;' +
+      'background:rgba(8,9,14,.78);z-index:2147483000;overflow:auto}' +
+      '#fbModal[style*="flex"]{display:flex!important}' +
+      '#fbModal .modal-box{position:relative;max-width:760px;width:100%;max-height:88vh;' +
+      'overflow:auto;background:#171a22;color:#e8e6e0;border:1px solid #2a2f3a;' +
+      'border-radius:14px;padding:0;box-shadow:0 20px 60px rgba(0,0,0,.55)}' +
+      '#fbModal .modal-header,#fbModal .modal-footer{padding:14px 18px;' +
+      'border-bottom:1px solid #2a2f3a;display:flex;align-items:center;' +
+      'justify-content:space-between}' +
+      '#fbModal .modal-footer{border-bottom:0;border-top:1px solid #2a2f3a;justify-content:flex-end}' +
+      '#fbModal .modal-body{padding:16px 18px;overflow:auto}' +
+      '#fbModal .fb-spacer{flex:1}' +
+      '@media(max-width:600px){#fbModal .modal-box{max-height:92vh;border-radius:12px}}';
+    (document.head || document.body).appendChild(s);
+  }
   function ensure() {
+    injectModalStyle();
     var m = document.getElementById('fbModal');
     if (!m) {
       m = document.createElement('div');
@@ -403,6 +429,9 @@
       m.addEventListener('click', function (e) { if (e.target === m) FileBridge.close(); });
       document.body.appendChild(m);
     }
+    // 强制内联 fixed 兜底（防止外部 CSS 用更高优先级覆盖）
+    m.style.position = 'fixed';
+    m.style.zIndex = '2147483000';
     return m;
   }
 
