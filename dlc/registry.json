@@ -1,7 +1,7 @@
 {
   "schema": "yj-dlc-registry/1",
-  "appVersion": "7.7.1",
-  "generatedAt": "2026-12-14T16:02:46.239Z",
+  "appVersion": "7.8.0",
+  "generatedAt": "2026-12-14T17:52:15.380Z",
   "core": {
     "genres": [
       "free",
@@ -21,6 +21,7 @@
       "desc": "包含 11 个世界：斗破苍穹、完美世界、斗罗大陆、武动乾坤、大主宰、元尊、万相之王、帝霸、武炼巅峰、圣墟、圣堂",
       "bytes": 5108970,
       "file": "dlc/packages/canon-01.js",
+      "kind": "world",
       "genres": [
         "doupocangqiong",
         "wanmeishijie",
@@ -120,6 +121,7 @@
       "desc": "包含 6 个世界：全职高手、重生之都市修仙、龙族、全职法师、开局地摊卖大力、我在精神病院学斩神",
       "bytes": 3152421,
       "file": "dlc/packages/canon-03.js",
+      "kind": "world",
       "genres": [
         "quanzhigaoshou",
         "zhongshengdushi",
@@ -179,6 +181,7 @@
       "desc": "包含 5 个世界：凡人修仙传、仙逆、剑来、蛊真人、玄鉴仙族",
       "bytes": 2565326,
       "file": "dlc/packages/canon-02.js",
+      "kind": "world",
       "genres": [
         "fanrenxiuxian",
         "xianni",
@@ -230,6 +233,7 @@
       "desc": "包含 4 个世界：道诡异仙、轮回乐园、神秘复苏、诡秘之主",
       "bytes": 1992533,
       "file": "dlc/packages/canon-04.js",
+      "kind": "world",
       "genres": [
         "daoguiyixian",
         "lunhuileyuan",
@@ -273,6 +277,7 @@
       "desc": "包含 1 个世界：寰宇纪元 · 网游大世界",
       "bytes": 1510407,
       "file": "dlc/packages/wangyou-01.js",
+      "kind": "world",
       "genres": [
         "wangyou"
       ],
@@ -292,6 +297,7 @@
       "desc": "包含 2 个世界：吞噬星空、超神学院",
       "bytes": 1035363,
       "file": "dlc/packages/canon-06.js",
+      "kind": "world",
       "genres": [
         "swallowedstar",
         "chaoshenxueyuan"
@@ -319,6 +325,7 @@
       "desc": "包含 1 个世界：全球冰封",
       "bytes": 582105,
       "file": "dlc/packages/canon-05.js",
+      "kind": "world",
       "genres": [
         "quanqiubingfeng"
       ],
@@ -338,6 +345,7 @@
       "desc": "包含 1 个世界：黎明之剑",
       "bytes": 482855,
       "file": "dlc/packages/canon-07.js",
+      "kind": "world",
       "genres": [
         "limingzhijian"
       ],
@@ -357,6 +365,7 @@
       "desc": "包含 1 个世界：悬疑推理",
       "bytes": 396953,
       "file": "dlc/packages/free-01.js",
+      "kind": "world",
       "genres": [
         "mystery"
       ],

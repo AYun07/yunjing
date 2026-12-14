@@ -241,13 +241,24 @@ function main() {
   }
 
   fs.mkdirSync(OUT_DIR, { recursive: true });
-  // 清理上一版遗留的包（改过 id / 调整过分组时，旧文件会留在盘上，
+  // 清理上一版遗留的**世界包**（改过 id / 调整过分组时，旧文件会留在盘上，
   // 导致「磁盘有包但 registry 无条目」的不一致）
+  //
+  // v7.8.0 修：原来这里是「删掉 OUT_DIR 里所有不在 keep 里的 .js」，
+  // 结果把 writing-suite.js 也删了 —— 写作扩展包是由**另一个脚本**
+  // (build-writing-pack.mjs) 产出的，不归本脚本管。按「先 build-dlc 再
+  // build-writing-pack」的正常顺序跑，写作包每次都会被误删，得再补跑一次。
+  // 现在只清理本脚本负责的世界包前缀，其它脚本的产物一律保留。
   const keep = new Set(entries.map((e) => `${e.id}.js`));
   for (const f of fs.readdirSync(OUT_DIR)) {
-    if (f.endsWith(".js") && !keep.has(f)) {
+    if (!f.endsWith(".js")) continue;
+    if (keep.has(f)) continue;
+    // 非世界包 = 不带 canon-/free-/wangyou- 这类世界分组前缀的，由其它脚本产出
+    if (/^(canon|free|wangyou)-/.test(f)) {
       fs.unlinkSync(path.join(OUT_DIR, f));
-      log(`  - 清理旧包 ${f}`);
+      log(`  - 清理旧世界包 ${f}`);
+    } else {
+      log(`  - 保留其它脚本产出的包 ${f}`);
     }
   }
   for (const e of entries) {
@@ -255,6 +266,39 @@ function main() {
   }
 
   // registry.json —— 客户端唯一索引
+  /* registry.json —— 客户端唯一索引
+   *
+   * v7.8.0 修：原来 packages 直接整体覆盖成「本脚本的世界包」，
+   * 把 writing-suite（由 build-writing-pack.mjs 写入、kind:"writing"）的条目
+   * 抹掉了 —— 表现是：跑完两个构建脚本后，磁盘上有 10 个包，registry 里只有
+   * 9 条，玩家从扩展包列表里根本看不到「写作扩展包」，等于白做。
+   *
+   * 现在：世界包用本脚本的产物覆盖，但**保留** registry 里 kind !== "world"
+   * 的条目（非世界包由别的脚本管）。合并后再统一排序，保证包大小降序。
+   */
+  let foreign = [];
+  try {
+    const prev = JSON.parse(fs.readFileSync(REGISTRY, "utf8"));
+    /* 「非世界包」的判定用 id 集合，而不是 kind 或 worlds：
+       · kind 是这一版才加的，旧 registry 里的世界包没有这个字段；
+       · worlds 也不能用 —— 写作包的条目里 worlds 是空数组 []，
+         用 Array.isArray 判断会把写作包误当世界包过滤掉。
+       最稳的判据：**id 不在本脚本这次产出的世界包集合里**，就是别的脚本管的包。 */
+    const mine = new Set(entries.map((e) => e.id));
+    foreign = (prev.packages || []).filter((p) => p && p.id && !mine.has(p.id));
+  } catch (e) { /* 首次构建没有旧 registry，正常 */ }
+
+  const worldPkgs = entries.map((e) => ({
+    id: e.id,
+    name: e.name,
+    desc: e.desc,
+    bytes: e.bytes,
+    file: `dlc/packages/${e.id}.js`,
+    kind: "world",
+    genres: e.genres,
+    worlds: e.worlds,
+  }));
+
   const registry = {
     schema: "yj-dlc-registry/1",
     appVersion: (() => {
@@ -266,20 +310,12 @@ function main() {
       genres: CORE_GENRES,
       note: "主体内置世界：随安装包一起，无需下载。",
     },
-    packages: entries.map((e) => ({
-      id: e.id,
-      name: e.name,
-      desc: e.desc,
-      bytes: e.bytes,
-      file: `dlc/packages/${e.id}.js`,
-      genres: e.genres,
-      worlds: e.worlds,
-    })),
+    packages: [...worldPkgs, ...foreign].sort((a, b) => (b.bytes || 0) - (a.bytes || 0)),
   };
   fs.writeFileSync(REGISTRY, JSON.stringify(registry, null, 2), "utf8");
 
-  log(`\n已写入：${entries.length} 个包 → dlc/packages/`);
-  log(`已写入：dlc/registry.json（${entries.length} 条）`);
+  log(`\n已写入：${entries.length} 个世界包 → dlc/packages/`);
+  log(`已写入：dlc/registry.json（${registry.packages.length} 条${foreign.length ? `，含 ${foreign.length} 个非世界包` : ""}）`);
 }
 
 main();

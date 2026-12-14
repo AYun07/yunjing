@@ -120,7 +120,37 @@ fix('README.md', (s) => s.replace(/(\|\s*\*\*v)[\d.]+(\*\*\s*\|)/, `$1${VER}$2`)
 fix('README.md', (s) => s.replace(/badge\/version-v?[\d.]+-orange\)\]\(https:\/\/github\.com\/[^)]*\/releases\/tag\/v[\d.]+\)/,
   `badge/version-${VER}-orange)](https://github.com/AYun07/yunjing/releases/tag/v${VER})`), 'README 版本徽标');
 
-/* ---------- 6. VERSIONS.md（只动「当前版本」相关锚点，历史条目保持史实）---------- */
+/* ---------- 6. 三端客户端与 DLC 索引（v7.8.0 新增）----------
+ *
+ * 为什么加这段：用户明确要求「网页端、电脑端、移动端必须都得能做到」，
+ * 于是版本号就不该只管网页。实测发现三处各说各话：
+ *   client/electron/package.json      7.7.1  ← 桌面端壳版本（main.js 读它）
+ *   client/capacitor-app/android/app/build.gradle  versionName "7.7.0" / versionCode 770
+ *   client/capacitor-app/capacitor.config.json      ios.versionName 7.7.0
+ *   dlc/registry.json                 appVersion 7.7.1 ← 扩展包索引
+ * 而 ② 版本同源闸门只查网页，全绿 —— 这正是「同源检查形同虚设」。
+ *
+ * versionCode 的算法：7.7.0 → 770，即 major*100 + minor*10 + patch。
+ * 7.8.0 → 780。patch 位只留一位，所以 patch 到 10 会溢出（已知限制，
+ * 届时要改成 major*10000 + minor*100 + patch，这里记在案）。
+ */
+const VC = (() => {
+  const [a, b, c] = VER.split('.').map(Number);
+  return a * 100 + b * 10 + c;
+})();
+
+fix('package.json', (s) => s.replace(/("version"\s*:\s*")[\d.]+(")/, `$1${VER}$2`), 'package.json version');
+fix('client/electron/package.json', (s) => s.replace(/("version"\s*:\s*")[\d.]+(")/, `$1${VER}$2`), '桌面端 package.json version');
+fix('client/capacitor-app/android/app/build.gradle',
+  (s) => s.replace(/versionCode\s+\d+/, `versionCode ${VC}`).replace(/versionName\s+"[\d.]+"/, `versionName "${VER}"`),
+  'Android versionCode/versionName');
+fix('client/capacitor-app/capacitor.config.json',
+  (s) => s.replace(/("versionName"\s*:\s*")[\d.]+(")/, `$1${VER}$2`), 'capacitor ios.versionName');
+/* dlc/registry.json 由 scripts/dlc/build-dlc.mjs 生成（appVersion 取自 package.json），
+   所以正确做法是重跑构建脚本，而不是手改 JSON —— 手改会被下次构建覆盖掉。 */
+fix('dlc/registry.json', (s) => s.replace(/("appVersion"\s*:\s*")[\d.]+(")/, `$1${VER}$2`), 'DLC registry appVersion');
+
+/* ---------- 7. VERSIONS.md（只动「当前版本」相关锚点，历史条目保持史实）---------- */
 fix('VERSIONS.md', (s) => {
   let out = s
     .replace(/到 `v[\d.]+`/, `到 \`v${VER}\``)
@@ -138,7 +168,7 @@ fix('VERSIONS.md', (s) => {
   return out;
 }, 'VERSIONS 当前版本锚点与计数');
 
-/* ---------- 7. changelog：只保证「存在当前版本条目」，不碰历史 ---------- */
+/* ---------- 8. changelog：只保证「存在当前版本条目」，不碰历史 ---------- */
 {
   const rel = 'changelog/index.html';
   if (exists(rel)) {
@@ -151,7 +181,7 @@ fix('VERSIONS.md', (s) => {
   }
 }
 
-/* ---------- 8. 结果 ---------- */
+/* ---------- 9. 结果 ---------- */
 if (CHECK) {
   if (problems.length) {
     console.error(`\n✗ 版本号不同源，${problems.length} 处需要同步：`);
