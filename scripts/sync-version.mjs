@@ -115,8 +115,10 @@ fix('js/number-scrubber.js', (s) => s.replace(/version:\s*"[\d.]+"/, `version: "
 fix('README.md', (s) => s.replace(/## 🆕 当前版本[：:]?\s*v[\d.]+/, `## 🆕 当前版本：v${VER}`), 'README 当前版本标题');
 fix('README.md', (s) => s.replace(/(\|\s*\*\*v)[\d.]+(\*\*\s*\|)/, `$1${VER}$2`), 'README 逐版表首行');
 /* 顶部 shields 徽标（badge/version-vX.Y.Z 与 release 链接两处），旧版漏了它 → 徽标长期停在旧版 */
-fix('README.md', (s) => s.replace(/badge\/version-v[\d.]+-orange\)\]\(https:\/\/github\.com\/[^)]*\/releases\/tag\/v[\d.]+\)/,
-  `badge/version-v${VER}-orange)](https://github.com/AYun07/yunjing/releases/tag/v${VER})`), 'README 版本徽标');
+/* v7.7.1 修复：徽标实际写法是 version-7.7.0（无 v），旧正则只认 version-v7.7.0（带 v），
+   导致徽标长期停在旧版却报"同源"。现在有无 v 两种都能匹配。 */
+fix('README.md', (s) => s.replace(/badge\/version-v?[\d.]+-orange\)\]\(https:\/\/github\.com\/[^)]*\/releases\/tag\/v[\d.]+\)/,
+  `badge/version-${VER}-orange)](https://github.com/AYun07/yunjing/releases/tag/v${VER})`), 'README 版本徽标');
 
 /* ---------- 6. VERSIONS.md（只动「当前版本」相关锚点，历史条目保持史实）---------- */
 fix('VERSIONS.md', (s) => {

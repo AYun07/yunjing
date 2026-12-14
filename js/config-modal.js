@@ -55,8 +55,8 @@ const ConfigModal = {
     sel.innerHTML = html;
     var tip = document.getElementById("msSlotTip");
     if (tip) tip.textContent = arr.length
-      ? ('已存 ' + arr.length + ' 个档位，选中后点「切到选中档」即时生效。')
-      : '填好下面的地址 / Key / 模型后点「存当前为新档」；以后下拉选一个点「切到选中档」即可即时生效。';
+      ? ('已存 ' + arr.length + ' 个档位，下拉选中即切换生效；当前生效档已高亮。')
+      : '填好下面的地址 / Key / 模型后点「存当前为新档」；以后下拉选中一个档即切换生效。';
   },
   async msSave() {
     if (!window.ModelSlots) return;
@@ -86,12 +86,18 @@ const ConfigModal = {
     if (!window.ModelSlots) return;
     var sel = document.getElementById("ms_slotSelect");
     var id = sel ? sel.value : "";
-    if (!id) { window.showToast?.('请先选择一个已保存的档位', 'error'); return; }
+    if (!id) return; // 选中「尚未保存档位」空项：忽略，不报错打扰
     var ok = ModelSlots.activate(id);
-    if (!ok) { window.showToast?.('切换失败：该档位配置无效', 'error'); return; }
+    if (!ok) {
+      // 假切换防护：下拉回退到真正生效的档，避免"下拉变了正文还在用旧模型"
+      this.renderModelSlots();
+      window.showToast?.('切换失败：该档位配置无效，已恢复原档位', 'error');
+      return;
+    }
     this.fillForm();       // 把切换后的配置回填到表单
     this.renderModelSlots();
-    window.showToast?.('已切换模型档位，立即生效', 'success');
+    var hit = ModelSlots.list().filter(function (s) { return s.id === id; })[0];
+    window.showToast?.('已切换到「' + (hit ? hit.name : '档位') + '」，立即生效', 'success');
   },
   async msRemove() {
     if (!window.ModelSlots) return;
@@ -185,7 +191,7 @@ const ConfigModal = {
       type: "openai",
       endpoint: "https://dashscope.aliyuncs.com/compatible-mode/v1",
       models: ["qwen-max", "qwen-plus", "qwen-turbo"],
-      tip: "阿里云百炼 bailian.console.aliyun.com 申请 Key；qwen-max 最强，turbo 最快最省"
+      tip: "阿里云百炼 bailian.console.aliyun.com 申请 Key；max / plus / turbo 等型号按需选用，用哪家、用哪个由你定"
     },
     {
       id: "kimi",
@@ -194,7 +200,7 @@ const ConfigModal = {
       type: "openai",
       endpoint: "https://api.moonshot.cn/v1",
       models: ["kimi-k2-0711-preview", "moonshot-v1-128k", "moonshot-v1-32k"],
-      tip: "platform.moonshot.cn 申请 Key；长文本能力强，适合主笔"
+      tip: "platform.moonshot.cn 申请 Key；含 128k 长文本等型号，按需选用"
     },
     {
       id: "zhipu",
@@ -203,7 +209,7 @@ const ConfigModal = {
       type: "openai",
       endpoint: "https://open.bigmodel.cn/api/paas/v4",
       models: ["glm-4.5", "glm-4-plus", "glm-4-flash"],
-      tip: "bigmodel.cn 申请 Key；glm-4-flash 有免费额度，适合变量AI这类杂活"
+      tip: "bigmodel.cn 申请 Key；含 glm-4.5 / plus / flash 等型号，flash 有免费额度"
     },
     {
       id: "siliconflow",
@@ -304,7 +310,7 @@ const ConfigModal = {
       mode: "images",
       endpoint: "https://apihub.agnes-ai.com/v1",
       models: ["agnes-image-2.5-flash"],
-      tip: "自带的 Agnes 生图接口；Key 在 apihub.agnes-ai.com 获取。走标准 /images/generations，中文提示词效果好，出图快"
+      tip: "Agnes 生图接口；Key 在 apihub.agnes-ai.com 获取。走标准 /images/generations 协议，具体型号用哪个由你定"
     },
     {
       id: "siliconflow",
@@ -313,7 +319,7 @@ const ConfigModal = {
       mode: "images",
       endpoint: "https://api.siliconflow.cn/v1",
       models: ["Kwai-Kolors/Kolors", "black-forest-labs/FLUX.1-schnell"],
-      tip: "siliconflow.cn 申请 Key；Kolors 中文理解佳，FLUX.1-schnell 出图快，均走标准生图接口"
+      tip: "siliconflow.cn 申请 Key；可选 Kolors / FLUX 等型号，均走标准生图接口，用哪个由你定"
     },
     {
       id: "ark-seedream",
@@ -322,7 +328,7 @@ const ConfigModal = {
       mode: "images",
       endpoint: "https://ark.cn-beijing.volces.com/api/v3",
       models: ["doubao-seedream-4-0-250828"],
-      tip: "火山方舟控制台开通文生图；OpenAI images 格式，中文提示词效果极佳"
+      tip: "火山方舟控制台开通文生图；走 OpenAI images 格式，具体型号按你开通的接入点填写"
     },
     {
       id: "openai",
@@ -376,7 +382,7 @@ const ConfigModal = {
       mode: "ink",
       endpoint: "",
       models: [],
-      tip: "不接生图 API：由任意文本模型（默认复用主笔接口，免费 gemini-3.5-flash / deepseek 皆可）手写 SVG 矢量插图，浏览器直接渲染——零生图成本，六种画风可选"
+      tip: "不接生图 API：由任意兼容文本模型（默认复用主笔接口，用哪家哪个型号由你定）手写 SVG 矢量插图，浏览器直接渲染——零生图成本，六种画风可选"
     },
     {
       id: "custom-img",
@@ -434,14 +440,13 @@ const ConfigModal = {
                         </div>
                         <!-- v6.6.1 主笔模型档位：提前存好多个模型，一键即时切换 -->
                         <div class="dw-subgroup" id="msSlotBox" style="border:1px solid rgba(201,168,106,.35);border-radius:10px;padding:10px 12px;margin-bottom:12px;background:rgba(201,168,106,.06);">
-                            <div class="dw-sub-title" style="margin-bottom:8px;">🗂 模型档位 <span style="font-size:11px;opacity:.6;font-weight:400;">（存好多个模型，随时一键切换，配置不丢）</span></div>
+                            <div class="dw-sub-title" style="margin-bottom:8px;">🗂 模型档位 <span style="font-size:11px;opacity:.6;font-weight:400;">（存好多个模型，下拉选中即切换，一步到位）</span></div>
                             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                                <select id="ms_slotSelect" style="flex:1;min-width:180px;"><option value="">（尚未保存档位）</option></select>
+                                <select id="ms_slotSelect" onchange="ConfigModal.msActivate()" style="flex:1;min-width:180px;" title="选中一个档即立刻切换生效，无需再点按钮"><option value="">（尚未保存档位）</option></select>
                                 <button type="button" class="btn-ghost" onclick="ConfigModal.msSave()">＋ 存当前为新档</button>
-                                <button type="button" class="btn-ghost" onclick="ConfigModal.msActivate()">⇄ 切到选中档</button>
                                 <button type="button" class="btn-ghost" onclick="ConfigModal.msRemove()">✕ 删除</button>
                             </div>
-                            <div class="form-tip" id="msSlotTip" style="margin-top:6px;font-size:11px;opacity:.7;">填好下面的地址 / Key / 模型后点「存当前为新档」；以后下拉选一个点「切到选中档」即可即时生效。</div>
+                            <div class="form-tip" id="msSlotTip" style="margin-top:6px;font-size:11px;opacity:.7;">填好下面的地址 / Key / 模型后点「存当前为新档」；以后只要在下拉里选中一个档，就立刻切换生效——当前生效档高亮显示，配置不丢。</div>
                         </div>
                         <div class="dw-subgroup">
                             <div class="dw-sub-title">🔌 连接配置</div>
@@ -469,9 +474,9 @@ const ConfigModal = {
                                 <div class="form-tip" id="cfg_modelHint" style="display:none"></div>
                             </div>
                             <!-- v4.17.2 推理强度：紧贴「链接模型」下方，因为它与模型强相关。
-                                 会思考的模型（deepseek-v4.1-flash / gemini-3.5+ / claude-3+ 这一档）
-                                 思考长度可达正文的 3～19 倍——太长会挤掉正文、变慢、更贵，
-                                 太短又会在复杂剧情上变笨。这个取舍交给玩家，因为同档位不同模型差 3 倍以上。 -->
+                                 支持推理思考的模型，思考长度可达正文的 3～19 倍——太长会挤掉正文、变慢、更贵，
+                                 太短又会在复杂剧情上变笨。这个取舍交给玩家：用哪家、开多大思考全由你按实际模型决定，
+                                 云境不预设、不推荐任何厂商或型号。 -->
                             <div class="form-row">
                                 <label for="cfg_reasoningEffort">推理强度 (Reasoning)</label>
                                 <select id="cfg_reasoningEffort" class="model-select" onchange="ConfigModal.onReasoningChange()">
@@ -682,7 +687,7 @@ const ConfigModal = {
                                 </div>
                             </div>
                             <div class="form-tip" id="inkParamsTip">
-                                文墨模式说明：不接任何生图 API——由文本模型（免费 gemini-3.5-flash / deepseek 等皆可）手写 SVG 矢量插图，浏览器直接渲染；画风偏几何构成与氛围表达，细节不及专业生图模型，但零成本可无限重画。提示词工程师（第五接口）的润色稿对它同样生效。
+                                文墨模式说明：不接任何生图 API——由任意兼容文本模型（用哪家哪个型号由你定）手写 SVG 矢量插图，浏览器直接渲染；画风偏几何构成与氛围表达，细节不及专业生图模型，但零成本可无限重画。提示词工程师（第五接口）的润色稿对它同样生效。
                             </div>
                         </div>
                         <!-- v4.17.3 ComfyUI 专属参数（生图来源多样化：NAI / ComfyUI / OpenAI / 个人端点 / agnes 类） -->
@@ -2106,7 +2111,7 @@ const ConfigModal = {
     const useMain = ((_b = document.getElementById("img_inkUseMain")) == null ? void 0 : _b.checked) !== false;
     const tip = document.getElementById("inkParamsTip");
     if (tip) {
-      tip.textContent = useMain ? "文墨模式说明：当前复用主笔接口——零额外配置零额外成本，协议自动跟随主笔；下方地址 / Key / 模型三项无需填写。文本模型（免费 gemini-3.5-flash / deepseek 等皆可）手写 SVG 矢量插图，浏览器直接渲染；v3.13.0 起锁死逐画风调色板 + 五层构图骨架 + 人物剪影铁律，勾选「精绘模式」再享两步构图与画后质量自检，细节不及专业生图模型，但零成本可无限重画。" : "文墨模式说明：当前独立配置——请在下方填写文本模型的地址 / Key / 模型名（任意会写代码的文本模型皆可），协议按左侧选择；手写 SVG 矢量插图，浏览器直接渲染，零生图成本；v3.13.0 起锁死逐画风调色板 + 五层构图骨架 + 人物剪影铁律，勾选「精绘模式」再享两步构图与画后质量自检。";
+      tip.textContent = useMain ? "文墨模式说明：当前复用主笔接口——零额外配置零额外成本，协议自动跟随主笔；下方地址 / Key / 模型三项无需填写。任意兼容文本模型（用哪家哪个型号由你定）手写 SVG 矢量插图，浏览器直接渲染；v3.13.0 起锁死逐画风调色板 + 五层构图骨架 + 人物剪影铁律，勾选「精绘模式」再享两步构图与画后质量自检，细节不及专业生图模型，但零成本可无限重画。" : "文墨模式说明：当前独立配置——请在下方填写文本模型的地址 / Key / 模型名（任意会写代码的文本模型皆可），协议按左侧选择；手写 SVG 矢量插图，浏览器直接渲染，零生图成本；v3.13.0 起锁死逐画风调色板 + 五层构图骨架 + 人物剪影铁律，勾选「精绘模式」再享两步构图与画后质量自检。";
     }
   },
   /** 刷新生图厂商提示条 + 快捷模型按钮 */
@@ -3284,8 +3289,16 @@ const ConfigModal = {
     var _a;
     // v4.18.0：恢复视图偏好（默认简洁，新手友好）
     if (this._view === null) { try { this._view = localStorage.getItem('cfgViewMode') || 'simple'; } catch (e) { this._view = 'simple'; } }
-    const fw = window.storyFramework || { apiConfig: {} };
-    const c = fw.apiConfig;
+    /* v7.7.1 假切换修复：settings.html 是全站唯一配置入口，但本页不加载 story-framework.js，
+       旧代码只读 window.storyFramework.apiConfig → 在设置页永远回填空；一键切换后
+       存储变了、表单还是空的，看着像没切。改以落盘的 storyApiConfig 为唯一真相
+       （ModelSlots.activate / saveApiFields 切换后都会写它），storyFramework 仅兜底。 */
+    var c = null;
+    try { c = JSON.parse(localStorage.getItem("storyApiConfig") || "{}") || {}; } catch (e) { c = null; }
+    if ((!c || (!c.endpoint && !c.apiKey && !c.model)) && window.storyFramework && window.storyFramework.apiConfig) {
+      c = window.storyFramework.apiConfig;
+    }
+    if (!c) c = {};
     document.getElementById("cfg_provider").value = this.detectProvider(c);
     document.getElementById("cfg_endpoint").value = c.endpoint || "";
     document.getElementById("cfg_key").value = c.apiKey || "";

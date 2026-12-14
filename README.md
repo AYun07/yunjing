@@ -4,7 +4,7 @@
 
 > 打开网页就能用的 AI 互动小说加开放世界扮演。纯前端静态站，不用构建，没有后端，也不用注册账号。AI 接口自己填，故事和 Key 只留在本机浏览器里。封面只有一张，叫「万象入云」，四个入口进的是同一个世界。
 
-[![当前版本](https://img.shields.io/badge/version-7.7.0-orange)](https://github.com/AYun07/yunjing/releases/tag/v7.7.0) ![许可证](https://img.shields.io/badge/license-开源非盈利-blue) ![平台](https://img.shields.io/badge/platform-纯前端%20PWA-green)
+[![当前版本](https://img.shields.io/badge/version-7.7.1-orange)](https://github.com/AYun07/yunjing/releases/tag/v7.7.1) ![许可证](https://img.shields.io/badge/license-开源非盈利-blue) ![平台](https://img.shields.io/badge/platform-纯前端%20PWA-green)
 
 ---
 
@@ -81,10 +81,12 @@
 | ② 桌面免安装版 | 想直接用、不便安装的人 | 解压后运行其中的可执行文件，无需安装、 portable | `YunJing-v7.7.0-win-unpacked-x64.zip` |
 | ③ 源码 / 本地部署 | 想改代码、本地部署、Linux / 自建网关的人 | 下载该版 tag 的 Source code (zip)，或 `git clone` 后跑启动器 / `python3 -m http.server 8899` | GitHub tag 源码包 / 仓库源码本身 |
 | ④ 手机与 macOS | 手机、macOS 上玩的人 | iOS：Safari 打开站点→分享→添加到主屏幕；macOS：Safari 添加到程序坞；安卓浏览器亦可添加到主屏幕 | PWA（免费方案，不需签名包） |
-| ⑤ 智能体插件 | 在 agent 框架里玩的人 | 把 skill 装进 deepseekharness / Claude 等，让 AI 按云境规则创作 | 仓库内 skill 目录（见项目文件树） |
+| ⑤ 智能体插件 | 在 agent 框架里玩的人 | 把 skill 装进支持 Skill 的智能体框架，让 AI 按云境规则创作；任何模型都能用 | 仓库内 skill 目录（见项目文件树） |
 | ⑥ Android APK（手机+平板） | 想在安卓手机/平板直接装个「App」的人 | 下载 `YunJing-v7.7.0-slim-v3.apk`（463MB，画质完整版）→ 手机或平板设置里允许「安装未知来源应用」→ 安装。全屏无浏览器框，手机竖屏、平板竖/横屏都能用。若装过旧版提示签名冲突，先卸载旧版再装 | `YunJing-v7.7.0-slim-v3.apk`（Capacitor 套壳，内含离线站点；图片与封面 100% 原画质，仅压缩小云动画视频，功能与旧包逐字节一致；已做平板大屏适配） |
 
 > 说明：早期版本曾规划独立源码包、完整包、安卓 APK、Linux AppImage 等产物，部分只在特定历史版本提供；当前版本统一以「两件套 + PWA + 源码」交付。从 v7.3.x 起客户端外壳固定，装好一次后更新走设置页热更新，不再需要重装。
+>
+> v7.7.1 是**内容层更新**（配置界面文案与一键切换逻辑），桌面外壳/APK 未变，下载产物仍沿用 v7.7.0 文件名；已装桌面版启动后自动对账热更新到本版内容，源码与 PWA 直接就是 v7.7.1。云境不推荐任何模型，配置界面任何 OpenAI/Gemini 兼容端点都能填、能用。
 >
 > 安卓 APK 说明：`YunJing-v7.7.0-slim-v3.apk`（463MB）为当前推荐包，图片与封面全部保留原画质（v2 曾把图片量化到 256 色致封面糊掉，已废弃），仅压缩小云动画视频；页面、脚本、配置等非媒体文件与旧包逐字节一致，证书指纹不变，且已做 zipalign 4 字节对齐（Android 11+ 强制要求 `resources.arsc` 对齐，未对齐会报「无效安装包 / 与操作系统不兼容」）。旧包 `YunJing-v7.7.0-universal.apk`（729MB）保留作回退；务必用当前新链接下载，勿复用旧下载记录。
 
@@ -118,13 +120,13 @@
 
 <!-- YJ_CHANGELOG_START -->
 
-## 🆕 当前版本：v7.7.0（2026-12-02 · 唯一当前版）
+## 🆕 当前版本：v7.7.1（2026-12-14 · 唯一当前版）
 
 | 版本 | 日期 | 状态 | 这一版做了什么 | 完整包 / 发布页 |
 |---|---|---|---|---|
-| **v7.7.0** | 2026-12-02 | **当前** | v7.6.9 之后的累积批次合并推出：① 寰宇纪元六大区六本/圣堂框架重构——六区服贯通 + 统一度量衡，地图六区服 216 点位与层级分层、区服独特命名、数值卡死引擎、40 界资料库审计纠错；② 小云后台化 + 弹窗、… | [zip](https://github.com/AYun07/yunjing/archive/refs/tags/v7.7.0.zip) · [发布页](https://github.com/AYun07/yunjing/releases/tag/v7.7.0) |
+| **v7.7.1** | 2026-12-14 | **当前** | 本版围绕「一切以方便用户、便捷为主」收紧三件事。① 落实云境不推荐任何模型：配置界面所有厂商提示改为中性事实（申请地址、协议、型号、免费额度），删掉「qwen-max 最强 / 最快最省」「适合主笔」「适合变量AI这类杂… | [zip](https://github.com/AYun07/yunjing/archive/refs/tags/v7.7.1.zip) · [发布页](https://github.com/AYun07/yunjing/releases/tag/v7.7.1) |
 
-**看版本**：[📚 版本页（142 版 · 最新版永远在最上方 · 每版含「做了什么」与「和上一版的区别」)](VERSIONS.md) · [🗞 产品内创作日志](changelog/index.html) · [🔍 与 v7.6.9 的差异](https://github.com/AYun07/yunjing/compare/v7.6.9...v7.7.0) · [📄 发布页](https://github.com/AYun07/yunjing/releases/tag/v7.7.0)
+**看版本**：[📚 版本页（143 版 · 最新版永远在最上方 · 每版含「做了什么」与「和上一版的区别」)](VERSIONS.md) · [🗞 产品内创作日志](changelog/index.html) · [🔍 与 v7.7.0 的差异](https://github.com/AYun07/yunjing/compare/v7.7.0...v7.7.1) · [📄 发布页](https://github.com/AYun07/yunjing/releases/tag/v7.7.1)
 
 > 逐版沿革、历史功能说明与验收数据统一由 [VERSIONS.md](VERSIONS.md) 维护；本板块由 `scripts/update-readme.mjs` 自动生成，**主页不再展开版本列表**。新增版本请插到 VERSIONS.md 最上方。
 
