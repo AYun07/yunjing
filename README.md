@@ -53,7 +53,7 @@
 |---|---|---|---|
 | **主体** | 玩卡玩法 + 7 个内置世界 + 全部运行时引擎 | 约 3.06 MB 世界内容 | 装包即有 |
 | **世界扩展包 ×9** | 32 个世界，按题材分组打包 | 合计约 16.05 MB | `dlc/packages/` |
-| **写作扩展包 ×1** | 写小说全套：创作工坊、责编自审、章节目录、文本密度计、角色塑造助手、原创设计工坊 | 约 132 KB | `dlc/packages/writing-suite.js` |
+| **写作扩展包 ×1** | 写小说全套：创作工坊、责编自审、章节目录、文本密度计、角色塑造助手、原创设计工坊 | 约 151 KB | `dlc/packages/writing-suite.js` |
 
 **主体内置的 7 个世界**：`free`（自由创作）、`shrouding`（遮天）、`earth`（真实地球）、`cthulhu`（克苏鲁）、`scifi`（科幻）、`wuxia`（武侠）、`freeworld`（完美世界）。
 
@@ -193,6 +193,8 @@ dlc/packages/*.js      ← 包体本体
 
 > ⚠️ **本版安装包尚未重打**。v7.8.0 的机制改动（主体瘦身 + 扩展包）已在网页端完整验证通过（真实浏览器 24 项断言连跑三轮全绿），但 Windows 安装包与 Android APK 仍是 v7.7.1 的产物——等机制稳定后统一重打并上传到 Release 页。三端重打完成前，桌面端与手机端跑的是旧版内容。
 
+> **三端版本号已同源到 7.8.0**：`client/electron/package.json`（桌面端壳版本）、`client/capacitor-app/android/app/build.gradle`（`versionName 7.8.0` / `versionCode 780`）、`client/capacitor-app/capacitor.config.json`（iOS `versionName`）、`dlc/registry.json`（`appVersion`）全部纳入 `scripts/sync-version.mjs` 的同步范围。此前它们各说各话（桌面端 7.7.1 / Android 7.7.0），而版本同源闸门只查网页，所以一直显示"全绿"——现在改了桌面端版本号，CI 会当场报不同源。
+
 | 端 | 产物 / 方式 | 说明 |
 |---|---|---|
 | **网页 / PWA** | 站点直接部署，或浏览器打开后「添加到主屏幕」 | 断网可跑，Service Worker 自动更新缓存；iOS 用 Safari 添加到主屏幕（免费方案，不出签名 IPA），macOS 添加到程序坞 |
@@ -254,6 +256,23 @@ dlc/packages/*.js      ← 包体本体
 ---
 
 ## 九、版本与技术决定
+
+### 这一版修掉了什么（都是实测出来的真缺陷，不是假想）
+
+DLC 机制上线后，真实浏览器验收 + CI 连续跑出来这些坑，都已修掉：
+
+| # | 症状 | 根因 |
+|---|---|---|
+| 1 | 主体世界永远停在「加载中…」 | `enterWorld()` 里判 `if(!settled)`，而 `decide()` 已把 `settled` 置为 `true`——两个守卫互斥，`proceed()` 永不被调用 |
+| 2 | 引导页报错 `showDlcMissing is not defined` | 函数声明只提升到**所在函数作用域**，原先把它写在 `proceed()` 体内，外层调不到 |
+| 3 | 进 DLC 世界时二次启动 + 主体资源 404 | DLC 分支没提前 `return`，仍去请求主体已迁走的 `configs/`、`css/` |
+| 4 | CI 预缓存闸门红：`死条目 js/atlas-supplement/_core.js` | `.gitignore` 的 `_*.js` 规则误伤运行时必需文件（与 v7.0.5 时 `js/kb/_common.js` 同类问题，第二次了） |
+| 5 | CI 封面测试红：`ModuleNotFoundError: numpy` | 测试用 numpy + PIL 解 PNG 算像素差；本地装了所以绿，CI 的干净 Python 没有。改成**浏览器内 canvas 比对**，零第三方依赖 |
+| 6 | 三端版本号各说各话 | 桌面端 7.7.1 / Android 7.7.0 / registry 7.7.1，而版本同源闸门只查网页 → 一直假绿 |
+| 7 | 扩展包列表里**看不到写作扩展包** | `build-dlc.mjs` 写 registry 时整体覆盖，抹掉了另一个脚本写入的写作包条目（磁盘 10 个包、registry 只 9 条） |
+| 8 | 重跑构建脚本后写作包消失 | `build-dlc.mjs` 的清理逻辑把别的脚本产出的包当"旧包"删了 |
+
+> 这几条的共同点：**本地全绿但实际是错的**。所以除了修，还补了两道防复发机制——CI 新增 ⓪ 号闸「测试脚本第三方依赖体检」（跑测试前先扫 import，缺什么当场报），版本同步脚本扩展到覆盖三端 + 扩展包索引。
 
 改动背后的取舍一条条记在 [DECISIONS.md](DECISIONS.md)：每条写清当时背景、选了哪条路、为什么、什么情况下失效。逐版沿革、历史功能说明与验收数据统一在 [VERSIONS.md](VERSIONS.md)（最新在最上方，每版含「做了什么」与「和上一版的区别」）。扩展包机制的设计细节见 [docs/dlc-architecture.md](docs/dlc-architecture.md)。产品内可看 [创作日志](changelog/index.html)。
 
