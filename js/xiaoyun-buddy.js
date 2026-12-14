@@ -456,9 +456,65 @@
   function mods() { try { return JSON.parse(localStorage.getItem('xy_modules') || '[]'); } catch (e) { return []; } }
   function saveMods(m) { localStorage.setItem('xy_modules', JSON.stringify(m)); }
 
+  /* ===== v7.7.0 后台开发任务：跨页状态 + 完成提醒 =====
+     问题：造物请求绑定发起页，玩家点开工后去创作室(studio.html)，完成弹窗因闭包丢失弹不出来，
+     只能傻等。方案：把任务状态写 localStorage，跨页用 storage 事件监听；
+     任何加载本脚本的页面（大厅/创作室/造物页）收到 done 事件都能弹全局完成提醒。
+     模块只存元信息(name/status/时间)，不存 HTML 正文（正文在发起页内存里，避免 localStorage 膨胀）。 */
+  var TASK_KEY = 'xy_dev_task';
+  function taskSet(t) { try { localStorage.setItem(TASK_KEY, JSON.stringify(t)); } catch (e) { console.warn('[swallowed] xiaoyun-buddy', e); } }
+  function taskGet() { try { return JSON.parse(localStorage.getItem(TASK_KEY) || 'null'); } catch (e) { return null; } }
+  function taskNew(wish, name, demoMode) {
+    taskSet({ id: Date.now(), wish: wish, name: name, demoMode: !!demoMode, status: 'running', startedAt: Date.now(), updatedAt: Date.now() });
+  }
+  function taskDone(name, demoMode) {
+    taskSet({ id: Date.now(), wish: '', name: name, demoMode: !!demoMode, status: 'done', startedAt: 0, updatedAt: Date.now() });
+  }
+  /* 全局完成提醒：不依赖造物工坊是否打开，任何页面都能弹。多个入口按钮：
+     「查看/装进大厅」按当前页是否持有模块正文决定可用性，未提供则只提醒去造物页收。 */
+  function globalDoneToast(name, demoMode) {
+    try {
+      var old = document.getElementById('xyGlobalDone');
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      var m = document.createElement('div');
+      m.id = 'xyGlobalDone';
+      m.style.cssText = 'position:fixed;right:22px;bottom:22px;z-index:2147483000;max-width:330px;' +
+        'background:linear-gradient(150deg,#221c38,#171426);color:#efeaf8;border:1px solid rgba(228,200,116,.45);' +
+        'border-radius:14px;padding:16px 18px;box-shadow:0 16px 44px rgba(0,0,0,.5);font-family:inherit';
+      var title = demoMode ? '小云演示模块做好了' : '小云把模块做好啦';
+      m.innerHTML = '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">' +
+        '<span style="font-size:24px">✅</span><b style="font-size:14px">' + title + '</b></div>' +
+        '<div style="font-size:12.5px;color:#c9c2e8;line-height:1.6;margin-bottom:12px">「' +
+        String(name).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }) +
+        '」已生成完成，去造物工坊查看 / 装进大厅。</div>' +
+        '<div style="display:flex;gap:8px"><button id="xyGDBtn" style="cursor:pointer;border:1px solid #e4c874;background:#e4c874;color:#1a1530;font-weight:700;border-radius:8px;padding:7px 13px;font-size:12.5px">去造物工坊收</button>' +
+        '<button id="xyGDX" style="cursor:pointer;border:1px solid rgba(233,223,196,.35);background:transparent;color:#9a94c0;border-radius:8px;padding:7px 13px;font-size:12.5px">收起</button></div>';
+      document.body.appendChild(m);
+      function close() { if (m.parentNode) m.parentNode.removeChild(m); }
+      var b = document.getElementById('xyGDBtn');
+      if (b) b.onclick = function () {
+        close();
+        try { window.XYDev.open(); } catch (e) {}
+        var mb = document.getElementById('xyDoneMount');
+        if (mb) mb.click();
+      };
+      var x = document.getElementById('xyGDX'); if (x) x.onclick = close;
+      clearTimeout(globalDoneToast._t);
+      globalDoneToast._t = setTimeout(close, 20000);
+    } catch (e) { console.warn('[swallowed] xiaoyun-buddy', e); }
+  }
+  /* 跨页监听：同源其它页写入 status=done 时，本页弹提醒（排除发起页自己重复弹） */
+  try {
+    window.addEventListener('storage', function (e) {
+      if (e.key !== TASK_KEY || !e.newValue) return;
+      var t; try { t = JSON.parse(e.newValue); } catch (err) { return; }
+      if (t && t.status === 'done') globalDoneToast(t.name, t.demoMode);
+    });
+  } catch (e) { console.warn('[swallowed] xiaoyun-buddy', e); }
+
   var ov = el('div', 'xy-dev'); var box = el('div', 'xy-dev-box');
   ov.appendChild(box); document.body.appendChild(ov);
-  var DEV = { html: '', wish: '', fix: 0, api: null, busy: false, st: null, varifr: null, ptitle: null, prev: null, tt: null };
+  var DEV = { html: '', wish: '', fix: 0, api: null, busy: false, st: null, varifr: null, ptitle: null, prev: null, tt: null, progressTimer: null };
   var CAP = '<script>window.addEventListener("error",function(e){try{parent.postMessage({xyerr:(e.message||"script error")+(e.lineno?" @line "+e.lineno:"")},"*")}catch(_){console.warn("[swallowed] xiaoyun-buddy",_)}},true)<\/script>';
   function mountHTML(html) {
     DEV.html = html;
@@ -597,8 +653,23 @@
       if (DEV.busy) { if (window.showToast) window.showToast('小云还在后台做一个，做好会弹窗提醒你', 'info'); return; }
       DEV.busy = true;
       saveCfg({ u: inU.value.trim(), m: inM.value.trim(), k: inK.value.trim() });
-      st.className = 'status';
-      st.innerHTML = '⚡ 小云正在后台开发：分析需求 → 设计界面 → 编写代码… 完成会弹窗提醒你 · <a href="studio.html" style="color:#b9c0ff">先去创作室玩 →</a>';
+      var t0 = Date.now();
+      taskNew(wish, '新模块', false);
+      /* 动态进度：每 1s 更新耗时 + 阶段轮播，让玩家看到真实在推进，不再是一行静态字 */
+      var STAGES = ['分析需求', '设计界面结构', '编写 HTML / CSS', '编写交互逻辑', '自检与优化'];
+      var si = 0;
+      function paintProgress() {
+        var sec = Math.floor((Date.now() - t0) / 1000);
+        var stage = STAGES[si % STAGES.length];
+        st.className = 'status';
+        st.innerHTML = '⚡ 小云后台开发中 · 第 ' + (si + 1) + '/' + STAGES.length + ' 步「' + stage + '」· 已用时 ' + sec + 's' +
+          '<div style="height:4px;background:rgba(255,255,255,.1);border-radius:3px;margin-top:7px;overflow:hidden">' +
+          '<div style="height:100%;width:' + Math.min(95, (si + 1) / STAGES.length * 100) + '%;background:linear-gradient(90deg,#7e8cff,#b78cff);transition:width .4s"></div></div>' +
+          '<span style="font-size:11px;opacity:.75">可放心离开——做好后任意页面都会弹提醒 · <a href="studio.html" style="color:#b9c0ff">先去创作室玩 →</a></span>';
+      }
+      paintProgress();
+      clearInterval(DEV.progressTimer);
+      DEV.progressTimer = setInterval(function () { si++; paintProgress(); }, 3500);
       var key = inK.value.trim(), base = inU.value.trim(), model = inM.value.trim();
       curAPI = (key && base) ? { key: key, base: base, model: model } : null;
       if (key && base) {
@@ -625,7 +696,10 @@
         || wish.replace(/^(加一个|做一个|添加)?[「"?]?([^\s，。,「」"]{2,10})[」"?]?.*$/, '$2')
         || ('模块' + Date.now() % 1000);
       DEV.wish = wish; DEV.api = curAPI; DEV.fix = 0; DEV.busy = false;
+      clearInterval(DEV.progressTimer); DEV.progressTimer = null;
       go.disabled = false;
+      /* v7.7.0：写完成状态触发跨页提醒——玩家若在创作室等，那边也会收到通知 */
+      taskDone(lastName, demoMode);
       st.className = 'status';
       st.textContent = demoMode ? '✅ 演示模块已生成——自检中…' : '✅ 开发完成——自检中…';
       ptitle.textContent = '模块预览 · ' + lastName;
