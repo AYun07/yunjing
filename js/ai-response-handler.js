@@ -337,7 +337,12 @@ const StoryResponseHandler = {
            ③ 字段行：任意列表前缀(- * + • · 数字. 圈号) + 可选加粗键 + 冒号 + 值。
          仍保留「连续≥2 行成组才删」的判定，避免误伤正文偶发单行 **强调**：句式；
          标题/表格行是确定性结构，单行直接删。全部只作用于独立整行，不改行内正文。 */
+      /* v7.7.1 · 修加粗标题误伤：原「整行 **…** 即标题」会把 `**基因亲和度：中**`
+         `**适配方案：标准型二代超级战士强化程序**` 这类带引导句的叙事字段整行删掉
+         （实测 wangyou 界正文被吞，CI browser 15 例回归长期红）。标题不含冒号/句读；
+         含「：」的整行加粗是字段，交给下方 boldFieldRe 判定是否面板、否则原样保留。 */
       var headRe = /^#{1,6}\s*\S|^\*{1,3}[^*\n]{1,60}\*{1,3}\s*$/;
+      var boldTitleRe = /^\*{1,3}[^*\n]{1,60}\*{1,3}\s*$/;
       var tableRe = /^\s*\|.*\|\s*$/;
       /* v7.6.9 · P1-B：终结「逐界打地鼠」。原实现 fieldRe 要求「连续≥2 行成组」
          才删，导致 free/longzu/wulianfengdian 的**单行**面板字段残留：
@@ -367,7 +372,10 @@ const StoryResponseHandler = {
       }
       return lines.filter(function (line) {
         var t = line.trim();
-        if (headRe.test(t)) return false;
+        if (headRe.test(t)) {
+          /* 整行加粗：仅当不含冒号/句读（真标题特征）才删；含冒号的是叙事字段，保留 */
+          if (!(boldTitleRe.test(t) && /[：:]/.test(t))) return false;
+        }
         if (tableRe.test(t)) return false;
         if (isPanelField(t)) return false;
         if (emojiHeadRe.test(t)) return false;

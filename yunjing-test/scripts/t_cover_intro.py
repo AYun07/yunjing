@@ -74,11 +74,18 @@ def main():
             check("S4 标题卡已移除", layer.query_selector(".ci-titlecard") is None)
             pst = pg.eval_on_selector("#coverFxLayer .ci-scene-video","el=>({paused:el.paused,t:el.currentTime})")
             check("S4 场景视频未暂停(整幅在动)", not pst["paused"], pst)
-        check("S4 封面四入口在位", len(pg.query_selector_all("#menu .entry"))==4)
+        # v7.8.0：DLC 化后封面新增第 5 个入口「扩展包」（下载其余世界与写作功能），
+        # 所以入口数从 4 变 5。同时逐个断言 5 个入口都有 data-go，
+        # 防止以后新增入口时漏绑动作。
+        _entries = pg.query_selector_all("#menu .entry")
+        check("S4 封面五入口在位", len(_entries)==5, f"实际 {len(_entries)} 个")
+        _gos = [e.get_attribute("data-go") for e in _entries]
+        check("S4 五入口均绑定动作", all(g for g in _gos), _gos)
+        check("S4 含扩展包入口", "dlc" in _gos, _gos)
         bz = pg.eval_on_selector(".brand","el=>+getComputedStyle(el).zIndex")
         lz = pg.eval_on_selector("#coverFxLayer","el=>+getComputedStyle(el).zIndex")
         check("S4 标题层级高于视频层", bz>lz, f"brand={bz} layer={lz}")
-        check("S4 四入口可见", op(pg,"#menu")>0.9, op(pg,"#menu"))
+        check("S4 入口可见", op(pg,"#menu")>0.9, op(pg,"#menu"))
         # 定格后整幅画面在动（视频+粒子），非静态图
         import numpy as np
         from PIL import Image

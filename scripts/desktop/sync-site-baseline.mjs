@@ -24,7 +24,11 @@ const EXCLUDE_DIRS = new Set([
   'shots-v640', 'shots-v700', 'dist', 'build', 'client', 'scripts', 'tools', 'test',
   'tests', 'docs-src', '__pycache__', 'vendor', 'android-sdk',
   // v7.7.0 纯净发布：旧版本快照 / QA 报告 / 备份截图 / 大视频一律不进基线
-  'versions', 'qa-visual-report', '_reports', '_legacy-screenshots', 'videos', 'map-art'
+  'versions', 'qa-visual-report', '_reports', '_legacy-screenshots', 'videos', 'map-art',
+  // v7.7.1 DLC 化：dlc/ 下的包体与构建源都只存在于 GitHub 仓库（供玩家下载），
+  // 不进安装包——否则 EXE 会因带上 32MB 扩展包而反增。
+  // 注意 dlc/registry.json 要保留：客户端要拉它才知道有哪些扩展包。
+  'dlc/packages', 'dlc/src'
 ]);
 
 // 这些是"基线里即使已存在也必须删掉"的旧条目（保守复制不会自动删，必须显式清理）
@@ -43,6 +47,12 @@ function excluded(rel) {
     if (EXCLUDE_DIRS.has(p) || EXCLUDE_DIRS.has(lp)) return true;
     if (lp.startsWith('_bak') || lp.startsWith('shots')) return true;
   }
+  /* v7.7.1 DLC 化：扩展包与构建源只留在 GitHub 仓库（供玩家下载），
+   * 不进安装包基线 —— 否则 EXE 体积因带上 32MB 扩展包而反增。
+   * 按路径前缀排除（按段名匹配抓不到 dlc/packages/xxx.js）。
+   * dlc/registry.json 保留：客户端要拉它才知道有哪些扩展包。 */
+  const lowRel = rel.replace(/\\/g, "/").toLowerCase();
+  if (lowRel.startsWith("dlc/packages/") || lowRel.startsWith("dlc/src/")) return true;
   const base = path.basename(rel);
   if (EXCLUDE_FILES.has(base)) return true;
   if (base.includes('_bak') || base.includes('_legacy')) return true;

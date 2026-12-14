@@ -19530,7 +19530,13 @@
     const S = window.ATLAS_SUPPLEMENT;
     if (!S || typeof S !== "object") return 0;
     let added = 0;
+    /* v7.7.1 · DLC 化：补录数据按世界拆进了扩展包（js/atlas-supplement/<genre>.js），
+     * 主体只留核心世界的 _core.js。这里只注入**当前世界**的补录，
+     * 避免把已装的所有扩展包数据都往图上堆（那是别的世界的地标）。
+     * 未装扩展包的世界：其补录数据本来就不在本机，注入时自然跳过。 */
+    const only = (state && state.genre) ? state.genre : null;
     Object.keys(S).forEach((g) => {
+      if (only && g !== only) return;
       const cfg = ATLAS_DATA[g], items = S[g];
       if (!cfg || !Array.isArray(cfg.layers) || !Array.isArray(items) || !items.length) return;
       items.forEach((it, i) => {
@@ -19676,8 +19682,30 @@
        两步都是幂等的（已合并/已落位的条目会被去重跳过），重复执行不会产生重复地标。 */
     try {
       const need = ["ATLAS_SUPPLEMENT", "ATLAS_POTATO", "ATLAS_ERAS"].filter((g) => window.YJLazy && !window.YJLazy.has(g));
-      if (need.length && window.YJLazy && window.YJLazy.ensureAll) {
-        window.YJLazy.ensureAll(need).then(() => {
+      /* v7.7.1 · DLC 化：当前世界的补录数据可能随扩展包在别处，
+       * 先确保它到位（装过的包 → 从本机缓存恢复注入；
+       * 未装且是主体世界 → 走分文件按需加载），再补做合并与落位。 */
+      const curGenre = state.genre;
+      const suppReady = (function () {
+        try {
+          if (window.ATLAS_SUPPLEMENT && window.ATLAS_SUPPLEMENT[curGenre]) return Promise.resolve(true);
+          const D = window.DLCR;
+          if (D && curGenre && D.isWorldInstalled && D.isWorldInstalled(curGenre)) {
+            return D.restoreInstalled({}).then(function () {
+              return !!(window.ATLAS_SUPPLEMENT && window.ATLAS_SUPPLEMENT[curGenre]);
+            });
+          }
+          const L = window.ATLAS_SUPPLEMENT_LOADER;
+          if (L && L.ensure) return new Promise(function (res) { L.ensure(curGenre, res); });
+        } catch (e) {}
+        return Promise.resolve(false);
+      })();
+      const chain = suppReady.then(function () {
+        if (!need.length || !window.YJLazy || !window.YJLazy.ensureAll) return null;
+        return window.YJLazy.ensureAll(need);
+      });
+      if (chain) {
+        chain.then(() => {
           try {
             const POT = window.ATLAS_POTATO || {};
             Object.keys(POT).forEach((g) => {

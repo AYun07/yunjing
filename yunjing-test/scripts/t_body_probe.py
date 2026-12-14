@@ -9,9 +9,16 @@
 同时顺带回归数值真值白名单清洗（A/B/C/D 四类）与中文数字零误伤。
 用法：python3 t_body_probe.py （需本地 8899 静态服务）
 """
+import os
 from playwright.sync_api import sync_playwright
 
-BASE = "http://127.0.0.1:8899/studio.html?genre=wangyou"
+# v7.8.0 · 世界改用主体内置界（earth）。
+#   原用 wangyou（网优），该界在 v7.8.0 已随 DLC 拆分移入扩展包
+#   （dlc/packages/wangyou-01.js），主体目录不再有它的 configs —— 直接访问会停在引导页。
+#   本探针验的是正文清洗/降级逻辑，与具体世界无关，改用主体界即可。
+#   端口改为可配置，便于 CI 与本地共用。
+PORT = os.environ.get("YJ_PORT", "8899")
+BASE = f"http://127.0.0.1:{PORT}/studio.html?genre=earth"
 NOTE = "这一轮没有生成正文"
 
 # 构造一段纯英文思维链（不含任何中文叙事字），复现 J-1 的清洗结果

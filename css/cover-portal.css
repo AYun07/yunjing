@@ -113,3 +113,10 @@
    导致 .cp-top（返回封面/择一方世界/30界）被自绘标题栏压住上半截。
    与 .ci-skip / .theme-switcher 同样的 shell-on 补丁口径，把整个浮层内容下移标题栏高度。 */
 html.yj-shell-on .cp-overlay{padding-top:var(--yj-bar-h,40px);}
+
+/* v7.7.1 · DLC 化：世界卡片上的「主体内置 / 需下载扩展包 / 已安装扩展包」标记。
+   主体只内置 7 界，其余世界是扩展包，玩家在选择器里就该看出哪些要下载。 */
+.cp-card-badge{display:inline-block;margin-top:8px;padding:2px 9px;border-radius:999px;
+  font-size:11px;line-height:1.6;letter-spacing:.02em;}
+.cp-badge-core{background:rgba(143,217,168,.12);border:1px solid rgba(143,217,168,.32);color:#9fd8b4;}
+.cp-badge-dlc{background:rgba(201,168,106,.13);border:1px solid rgba(201,168,106,.38);color:#dcc490;}

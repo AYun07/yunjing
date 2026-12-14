@@ -33,7 +33,7 @@ def main():
         pg = b.new_page(viewport={"width": 1440, "height": 900})
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:150]))
-        pg.goto(f"{URL}/studio.html?dev=1&genre=fanrenxiuxian", wait_until="load", timeout=60000)
+        pg.goto(f"{URL}/studio.html?dev=1&genre=earth", wait_until="load", timeout=60000)
         pg.wait_for_timeout(3000)
 
         # 进入世界态 + 造 3 轮正文

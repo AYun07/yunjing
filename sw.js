@@ -8,7 +8,7 @@
         player-kit / world-runtime 全系等 60+ 文件），此前离线模式功能残缺
      3. 版本号体系与主版本 v3.46.0 对齐
 */
-const SW_VER = 'yunjing-v7.7.1';
+const SW_VER = 'yunjing-v7.8.0';
   /* v6.5.1 二创增量补丁：patch-engine（纯函数内核：FNV哈希/diff/三方plan/merge3/备份回滚/版本检查/分卷/密钥剔除）+ content-adapters（12类内容采集器）+ zip-writer 增解包 + github-client 增 Gist下载/私密Gist/分卷解析 + creation-hub 发布走"只打改动"、下载走"差异预览→同步/覆盖/合并/冲突→备份→安装→回滚"。文档：增量同步-需求回读确认单/设计契约 v6.5.1；决策 DR-049。v6.5.1 增四段式正文(简介/特点/二创内容/打包源码)+唯一区域(标签二创投稿/目录 community/packages)，决策 DR-050/051。v6.6.0：二创收敛为唯一总文件夹 community/works/（每件作品一个 <时间戳>-<slug>/ 子文件夹，README.md+meta.json+package.zip 同处，catalog.json 按时间倒序），云境内 listWorks/readWorkFile/publishWork 一站式浏览下载发布；修复 CI（版本同步器全站同步）；决策 DR-052/053。 */
   /* v6.3.13 跨层战力折算：嵌套世界各层加层位倍率factor与依据basis（基准层=1，全部标注估算/原著依据），compare-engine 新增 crossLayer()——层位比=对手÷我方倍率、层位差=round((比-1)×2)档叠加主阶梯档差，加成折可跨档、代价按档结算、必须写缘由、估算倍率显式标注；关联副体系层（地摊仙宫星空）从对应tier轴取境界；契约注入折算口径，面板加「④跨层对敌」tab。realm-rules/compare-engine/compare-panel ?v 升 6.3.13。 */
   /* v6.3.14 全量楼层快照与回档：新 js/floor-state.js——固定IDB键floorState/<档>覆盖写(绝不无限追加)、对话正文不进快照(只存histLen，正文走transcript)、差量+每20层锚点；rewindTo 优先走全量快照，回档到任意层时所有随剧情演化数据(storyState全字段+SlotRegistry全部旁路键)一起还原，全局持久项(传承/图鉴)排除；回档可撤销(上限5恢复点)，时光轴加撤销入口；老档无floorState自动降级turnArc。story-framework/time-axis/floor-state ?v 升 6.3.14。 */
@@ -30,7 +30,7 @@ const CORE = [
   /* v6.3.5 对话时光轴：任意回合回档 / 重 roll（离线可用） */
   /* v6.5.1 增量补丁四件套（顺序敏感）：内核 → 采集器 → 打包/解包 → GitHub → 版块 UI */
   './js/patch-engine.js', './js/content-adapters.js',
-  './js/zip-writer.js', './js/github-client.js', './js/creation-hub.js',
+  './js/zip-writer.js', './js/github-client.js',
   './js/time-axis.js', './css/time-axis.css',
   /* v6.3.14 全量楼层快照：离线也能回档到任意层（所有数据同步） */
   './js/floor-state.js',
@@ -68,10 +68,20 @@ const CORE = [
 ];
 
 /* #12 全量预缓存:引擎 + 38界配置/扩展/主题 */
-const GENRES = ["mystery","scifi","wuxia","cthulhu","free","swallowedstar","shrouding","quanzhigaoshou","doupocangqiong","wanmeishijie","douluodalu","daoguiyixian","zhongshengdushi","dibao","longzu","quanzhifashi","limingzhijian","lunhuileyuan","wulianfengdian","shengxu","shenmifusu","ditandali","fanrenxiuxian","xianni","earth","freeworld","quanqiubingfeng","chaoshenxueyuan","zhanhen","jianlai","guimi","guzhenren","xuanjianxianzu","dazhuzai","wudongqiankun","yuanzun","wanxiangzhiwang","wangyou","shengtang","jinzhanfashi","menglongguojiang"];
+/* v7.7.1 · DLC 化：世界不再全部预装在主体里。
+ * 主体只内置 7 个世界，其余 32 界是扩展包（从 GitHub 仓库按需下载）。
+ * 预缓存只列**主体里真实存在的世界**——旧版列 41 界，
+ * 其中 32 界的 configs/kb/ext/css 已迁到 dlc/src/，离线预热必然 404（CI 必红）。
+ * 扩展包的内容不进预缓存：装包时由 dlc-registry.js 写进 Cache Storage。 */
+const GENRES = ["free","shrouding","earth","cthulhu","scifi","wuxia","freeworld","jinzhanfashi","menglongguojiang"];
+/* v7.7.1：资料库（有 kb/ext/css、无 config.js）不生成 config 预缓存路径。
+   旧版对所有 41 项无差别 push configs/x-config.js，jinzhanfashi / menglongguojiang
+   两个资料库该文件不存在 → 离线预热必然 404（被 .catch 吞掉但白跑一轮查询）。 */
+const LIBRARY_GENRES = ['jinzhanfashi', 'menglongguojiang'];
 const GEN = [];
 GENRES.forEach(g => {
-  GEN.push('configs/' + g + '-config.js', 'js/world-ext/' + g + '-ext.js', 'css/' + g + '-style.css');
+  if (LIBRARY_GENRES.indexOf(g) < 0) GEN.push('configs/' + g + '-config.js');
+  GEN.push('js/world-ext/' + g + '-ext.js', 'css/' + g + '-style.css');
   /* v3.55.28：世界书二次拆分——core 进界即挂（≤45KB），ext 空闲补齐；离线同样两批缓存 */
   GEN.push('js/kb/' + g + '.core.js', 'js/kb/' + g + '.ext.js');
 });
@@ -82,12 +92,20 @@ GEN.push('js/kb/_common.js');   /* v3.95.0 跨题材通用常识库：小参数�
 const CORE2 = CORE.concat(GEN, [
   /* v3.93.0 势力舆图：静态据点表 + 原著补录 + 时代层（studio.html 同步脚本），离线也必须可用
      v6.3.1 补齐：动态势力上图三件套（anchors/layer/css）此前漏进清单，离线时动态势力旗标 404 */
-  'js/faction-atlas-data.js','js/atlas-supplement.js','js/atlas-eras.js','js/atlas-potato.js',
+  'js/faction-atlas-data.js','js/atlas-eras.js','js/atlas-potato.js',
   'js/atlas-faction-anchors.js','js/atlas-faction-layer.js','css/atlas-faction-layer.css',
-  /* v6.2/v6.3 五线深度舆图 + 38世界校对数据 + 玩家扩展层 + 资料库：离线也要能下钻与补充 */
+  /* v7.7.1 · DLC 化：舆图补录数据按世界拆开了 —— 主体只留核心世界的 _core.js，
+     其余 31 界的分文件随对应扩展包下载（装包时自动挂上）。
+     同理，41 界校对数据的汇总文件 atlas-verified-all.js 已移出主体，
+     改为按需加载单世界分文件（loader.js）。 */
+  'js/atlas-supplement/_core.js','js/atlas-supplement/index.js',
+  /* v6.2/v6.3 五线深度舆图 + 玩家扩展层 + 资料库：离线也要能下钻与补充 */
   'js/atlas-drill-data.js','js/atlas-drilldown.js',
   'js/atlas-canon-places.js','js/atlas-canon-layer.js',
-  'js/atlas-verified-all.js','js/atlas-verified-adapter.js',
+  'js/atlas-verified/loader.js','js/atlas-verified-adapter.js',
+  /* v7.7.1 · DLC 内容管理：注册表 + 客户端管理器 + 管理界面 + 清单。
+     离线也要能开扩展包面板看已装了什么（下载本身需要网络）。 */
+  'js/dlc-registry.js','js/dlc-content-ui.js','dlc/registry.json',
   'js/atlas-userdata.js','js/atlas-library.js',
   'css/atlas-drilldown.css','css/atlas-canon-layer.css','css/atlas-library.css',
   /* v6.3.2 封面即主界面：世界目录 + 分类世界选择器（离线也要能从封面选世界） */
@@ -96,10 +114,18 @@ const CORE2 = CORE.concat(GEN, [
   'js/pwa-register.js','js/model-slots.js',
   /* v6.8.0：左侧功能栏与字体切换（studio.html 直接引用，离线也要在） */
   'js/left-rail.js','css/left-rail.css','js/font-switcher.js','css/font-switcher.css',
-  /* v6.9.0：角色塑造助手与遮挡修复（studio.html 直接引用，离线也要在） */
-  'js/character-studio.js','css/character-studio.css','css/occlusion-fix.css',
+  /* v6.9.0：遮挡修复（studio.html 直接引用，离线也要在）。
+     注：角色塑造助手 js/character-studio.js 与 css/character-studio.css 已随
+     「写作扩展包」外置，不再进主体预缓存；装包后由 writing-suite 包注入。 */
+  'css/occlusion-fix.css',
+  /* v7.8.0：写作扩展包加载器。装包后由它按需注入 writing-suite 的 6 个模块 + 1 个 CSS。
+     加载器本身必须留在主体，否则「未装包提示」与「装包后注入」两条路径都断。 */
+  'js/writing-suite-loader.js',
   /* v7.7.0：桌面壳（studio.html / index.html 直接引用，离线也要在；sync-precache ③ 抓出） */
   'js/desktop-shell.js','css/desktop-shell.css',
+  /* v7.7.1：外部资源引导 + 移动端物理返回键（index/studio/opening/settings 直接引用，
+     sync-precache ③ 抓出；漏进清单则 APK 离线加载底图/视频回退与返回键全失效） */
+  'js/asset-external.js','js/mobile-back-button.js',
   /* --- 基础样式 --- */
   'css/base-style.css','css/immersive-style.css','css/yunjing-theme.css','css/ui-refresh.css',
   /* v4.13.0 新增的移动端触控目标补丁（窄屏 44px 命中层）。它被 studio.html 与
@@ -149,8 +175,10 @@ const CORE2 = CORE.concat(GEN, [
   'js/story-setup-wizard.js','js/config-modal.js','js/ui-dialog.js',
   /* --- v3.53.0 主题工坊 + 保险箱 --- */
   'js/theme-studio.js','js/vault.js',
-  /* v3.53.0 新增：原创设计工坊 / 状态栏字段全集 / 文件桥（离线也要能用） */
-  'js/creator-forge.js','js/status-schema.js','js/file-bridge.js',
+  /* v3.53.0 状态栏字段全集 / 文件桥（离线也要能用）。
+     注：原创设计工坊 js/creator-forge.js 已随「写作扩展包」外置，
+     knowledge-manager.js 已改为「未装包则提示先装」，不再硬依赖。 */
+  'js/status-schema.js','js/file-bridge.js',
   'js/save-slots.js','js/save-codec.js','js/growth-ledger.js','js/card-io.js','js/card-hub.js',
   /* --- 知识库与 DLC ---
      v3.55.3 预缓存瘦身：js/preset-knowledge.js（9MB 整包）撤出预缓存——v3.53.0 起
@@ -167,8 +195,10 @@ const CORE2 = CORE.concat(GEN, [
   /* --- 叙事增强 --- */
   'js/inspiration-engine.js','js/memory-layers.js','js/scene-state.js',
   'js/recap-engine.js','js/welcome-recap.js','js/quality-suite.js',
-  'js/draft-lab.js','js/channel-hub.js','js/chapter-nav.js',
-  'js/craft-meter.js','js/weekly-report.js','js/npc-portrait.js',
+  /* 注：责编自审 js/draft-lab.js、章节目录 js/chapter-nav.js、文本密度计
+     js/craft-meter.js 已随「写作扩展包」外置；调用方（user-input-handler、
+     studio.html）均已加 window.X 存在性判断，未装包时走普通链路。 */
+  'js/channel-hub.js','js/weekly-report.js','js/npc-portrait.js',
   /* --- 玩家随身套装与界扩展核 --- */
   'js/player-kit.js','js/world-ext/world-ext-core.js',
   'js/module-settings.js','js/module-forge.js','js/mobile-fit.js','js/id-migrate.js','js/preset-io.js','js/regex-io.js',

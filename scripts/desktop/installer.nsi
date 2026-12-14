@@ -8,7 +8,7 @@ Unicode true
 
 !define PRODUCT_NAME "云境"
 !ifndef PRODUCT_VERSION
-  !define PRODUCT_VERSION "7.7.0"
+  !define PRODUCT_VERSION "7.7.1"
 !endif
 !define PRODUCT_PUBLISHER "云境工作室"
 !define PRODUCT_WEB_SITE "https://github.com/AYun07/yunjing"

@@ -115,6 +115,27 @@ const StoryKnowledge = {
       el.onerror = () => resolve(false);
       (document.head || document.documentElement).appendChild(el);
     });
+    /* v7.8.0 · DLC 世界的世界书在扩展包里，主体目录没有 js/kb/<界>.core.js。
+     * 若这里直接去主体加载，必然 404 —— 而包注入与本函数并行，包可能还没注入完。
+     * 所以：已装扩展包的世界先等包恢复（restoreInstalled 会注入包内 KB），
+     * 注入完再判断；只有确实拿不到时才继续走主体加载（并给出明确告警）。 */
+    const dlcr = window.DLCR;
+    if (dlcr && dlcr.isWorldInstalled && dlcr.isWorldInstalled(g) && dlcr.restoreInstalled) {
+      window.__kbLoading = Promise.resolve(dlcr.restoreInstalled({})).then(() => {
+        if (window.KB_PRESETS && Array.isArray(window.KB_PRESETS[g]) && window.KB_PRESETS[g].length) {
+          window.__KB_SPLIT_OK__ = true;
+          return true;
+        }
+        /* 包已恢复但本界 KB 仍缺失 → 包本身可能不完整，降级到主体加载并说明原因 */
+        console.warn(`[StoryKnowledge] 扩展包已恢复但仍缺 ${g} 的世界书，回退主体加载（该界可能不在主体中）`);
+        return this._loadKbFromCore(g, v, loadOne);
+      }).catch(() => this._loadKbFromCore(g, v, loadOne));
+      return window.__kbLoading;
+    }
+    return this._loadKbFromCore(g, v, loadOne);
+  },
+  /** 从主体目录加载本界世界书 core（主体世界的正常路径；DLC 世界走到这里说明包不完整） */
+  _loadKbFromCore(g, v, loadOne) {
     /* v3.55.28：世界书二次拆分——进界先挂 core（常驻/高优先，最大约 45KB，原整包最大 411KB），
        其余条目由 ext 在空闲时补齐并自动补注入，玩家感知不到先后，进界不再背整包下载 */
     /* v4.00.0 专名铁律表：35 界共用一份约 16KB，与 core 并行拉取，进界即可用 */
@@ -1001,7 +1022,7 @@ ${this._contentText(item.content).slice(0, perItem)}
                 <div class="form-tip">常驻条目每轮创作请求按优先级注入（核心/重点贴近指令，次重点/一般置于背景）；检索条目仅在与当前情节相关时自动注入（最多 3 条）。知识随工坊独立保存，可通过导入导出跨设备迁移。</div>
                 <div class="kb-actions">
                     <button class="btn-solid btn-mini" onclick="StoryKnowledge.openEditor()">➕ 添加条目</button>
-                    <button class="btn-ghost btn-mini forge-entry" onclick="CreatorForge.open()" title="按模板建自设势力 / 人物 / 道具 / 技能…">🧬 原创设计</button>
+                    <button class="btn-ghost btn-mini forge-entry" onclick="(window.CreatorForge&&window.CreatorForge.open)?window.CreatorForge.open():window.showToast&&window.showToast('原创设计工坊属于写作扩展包，需先安装','warn')" title="按模板建自设势力 / 人物 / 道具 / 技能…">🧬 原创设计</button>
                     <button class="btn-ghost btn-mini" onclick="StoryKnowledge.filterGlobal()">🌐 全局</button>
                     <button class="btn-ghost btn-mini" onclick="StoryKnowledge.filterLocal()">📂 本界</button>
                     <button class="btn-ghost btn-mini" onclick="StoryKnowledge.importFromFile()">📥 导入</button>

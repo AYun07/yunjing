@@ -183,7 +183,14 @@
   }
 
   /* 校对数据 1.19MB，按需加载：懒加载器按文件名取；没有懒加载器（独立页）就直接插 script。
-     注意不能给数据对象挂懒加载器的「函数桩」——桩对所有属性都返回真，适配层会读出一棵空树。 */
+   注意不能给数据对象挂懒加载器的「函数桩」——桩对所有属性都返回真，适配层会读出一棵空树。
+
+   v7.7.1 · DLC 化：舆图校对数据改为「每个世界自带一份」，随扩展包一起下载。
+   主体只保留核心世界的分文件；其余世界的校对数据在对应 DLC 包被注入时
+   一起挂到 window.ATLAS_VERIFIED 上。因此这里的加载顺序改成：
+     ① 已有 ATLAS_VERIFIED 数据（DLC 包注入过，或主体世界已加载）→ 直接用
+     ② 缺数据 → 若当前世界的扩展包已装 → 从本机缓存恢复注入
+     ③ 仍缺 → 回退到旧的汇总文件（兼容旧部署 / 独立页） */
   var dataP = null;
   function loadData(cb) {
     function ready() {
@@ -193,6 +200,24 @@
     if (dataP) { dataP.then(cb, cb); return; }
     dataP = new Promise(function (resolve) {
       var done = function () { resolve(true); };
+      /* ② 当前世界的扩展包已装 → 从本机缓存恢复（DLC 包内含该世界的校对数据） */
+      try {
+        var D = window.DLCR;
+        var genre = window.WorldRuntime && window.WorldRuntime.genre;
+        if (D && genre && D.isWorldInstalled && D.isWorldInstalled(genre)) {
+          D.restoreInstalled({}).then(function () {
+            if (ready()) resolve(true);
+            else fallbackLoad(done);
+          }, function () { fallbackLoad(done); });
+          return;
+        }
+      } catch (e) { /* 落到 ③ */ }
+      fallbackLoad(done);
+    });
+    dataP.then(cb, cb);
+
+    /* ③ 回退：旧的汇总文件（独立页 / 旧部署） */
+    function fallbackLoad(done) {
       try {
         if (window.YJLazy && window.YJLazy.ensure) {
           window.YJLazy.ensure("atlas-verified-all").then(done, done);
@@ -202,9 +227,8 @@
         sc.src = "js/atlas-verified-all.js" + (window.YJ_ASSET_V || "");
         sc.onload = done; sc.onerror = done;
         document.body.appendChild(sc);
-      } catch (e) { resolve(false); }
-    });
-    dataP.then(cb, cb);
+      } catch (e) { done(); }
+    }
   }
 
   function invalidate() {

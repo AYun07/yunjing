@@ -29,10 +29,31 @@ const exists = (p) => fs.existsSync(path.join(ROOT, p));
 
 const sw = read('sw.js');
 
-/* ---------- ① GENRES 漂移 ---------- */
-const realGenres = fs.readdirSync(path.join(ROOT, 'configs'))
+/* ---------- ① GENRES 漂移 ----------
+   真相源是 js/kb/_index.json 的 genres（41 = 39 可选世界 + 2 资料库），不是 configs/ 文件数。
+   历史坑：曾拿 configs/*-config.js 数（39）当真相，把 jinzhanfashi / menglongguojiang
+   两个资料库误判成「多余」，--write 会把它们从预缓存删掉 → 离线知识库 404。资料库只有
+   kb/ext/css、没有 config.js，这是正常的，不应被判为缺失。 */
+const indexGenres = (() => {
+  try { return Object.keys(JSON.parse(read('js/kb/_index.json')).genres || {}).sort(); }
+  catch (e) { return null; }
+})();
+const configGenres = fs.readdirSync(path.join(ROOT, 'configs'))
   .filter((f) => f.endsWith('-config.js'))
   .map((f) => f.replace('-config.js', '')).sort();
+/* v7.7.1 · DLC 化：世界不再全部在主体里，预缓存只列主体真实存在的世界。
+ * 真相源改为「磁盘上确实有 configs/<genre>-config.js 的界」——
+ * 非主体界的 config 已迁到 dlc/src/，主体里自然就没有了。
+ * _index.json 的 genres（41 界）仍包含全部世界（含 DLC 界），不能直接用，
+ * 否则会把 32 个已迁走的界当成「缺失」而要求预缓存 → 离线必 404。 */
+const diskGenres = fs.readdirSync(path.join(ROOT, 'configs'))
+  .filter((f) => f.endsWith('-config.js'))
+  .map((f) => f.replace('-config.js', '')).sort();
+/* 资料库（jinzhanfashi / menglongguojiang）没有 config.js 但有 kb/ext/css，
+ * 它们随主体走，仍需预缓存 —— 从 _index.json 里挑出「在主体磁盘上有 kb 文件」的。 */
+const libraryGenres = (indexGenres || []).filter((g) =>
+  fs.existsSync(path.join(ROOT, 'js', 'kb', g + '.core.js')));
+const realGenres = Array.from(new Set([...diskGenres, ...libraryGenres])).sort();
 const swGenres = (() => {
   const m = sw.match(/const GENRES = \[([^\]]*)\]/);
   if (!m) return null;
@@ -54,7 +75,10 @@ const literalPaths = [...sw.matchAll(/'((?:\.\/)?[\w./@-]+\.(?:js|css|json|html|
   .filter((p) => p.includes('/') || ROOT_FILES.has(p));
 const genPaths = [];
 for (const g of realGenres) {
-  genPaths.push(`configs/${g}-config.js`, `js/world-ext/${g}-ext.js`, `css/${g}-style.css`,
+  /* 资料库（如 jinzhanfashi / menglongguojiang）没有 config.js，但 kb/ext/css 齐全。
+     config 路径按磁盘实际存在生成，避免把资料库误报成「死条目」。 */
+  if (configGenres.includes(g)) genPaths.push(`configs/${g}-config.js`);
+  genPaths.push(`js/world-ext/${g}-ext.js`, `css/${g}-style.css`,
     `js/kb/${g}.core.js`, `js/kb/${g}.ext.js`);
 }
 const allListed = [...new Set([...literalPaths, ...genPaths])];

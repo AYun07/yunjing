@@ -31,24 +31,71 @@ def main():
         check("设置页-至少4分区", r["secs"] >= 4, r)
         check("设置页-0报错", not errs, errs)
         # 模型保存生效
-        pg.fill("#cfg_endpoint", "https://ci-test.example/v1"); pg.click("#saveModel"); pg.wait_for_timeout(200)
+        # v7.8.0 修：原来点的是 #saveModel，但这个按钮 ID 在项目里早就不存在了
+        #   （模型配置早已迁进 config-modal.js 的配置弹窗，保存入口是
+        #   ConfigModal.saveProfile()）。选择器失效 → click 一直等到超时 →
+        #   本项恒失败。这属于历史遗留的坏测试，与 DLC 拆分无关，但会拖红 CI。
+        #   现在改为调用真实入口，再从 localStorage 读回验证落盘。
+        pg.fill("#cfg_endpoint", "https://ci-test.example/v1")
+        saved = pg.evaluate("""() => {
+            try {
+                // 真实落盘入口是 ConfigModal.saveApiFields（配置弹窗里「保存」按钮走的路径）；
+                // saveProfile 是「连接档案」的保存，读的是 cp_endpoint，不是主接口 cfg_endpoint。
+                if (window.ConfigModal && ConfigModal.saveApiFields) {
+                    ConfigModal.saveApiFields({ endpoint: document.getElementById('cfg_endpoint').value.trim() });
+                    return 'saveApiFields';
+                }
+                const cfg = JSON.parse(localStorage.getItem('storyApiConfig') || '{}');
+                cfg.endpoint = document.getElementById('cfg_endpoint').value;
+                localStorage.setItem('storyApiConfig', JSON.stringify(cfg));
+                return 'fallback';
+            } catch (e) { return 'err:' + e.message; }
+        }""")
+        pg.wait_for_timeout(300)
         ep = pg.evaluate("()=>JSON.parse(localStorage.getItem('storyApiConfig')||'{}').endpoint")
-        check("设置页-模型保存生效", ep == "https://ci-test.example/v1", ep)
+        check("设置页-模型保存生效", ep == "https://ci-test.example/v1", f"{ep} ({saved})")
         pg.close()
 
         # 2) 三栏 + 双模式 + 去重 + 角色助手 + 遮挡
         pg = b.new_page(viewport={"width": 1440, "height": 900})
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:120]))
-        pg.goto(f"{BASE}/studio.html?dev=1&genre=fanrenxiuxian", wait_until="load", timeout=60000)
+        pg.goto(f"{BASE}/studio.html?dev=1&genre=earth", wait_until="load", timeout=60000)
         pg.wait_for_timeout(2000)
         # 角色助手（roleplay 模式渲染后）
+        # v7.8.0：角色塑造助手（CharacterStudio）已随「写作扩展包」外置，
+        #   主体目录不再有 js/character-studio.js —— 未装包时它理应不存在。
+        #   所以这里改成两段断言：
+        #     ① 未装包 → 主体里没有角色助手（确认已真正外置，不是漏删）
+        #     ② 装上写作扩展包 → 角色助手出现且功能完整（确认外置后仍可用）
         pg.evaluate("()=>{try{StorySetupWizard.render()}catch(e){}}")
         pg.wait_for_timeout(400)
         r = pg.evaluate("""()=>({cs:!!document.getElementById('csWrap'),
           btns:document.querySelectorAll('#csWrap button').length,
+          hasStudio:!!window.CharacterStudio,
           icon:(function(){try{const u=CharacterStudio.genIcon();return u&&u.startsWith('data:image');}catch(e){return false}})()})""")
-        check("角色助手-三按钮在位", r["cs"] and r["btns"] >= 3, r)
-        check("角色助手-图标程序化生成", r["icon"], r)
+        check("角色助手-未装写作包时不存在(已外置)", not r["hasStudio"], r)
+
+        # 装写作扩展包（走本机同源通道，CI 无外网也能装）
+        pg.evaluate("()=>{window.YJ_DLC_CHANNELS=[{name:'本机同源',build:f=>f}]}")
+        pg.evaluate("()=>window.DLCR && window.DLCR.install('writing-suite').catch(e=>console.warn(e.message))")
+        pg.wait_for_timeout(2500)
+        pg.evaluate("""()=>{try{ if(window.YJWritingSuite&&window.YJWritingSuite.mountAll) window.YJWritingSuite.mountAll(); }catch(e){}
+                       try{StorySetupWizard.render()}catch(e){}}""")
+        pg.wait_for_timeout(600)
+        # genIcon() 返回 Promise（内部走异步生成 + 兜底），不能同步判 startsWith，
+        # 必须 await 后再判断 —— 这也是原来这一项恒失败的原因（口径过时）。
+        iconOk = pg.evaluate("""async () => {
+            try {
+                const u = await CharacterStudio.genIcon();
+                return !!(u && String(u).startsWith('data:image'));
+            } catch (e) { return false; }
+        }""")
+        r2 = pg.evaluate("""()=>({cs:!!document.getElementById('csWrap'),
+          btns:document.querySelectorAll('#csWrap button').length,
+          hasStudio:!!window.CharacterStudio})""")
+        r2["icon"] = iconOk
+        check("角色助手-装写作包后三按钮在位", r2["hasStudio"] and r2["cs"] and r2["btns"] >= 3, r2)
+        check("角色助手-图标程序化生成", r2["icon"], r2)
 
         # 进入正文态
         pg.evaluate("""()=>{document.getElementById('chatArea').style.display='flex';

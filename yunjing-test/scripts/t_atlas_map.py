@@ -99,8 +99,33 @@ def main():
         pg.wait_for_function("() => !!window.AtlasDrill && !!window.AtlasVerifiedAdapter", timeout=60000)
         # 校对数据自 v6.7.0 起按需加载：先显式等到位，否则读到空表会「零世界全绿」的假通过
         pg.evaluate("() => new Promise(r => (window.AtlasVerifiedAdapter.loadData || function (cb) { cb(); })(r))")
+        # v7.8.0 · DLC 化适配：校对数据不再是一个全局汇总表（atlas-verified-all.js 已移出主体），
+        # 而是按世界单文件加载（js/atlas-verified/<界>.js）。所以：
+        #   ① 主体世界名单从磁盘上的实际文件取（不依赖运行时全局表）；
+        #   ② 逐界用 ATLAS_VERIFIED_LOADER.ensure 加载后再测。
+        # 否则 window.ATLAS_VERIFIED 初始为空 → wait_for_function 超时，
+        # 或者只测到 0 个世界变成「零世界全绿」的假通过。
+        import os as _os
+        _adir = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "js", "atlas-verified")
+        try:
+            genres = sorted(_f[:-3] for _f in _os.listdir(_adir)
+                            if _f.endswith(".js") and _f not in ("loader.js",))
+        except Exception:
+            genres = []
+        if not genres:
+            print("⚠ 找不到 js/atlas-verified/*.js，跳过舆图验收")
+            b.close()
+            if srv:
+                srv.terminate()
+            return 0
+        # 逐界加载校对数据（一次加载，后续复用）
+        for _g in genres:
+            pg.evaluate("""(g) => new Promise(r => {
+                if (window.ATLAS_VERIFIED_LOADER && window.ATLAS_VERIFIED_LOADER.ensure) {
+                    window.ATLAS_VERIFIED_LOADER.ensure(g, function () { r(true); });
+                } else { r(false); }
+            })""", _g)
         pg.wait_for_function("() => Object.keys(window.ATLAS_VERIFIED || {}).length > 0", timeout=60000)
-        genres = pg.evaluate("() => Object.keys(window.ATLAS_VERIFIED || {})")
         targets = genres if check_all else [g for g in SAMPLE if g in genres]
 
         for g in targets:
@@ -109,6 +134,13 @@ def main():
             pg.wait_for_function("() => { const o = document.getElementById('atlasDrillOverlay'); "
                                  "return o && o.style.display === 'flex'; }", timeout=20000)
             pg.wait_for_timeout(420)
+            # v7.8.0：底图是异步加载的（assets/status-art/<界>.webp）。
+            # 固定等 420ms 在慢机/冷缓存下不够 → naturalWidth 仍是 0 → 误判成「无底图」。
+            # 这里显式等图片解码完成（最多 3 秒），让判定反映真实状态而不是网络快慢。
+            pg.wait_for_function("""() => {
+                const img = document.querySelector('#atlasDrillOverlay img');
+                return !img || img.complete;
+            }""", timeout=3000)
             for lv in range(3):
                 m = pg.evaluate(MEASURE)
                 checked += 1

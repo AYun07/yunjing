@@ -278,9 +278,9 @@
             .tag-filter { font-size: 10.5px; padding: 4px 11px; }
         }
     </style>
-    <link rel="stylesheet" href="../css/yunjing-theme.css?v=7.7.1">
-  <link rel="stylesheet" href="../css/desktop-shell.css?v=7.7.1">
-  <script src="../js/desktop-shell.js?v=7.7.1"></script>
+    <link rel="stylesheet" href="../css/yunjing-theme.css?v=7.8.0">
+  <link rel="stylesheet" href="../css/desktop-shell.css?v=7.8.0">
+  <script src="../js/desktop-shell.js?v=7.8.0"></script>
 </head>
 
 <body class="page-changelog">
@@ -317,11 +317,26 @@
         <div class="log-empty" id="logEmpty">此标签下暂无版本记录</div>
 
         <!-- ==================== 版本条目（新→旧） ==================== -->
+            <article class="log-entry" data-tags="版本 发布 DLC 扩展包 稳定" style="--entry-hue:#3f8f6f;">
+            <div class="entry-head">
+                <span class="entry-ver">v7.8.0</span>
+                <span class="entry-date">2026-12-15</span>
+                <span class="entry-badge new">当前版本</span>
+            </div>
+            <h3 class="entry-title">主体瘦身 + 扩展包机制：玩卡留在主体，写小说与 32 个世界按需下载</h3>
+            <p class="entry-lead">包体太大是这一版要解决的真问题。现在主体只保留「玩卡」与 7 个典型世界，其余 32 个世界和整套写小说功能都做成扩展包，玩家按需下载安装；下载源就放在本项目的 GitHub 仓库（dlc/registry.json + dlc/packages/），装完立刻可用、离线也能开。</p>
+            <div class="ver-diff">
+                <div><b>主体瘦身</b>：世界内容从 39 界全量拆成「主体 7 界（3.06MB）+ 9 个世界扩展包（16.05MB）」；舆图校对数据 1.3MB 汇总文件改为按需单世界加载，舆图补录 509KB 拆成主体 48KB + 31 个分文件；写小说 6 个模块 + 1 份 CSS 整体外置为 writing-suite 包（132KB），主体不再下载任何写作模块。</div>
+                <div><b>扩展包机制</b>：每个扩展包是<b>单文件自包含</b>（世界配置 + 资料库 + 专属扩展 + 皮肤 CSS + 舆图校对全部内联），下载后注入即用，无需解压、没有解包器、体积更小；下载通道本机同源 → raw.githubusercontent → jsDelivr 依次回退，装过的包存本机 Cache Storage，离线可开；封面页新增第 5 个入口「扩展包」管理面板。</div>
+                <div><b>修掉三个真缺陷</b>：① 启动判定被 defer 脚本时序坑到——内联脚本早于 defer 执行，DLCR 尚未就绪，DLC 世界被误判成主体世界，去请求已迁走的资源必然 404；② <b>主体世界永远停在「加载中…」</b>——decide() 已把 settled 置真，enterWorld() 又判 !settled 直接 return，proceed() 永不被调用（这个缺陷让主体世界进不去，掩盖了整整一轮）；③ 写作扩展包装完后 6 个创作模块没被挂载，「装成功了但面板不出来」。</div>
+                <div><b>质量门禁补回</b>：切分曾让 32 个世界的资料库脱离世界书体检覆盖（主体只剩 9 界），已让体检器同时扫主体与 DLC 源两处，缺目录直接报错退出；kb-vet 指纹去敏，不再因覆盖范围变化把存量模板句误判为新增；sw.js 移除 7 条已外置的死条目并补上写作加载器。</div>
+                <div><b>验证</b>：新增 DLC 全链路真实浏览器验收（24 项断言，四条主链路：主体启动 / 未装进引导页 / 装包进界 6 项资源到位且零 404 / 写作包分离），连跑三轮全绿；CI 八道闸门全绿；舆图验收、界面规整验收 v6.9、封面开场验收修复后全通过。</div>
+            </div>
+        </article>
             <article class="log-entry" data-tags="版本 发布 修复 易用性" style="--entry-hue:#c9a86a;">
             <div class="entry-head">
                 <span class="entry-ver">v7.7.1</span>
                 <span class="entry-date">2026-12-14</span>
-                <span class="entry-badge new">当前版本</span>
             </div>
             <h3 class="entry-title">零模型推荐 + 模型方案一键切换 + 假切换修复：一切以方便用户为先</h3>
             <p class="entry-lead">云境不推荐任何模型——配置界面所有厂商提示改成中性事实，删掉对具体模型的褒扬与"适合某用途"措辞；模型档位改为下拉选中即切换，去掉多余一步。</p>
@@ -1489,7 +1504,7 @@
                 <span class="entry-date">2026-11-06</span>
             </div>
             <h3 class="entry-title">版本同源根因修复 · 静态文案与缓存参数不再漏网</h3>
-            <p class="entry-text">静态残留清零：index.html 页脚徽标 v3.93.0、studio.html 顶栏徽标 v3.87.0、QUICKSTART.txt 标题、changelog 页 CSS ?v=7.7.1 全部纳入同源，JS 未执行时也不会显示旧号 防复发：release.mjs 新增四条同源替换规则，以后每次发版自动同步，不再靠人工记得改这几处 全量同源：170 处 ?v= 参数、YJ_VER / SW_VER / 页面标题 / 版本徽标 / README / VERSIONS / changelog 统一到 3.96.1 本版只收口版本同源缺陷，不含功能改动；v3.96.0 的地图焕新与资料库布满成果原样保留</p>
+            <p class="entry-text">静态残留清零：index.html 页脚徽标 v3.93.0、studio.html 顶栏徽标 v3.87.0、QUICKSTART.txt 标题、changelog 页 CSS ?v=7.8.0 全部纳入同源，JS 未执行时也不会显示旧号 防复发：release.mjs 新增四条同源替换规则，以后每次发版自动同步，不再靠人工记得改这几处 全量同源：170 处 ?v= 参数、YJ_VER / SW_VER / 页面标题 / 版本徽标 / README / VERSIONS / changelog 统一到 3.96.1 本版只收口版本同源缺陷，不含功能改动；v3.96.0 的地图焕新与资料库布满成果原样保留</p>
                     <p class="ver-diff"><b>相比 v3.96.0 的变化</b>：版本同源根因修复 · 静态文案与缓存参数不再漏网；静态残留清零：index.html 页脚徽标 v3.93.0、studio.html 顶栏徽标 v3.87.0、QUICKSTART.txt… · <a href="https://github.com/AYun07/yunjing/compare/v3.96.0...v3.96.1" target="_blank" rel="noopener">看代码差异 ↗</a></p>
         </article>
         <article class="log-entry" data-tags="版本 地图 资料库 优化 体验" style="--entry-hue:#4f8fb8;">

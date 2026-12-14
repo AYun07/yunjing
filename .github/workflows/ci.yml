@@ -143,3 +143,14 @@ jobs:
           PYTHONIOENCODING: utf-8
           YJ_PORT: '8899'
         run: python3 yunjing-test/scripts/t_cover_intro.py
+
+      - name: '⑬ DLC 拆分验收 v7.8.0（主体/扩展包分离 + 装包进界 + 写作外置）'
+        env:
+          PYTHONIOENCODING: utf-8
+          YJ_BASE: 'http://127.0.0.1:8899'
+        run: |
+          # 本脚本用 playwright-core 驱动 Chromium（CI 已装 playwright，浏览器在
+          # ~/.cache/ms-playwright 下）。找不到 playwright-core 时用 python playwright
+          # 的 chromium 也可，但这里统一用 node 版，断言口径与本地一致。
+          npm install --no-save playwright-core
+          node test/t_dlc_split.js

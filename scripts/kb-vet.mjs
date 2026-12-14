@@ -13,6 +13,12 @@
  *
  * 口径：只报「可疑」，不擅自改文件；退出码 0=干净，1=有可疑项。供 CI 与人工质检共用。
  * 纯 Node、零依赖，通过 vm 直接加载 js/kb/*.core.js（这些文件把数据挂到 window.KB_PRESETS）。
+ *
+ * v7.8.0 切分适配：主体瘦身后，世界资料库分两处存放——
+ *   js/kb/            主体 9 界（含 2 个资料库界）
+ *   dlc/src/js/kb/    DLC 源 32 界（未打进包前仍以源形式存在，可被体检）
+ * 两者必须一起扫。只扫主体会让 DLC 的 32 界脱离体检覆盖，等于切分时悄悄拆掉了一道
+ * 质量闸门 —— 因此这里按目录列表聚合，缺哪个目录都直接报错退出，而不是静默跳过。
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,6 +29,12 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 const KB_DIR = path.join(ROOT, 'js', 'kb');
+/* v7.8.0：DLC 源世界库目录。切分后 32 界资料库迁到此处，仍需纳入体检。 */
+const DLC_KB_DIR = path.join(ROOT, 'dlc', 'src', 'js', 'kb');
+const KB_DIRS = [
+  { dir: KB_DIR, label: '主体' },
+  { dir: DLC_KB_DIR, label: 'DLC源' },
+];
 const BASELINE = path.join(HERE, 'kb-vet.baseline.json');
 const argv = process.argv.slice(2);
 const DO_INIT = argv.includes('--init');
@@ -37,15 +49,28 @@ function readBaseline() {
   catch (e) { return { version: 1, ids: [] }; }
 }
 
-/* 加载全部 core 文件，得到 KB_PRESETS */
+/* 加载全部 core 文件，得到 KB_PRESETS。
+   v7.8.0：主体与 DLC 源两个目录都要扫；任一目录缺失即报错退出，
+   避免「目录被挪走 → 体检静默少扫一半 → CI 照样绿灯」这种假绿。 */
 function loadKB() {
   const sandbox = { window: {} };
   sandbox.window = sandbox;
   const ctx = vm.createContext(sandbox);
-  const files = fs.readdirSync(KB_DIR).filter(f => f.endsWith('.core.js')).sort();
-  for (const f of files) {
-    try { vm.runInContext(fs.readFileSync(path.join(KB_DIR, f), 'utf8'), ctx, { filename: f }); }
-    catch (e) { console.error(`⚠️ 加载 ${f} 失败: ${e.message}`); }
+  for (const { dir, label } of KB_DIRS) {
+    if (!fs.existsSync(dir)) {
+      console.error(`❌ ${label}资料库目录缺失：${path.relative(ROOT, dir)}`);
+      console.error('   这会让体检覆盖面静默缩小。请确认切分脚本是否改过目录位置。');
+      process.exit(2);
+    }
+    const files = fs.readdirSync(dir).filter(f => f.endsWith('.core.js')).sort();
+    if (files.length === 0) {
+      console.error(`❌ ${label}资料库目录为空：${path.relative(ROOT, dir)}`);
+      process.exit(2);
+    }
+    for (const f of files) {
+      try { vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx, { filename: path.join(label, f) }); }
+      catch (e) { console.error(`⚠️ 加载 ${label}/${f} 失败: ${e.message}`); }
+    }
   }
   return sandbox.KB_PRESETS || {};
 }
@@ -117,7 +142,11 @@ for (const [wid, list] of Object.entries(kb)) {
 }
 for (const [s, wids] of globalSentence) {
   if (wids.size >= 4) {
-    issues.push({ level: 'warn', rule: 'F', where: [...wids].slice(0, 5).join(','), msg: `同一长句出现在 ${wids.size} 个世界：「${s.slice(0, 30)}…」` });
+    /* v7.8.0 指纹去敏：where 不带世界名单、msg 不带具体数量。
+       否则「同一批模板句」会因为覆盖范围变化（切分前 7 界 → 切分后 33 界）
+       而被判成新增可疑项，天天刷红。跨界数量变化属采样口径，不是内容缺陷。 */
+    const sid = crypto.createHash('sha1').update(s).digest('hex').slice(0, 8);
+    issues.push({ level: 'warn', rule: 'F', where: `跨界重复·${sid}`, msg: `同一长句出现在多个世界（≥4 界）：「${s.slice(0, 30)}…」` });
   }
 }
 

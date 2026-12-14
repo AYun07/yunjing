@@ -2,10 +2,10 @@
 
 > 每个版本都已打 **git 标签**，并在 [Releases](https://github.com/AYun07/yunjing/releases) 建了对应发布页。每版的 **完整内容包** = `https://github.com/AYun07/yunjing/archive/refs/tags/<版本>.zip`（或发布页 Assets 里的 Source code (zip)），下载解压就是那一版 100% 的可运行工程。点击「📂 该版文件」看在线文件树；点击「🔍 与上一版差异」在 GitHub 直接对比改了什么。
 
-> 共 **141** 个版本，从 `v3.55.7` 到 `v7.7.1`。带 `*` 标记的版本与下一版同批发布、共用同一份快照。
+> 共 **141** 个版本，从 `v3.55.7` 到 `v7.8.0`。带 `*` 标记的版本与下一版同批发布、共用同一份快照。
 >
-> **版本分层（v7.7.1 口径）**：首行 **v7.7.1 为当前版本**；其余 **140 个版本均为旧版本**，已归档，每版仍保留独立 tag、发布页与完整内容包。旧版本完整清单同时列在 [README](README.md) 的「版本列表」一节。
-> 当前口径（v7.7.1）：以下速查表首行即当前版本，历史条目中的版本号保持各自发布当时的史实。
+> **版本分层（v7.8.0 口径）**：首行 **v7.8.0 为当前版本**；其余 **140 个版本均为旧版本**，已归档，每版仍保留独立 tag、发布页与完整内容包。旧版本完整清单同时列在 [README](README.md) 的「版本列表」一节。
+> 当前口径（v7.8.0）：以下速查表首行即当前版本，历史条目中的版本号保持各自发布当时的史实。
 
 > **版本号规则（v3.87.0 起执行）**：功能批次升次版号（3.x.0），修 bug 升修订号（3.x.y）；`git tag` / `window.YJ_VER` / `sw.js SW_VER` / 页面标题 / 本文件条目四者必须同号；静态资源 `?v=` 参数一律等于当前版本号，不再保留历史世代的号。
 
@@ -17,7 +17,8 @@
 
 | 版本 | 日期 | 完整包（zip） | 发布页 |
 |---|---|---|---|
-| **v7.7.1** | 2026-12-14 | [下载](https://github.com/AYun07/yunjing/archive/refs/tags/v7.7.1.zip) | [查看](https://github.com/AYun07/yunjing/releases/tag/v7.7.1) |
+| **v7.8.0** | 2026-12-15 | [下载](https://github.com/AYun07/yunjing/archive/refs/tags/v7.8.0.zip) | [查看](https://github.com/AYun07/yunjing/releases/tag/v7.8.0) |
+| v7.7.1 | 2026-12-14 | [下载](https://github.com/AYun07/yunjing/archive/refs/tags/v7.7.1.zip) | [查看](https://github.com/AYun07/yunjing/releases/tag/v7.7.1) |
 | **v7.7.0** | 2026-12-02 | [下载](https://github.com/AYun07/yunjing/archive/refs/tags/v7.7.0.zip) | [查看](https://github.com/AYun07/yunjing/releases/tag/v7.7.0) |
 | **v7.6.9** | 2026-11-29 | [下载](https://github.com/AYun07/yunjing/archive/refs/tags/v7.6.9.zip) | [查看](https://github.com/AYun07/yunjing/releases/tag/v7.6.9) |
 | **v7.6.8** | 2026-11-29 | [下载](https://github.com/AYun07/yunjing/archive/refs/tags/v7.6.8.zip) | [查看](https://github.com/AYun07/yunjing/releases/tag/v7.6.8) |
@@ -161,6 +162,10 @@
 | **v3.55.7** | 2026-10-29 | [下载](https://github.com/AYun07/yunjing/archive/refs/tags/v3.55.7.zip) | [查看](https://github.com/AYun07/yunjing/releases/tag/v3.55.7) |
 
 ---
+
+## v7.8.0 · 2026-12-15 —— 主体瘦身 + 扩展包机制（玩卡留主体，写小说与 33 世界按需下载）
+
+包体太大是这一版要解决的真问题，所以把「一个什么都有的安装包」拆成「小主体 + 按需扩展包」。**① 主体瘦身**：主体只保留**玩卡**玩法与 7 个典型世界（3.06MB），其余 32 个世界与整套写小说功能整体外置为扩展包（9 个世界包共 16.05MB + writing-suite 包 132KB）；舆图校对数据 1.3MB 汇总文件改为按需单世界加载，舆图补录 509KB 拆成主体 48KB + 31 个分文件。**② 扩展包机制**：每个包是**单文件自包含**（世界配置 + 资料库 + 专属扩展 + 皮肤 CSS + 舆图校对全部内联），下载后注入即用——无需解压、没有解包器、体积更小；下载源就是本项目 GitHub 仓库的 `dlc/registry.json` 与 `dlc/packages/`，通道依次为本机同源 → raw.githubusercontent → jsDelivr，装过的包写入本机 Cache Storage，离线也能开；封面页新增第 5 个入口「扩展包」管理面板。**③ 修掉三个真缺陷**：启动判定被 `defer` 脚本时序坑到（DLC 世界被误判成主体世界、回头请求已迁走的资源必然 404）；**主体世界永远停在「加载中…」**——`decide()` 已把 `settled` 置真而 `enterWorld()` 又判 `!settled` 直接 return，`proceed()` 永不被调用；写作扩展包装完后 6 个创作模块未挂载，出现「装成功了但面板不出来」。**④ 质量门禁补回**：切分曾让 32 个世界的资料库脱离世界书体检覆盖，已让体检器同时扫主体与 DLC 源两处且缺目录直接报错；kb-vet 指纹去敏，不再因覆盖范围变化把存量模板句误判为新增；sw.js 清掉 7 条已外置的死条目并补上写作加载器。**验证**：新增 DLC 全链路真实浏览器验收（24 项断言 / 四条主链路），连跑三轮全绿；CI 八道闸门全绿；舆图验收、界面规整验收 v6.9、封面开场验收修复后全通过。版本号 7.7.1 → 7.8.0 单一来源同步。
 
 ## v7.7.1 · 2026-12-14 —— 零模型推荐 + 配置一键切换 + 假切换修复
 

@@ -37,7 +37,10 @@ const EXCLUDE_DIRS = [
   'node_modules', '.git', '_bak', 'shots', 'dist', 'build',
   'client', 'scripts', 'tools', 'test', 'tests', 'docs-src',
   '.codebuddy', '__pycache__', 'vendor',
-  'versions', 'qa-visual-report', '_reports', '_legacy-screenshots'
+  'versions', 'qa-visual-report', '_reports', '_legacy-screenshots',
+  // v7.7.1 DLC 化：扩展包与构建源不进内容清单（清单是客户端热更新用的，
+  // 包体走独立的 DLC 下载通道；混进来会让每次内容更新都拖 32MB）
+  'dlc/packages', 'dlc/src'
 ];
 // 排除的单个文件（构建清单本身、私密文件、备份）
 const EXCLUDE_FILES = new Set([
@@ -51,6 +54,12 @@ function isExcluded(rel) {
     const lp = p.toLowerCase();
     if (EXCLUDE_DIRS.some(d => lp === d || lp.startsWith(d + '-') || lp.startsWith('_bak'))) return true;
   }
+  /* v7.7.1 DLC 化：按**路径前缀**排除扩展包与构建源。
+   * 上面的按段匹配只认「目录名完全相等」，dlc/packages/canon-01.js 的段是
+   * dlc / packages / canon-01.js，命中不到 dlc/packages —— 所以这里补前缀判断，
+   * 否则 32MB 扩展包会混进内容清单，每次热更新都要拖着走。 */
+  const lowRel = rel.replace(/\\/g, "/").toLowerCase();
+  if (lowRel.startsWith("dlc/packages/") || lowRel.startsWith("dlc/src/")) return true;
   const base = path.basename(rel).toLowerCase();
   if (EXCLUDE_FILES.has(base)) return true;
   if (base.startsWith('.') && base !== '.webmanifest') return true;

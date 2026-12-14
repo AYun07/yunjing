@@ -141,6 +141,24 @@
       if (!g.worlds || !g.worlds.length) return;
       if (g.name) html += '<div class="cp-group-name">' + esc(g.name) + "</div>";
       html += '<div class="cp-grid">' + g.worlds.map(function (w) {
+        /* v7.7.1 · DLC 化：主体只内置 7 界，其余是扩展包。
+         * 卡片上直接标出「需下载 / 已安装」，玩家不用点进去才知道。 */
+        var needDlc = false, installed = false;
+        try {
+          var D = window.DLCR;
+          if (D) {
+            var reg = D.registry;
+            var core = (reg && reg.core && reg.core.genres) || D.CORE_FALLBACK || [];
+            needDlc = core.indexOf(w.g) < 0;
+            installed = !needDlc || D.isWorldInstalled(w.g);
+          }
+        } catch (e) {}
+        var badge = needDlc
+          ? '<div class="cp-card-badge cp-badge-dlc">' + (installed ? "✓ 已安装扩展包" : "📦 需下载扩展包") + "</div>"
+          : '<div class="cp-card-badge cp-badge-core">主体内置</div>';
+        var enter = needDlc && !installed
+          ? '<div class="cp-card-enter">下载此界扩展包 →</div>'
+          : '<div class="cp-card-enter">预览此界 →</div>';
         return '<div class="cp-card" data-act="world" data-genre="' + esc(w.g) + '" style="--card-hue:' + esc(w.h || "#c9a86a") + '">' +
           '<div class="cp-card-top">' +
             '<div class="cp-card-glyph">' + esc(w.y || "界") + "</div>" +
@@ -148,7 +166,7 @@
             (g.name ? '<div class="cp-card-group">' + esc(g.name) + "</div>" : "") + "</div>" +
           "</div>" +
           '<div class="cp-card-desc">' + esc(w.d || "暂无简介") + "</div>" +
-          '<div class="cp-card-enter">预览此界 →</div>' +
+          badge + enter +
           "</div>";
       }).join("") + "</div>";
     });
@@ -247,14 +265,14 @@
      才按需加载，封面首屏不再解析这些重型资源。实测封面进程内存因此从净增约 112MB 下降。
      依赖：catalog()/openDetail() 读 window.ATLAS_VERIFIED 合并玩家 DLC，必须在打开前加载完。 */
   var ATLAS_JS = [
-    "js/atlas-drill-data.js", "js/atlas-drilldown.js", "js/atlas-verified-all.js",
+    "js/atlas-drill-data.js", "js/atlas-drilldown.js", "js/atlas-verified/loader.js",
     "js/atlas-userdata.js", "js/atlas-verified-adapter.js", "js/atlas-library.js"
   ];
   var ATLAS_CSS = [
     "css/atlas-drilldown.css", "css/atlas-faction-layer.css",
     "css/atlas-canon-layer.css", "css/atlas-library.css"
   ];
-  var V = "?v=7.7.1";
+  var V = "?v=7.8.0";
   var atlasPromise = null;
   function ensureAtlas() {
     if (atlasPromise) return atlasPromise;
