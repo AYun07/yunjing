@@ -1076,23 +1076,8 @@ const ConfigModal = {
                 </div>
 
 
-                <!-- 🎨 主题工坊（v3.53.0）：阅读外观，与 33 界皮肤叠加而不冲突 -->
-                <div class="dw-config api-card">
-                    <div class="dw-config-head api-card-head" id="thSectionHead" onclick="ConfigModal.toggleThemeSection()">
-                        <span class="api-head-left">
-                            <span class="dw-config-title">🎨 主题工坊 · 阅读外观</span>
-                            <span class="api-role-chip">全局生效</span>
-                            <span class="api-state-chip" id="th_stateChip"></span>
-                        </span>
-                        <span class="dw-caret" id="thCaret">▸</span>
-                    </div>
-                    <div class="dw-config-body" id="thSectionBody" style="display:none">
-                        <div class="form-tip dw-intro">
-                            33 界皮肤决定「世界是什么味道」，这里决定「这本书怎么读」——字体、行高、卡片质感、明暗对比。内置 6 套，也可以导入自己调好的主题包；<b>「跟随世界」保持原样，什么都不改</b>。
-                        </div>
-                        <div id="themePanelHost"></div>
-                    </div>
-                </div>
+                <!-- v7.8.x · 彻底移除主题工坊：原「🎨 主题工坊 · 阅读外观」配置卡撤下。
+                     阅读外观固定「跟随世界」（各世界皮肤照常加载），不再提供 6 套阅读外观切换。 -->
 
                 <!-- 🗄 保险箱（v3.53.0）：存档 / 配置 / 整机 导入导出 -->
                 <div class="dw-config api-card">
@@ -1434,16 +1419,10 @@ const ConfigModal = {
         + String((e && e.message) || e).slice(0, 80) + '</div>';
     }
   },
-  /** 折叠 / 展开「主题工坊」 */
-  toggleThemeSection() {
-    const body = document.getElementById("thSectionBody");
-    const caret = document.getElementById("thCaret");
-    if (!body) return;
-    const open = body.style.display === "none";
-    body.style.display = open ? "block" : "none";
-    if (caret) caret.textContent = open ? "▾" : "▸";
-    if (open) this.renderThemeSection();
-  },
+  /** v7.8.x · 主题工坊已移除：原 toggleThemeSection / renderThemeSection /
+   * refreshThemeSection 三个方法随「🎨 主题工坊」配置卡一并撤下，
+   * 阅读外观固定「跟随世界」（各世界皮肤照常加载）。 */
+  _themeRemoved() {},
   /** 渲染主题工坊（内嵌版，与独立弹窗共用同一份数据） */
   /* v4.16.0：懒加载模块「真对象是否已就绪」的统一判定。
      lazy-boot 的影子桩会把 __yjLazyShadow 置为 true（见 js/lazy-boot.js:170），
@@ -1471,33 +1450,12 @@ const ConfigModal = {
       }
     }, 300);
   },
-  renderThemeSection() {
-    const host = document.getElementById("themePanelHost");
-    const chip = document.getElementById("th_stateChip");
-    if (!this._lazyOk("ThemeStudio")) {
-      this._lazyPlaceholder(host, chip, "ThemeStudio", "正在载入主题工坊…", () => this.renderThemeSection());
-      return;
-    }
-    try {
-      const t = window.ThemeStudio.current ? window.ThemeStudio.current() : null;
-      if (chip) chip.textContent = t ? t.icon + " " + t.name : "—";
-      const html = window.ThemeStudio.panelHTML();
-      if (host) host.innerHTML = html == null ? "" : html;
-    } catch (e) {
-      if (chip) chip.textContent = "—";
-      if (host) host.innerHTML = "";
-    }
-  },
-  /** ThemeStudio 切换主题后回调（保持内嵌面板同步） */
-  refreshThemeSection() {
-    const host = document.getElementById("themePanelHost");
-    if (host && host.offsetParent !== null) this.renderThemeSection();
-    else {
-      const chip = document.getElementById("th_stateChip");
-      const t = window.ThemeStudio && window.ThemeStudio.current ? window.ThemeStudio.current() : null;
-      if (chip && t) chip.textContent = t.icon + " " + t.name;
-    }
-  },
+  /* v7.8.x · 主题工坊已移除：阅读外观固定「跟随世界」（各世界皮肤照常加载）。
+   * 原 renderThemeSection 会渲染 6 套阅读外观面板，现退化为空操作（保留方法名，
+   * 避免外部残留调用报错）。 */
+  renderThemeSection() {},
+  /** 主题切换回调（保留方法名，已无实际面板可刷新） */
+  refreshThemeSection() {},
   /** 折叠 / 展开「向量增强检索」 */
   toggleVecSection() {
     const body = document.getElementById("vecSectionBody");
@@ -3339,7 +3297,6 @@ const ConfigModal = {
     this.renderCSSection();
     this.renderMMSection();
     this.renderVecSection();
-    this.renderThemeSection();
     this.renderVaultSection();
     this.refreshApiCardStates();
   },

@@ -163,6 +163,14 @@
 <script src="js/file-bridge.js?v=7.8.0"></script>
 <script src="js/plugin-runtime.js?v=7.8.0"></script>
 <script src="js/mo-devtools.js?v=7.8.0"></script>
+<!-- v7.8.x · 扩展包并入工坊：「DLC 与扩展包」卡需要的三个基建
+     （原在 opening.html 独立加载扩展包面板，现收敛到这里）：
+      · dlc-registry.js  → 世界扩展包注册表 / 安装 / 已装判定（YJDLCUI 面板数据源）
+      · dlc-content-ui.js→ 官方扩展包勾选批量下载面板本体（YJDLCUI，只换挂载点，代码不动）
+      · github-client.js → 玩家自制插件 / DLC 上传到 GitHub 二创仓库的写通道 -->
+<script src="js/dlc-registry.js?v=7.8.0"></script>
+<script src="js/dlc-content-ui.js?v=7.8.0"></script>
+<script src="js/github-client.js?v=7.8.0"></script>
 <script>
 /* ================= 六项创造能力卡片 ================= */
 function toast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('on');
@@ -199,10 +207,12 @@ var CARDS = [
     chips:['自主巡检','模块地图','改完自检','重构影响面'], req:'<b>本页可用</b> · 巡检/模块地图需授权项目目录（只读）；未授权时返回明确的"需授权"提示，不报错。',
     btn:'尝试巡检', act:function(){ devtoolsAction(); } },
 
-  { ic:'📦', name:'DLC 工坊', sub:'造 DLC · 激活注入', here:false,
-    desc:'把自创设定打包成 DLC 知识包，创建、编辑、导入导出、一键激活——激活后条目注入知识库，后续创作自动引用。',
-    chips:['知识包','导入导出','激活注入'], req:'<b>创作室完成</b> · 造物页一键直达，面板自动打开。', goto:'studio.html?goto=dlc',
-    btn:'前往 DLC 工坊', act:function(){ location.href='studio.html?goto=dlc'; } },
+  { ic:'📦', name:'DLC 与扩展包', sub:'官方扩展包 · 玩家插件上传 · 自建知识包', here:true,
+    desc:'① 官方世界扩展包：勾选批量下载 9 个扩展包（装完世界即刻出现、离线可用）；② 玩家自制插件 / DLC：填署名一键上传到 GitHub 二创仓库（community/works）；③ 自建知识包 DLC：在创作室把设定打包激活注入知识库。',
+    chips:['官方扩展包列表','勾选批量下载','玩家插件上传','自建知识包'],
+    req:'<b>本页可用</b> · 扩展包列表需联网拉取；上传插件需 GitHub token（Contents 读+写）。'
+      +' ③ 自建知识包 <a href="studio.html?goto=dlc" style="color:#c9b6ff">去创作室 →</a>',
+    btn:'打开扩展包 / 上传', act:function(){ openDlcExt(); } },
 
   { ic:'✨', name:'原创设计', sub:'造势力 · 人物 · 道具', here:false,
     desc:'八类结构化模板（势力/人物/道具/技能/地点/血脉/事件/关系），填表即成世界书条目；可让 AI 补完正文，原创包可搬家。',
@@ -256,6 +266,141 @@ async function devtoolsAction(){
     alert('【小云巡检报告】\n'+txt);
   }catch(e){ toast('巡检：'+(e&&e.message||'需先授权项目目录')); }
 }
+
+/* ---- DLC 与扩展包（v7.8.x · 扩展包并入工坊） ----
+   点开这张卡，一个面板同时给两条通道：
+     ① 官方世界扩展包列表 —— 直接打开原 YJDLCUI 面板（9 包勾选批量下载），
+        面板本体代码不动，只把挂载点从 opening.html 搬到这里。
+     ② 玩家自制插件 / DLC 上传 —— 复用 js/github-client.js 写通道，
+        拖入 / 选择插件包 → 填署名 → （发布需 GitHub token）→ 上传到仓库二创目录
+        （community/works/），并更新 catalog。
+   面板用本页自绘 overlay（沿用 xiaoyun 深底 + 金边视觉），不新增全局依赖。 */
+var _dlcExtOpen = false;
+function openDlcExt(){
+  var GC = window.GithubClient;
+  var panel = document.getElementById('yjDlcExtPanel');
+  if (panel) { panel.style.display = 'block'; return; }
+
+  panel = document.createElement('div');
+  panel.id = 'yjDlcExtPanel';
+  panel.style.cssText = 'position:fixed;inset:0;z-index:2147482000;display:none;align-items:flex-start;'
+    + 'justify-content:center;padding:24px;background:rgba(6,5,14,.72);overflow:auto;'
+    + 'font-family:inherit';
+  var tokenState = GC && GC.hasToken
+    ? '<div style="font-size:12.5px;color:#8fd6a8;margin-bottom:10px">✓ 已连接 GitHub：'
+      + (GC.getUser() ? esc(GC.getUser()) : '已保存 token')
+      + ' <a href="#" id="yjDlcExtLogout" style="color:#c9b6ff;margin-left:8px">断开</a></div>'
+    : '<div style="font-size:12.5px;color:#c9b6ff;margin-bottom:10px">发布需 GitHub token（Contents 读+写；只存本机，token 永不进包体）。</div>';
+  panel.innerHTML =
+    '<div style="width:min(760px,96vw);margin:0 auto;background:rgba(24,20,48,.96);'
+    + 'border:1px solid rgba(244,216,150,.35);border-radius:16px;padding:22px 24px;color:#ece8f4;">'
+    + '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px">'
+    + '<div style="font-family:\'Noto Serif CJK SC\',serif;color:var(--gold,#f4d896);font-size:18px;font-weight:700">📦 DLC 与扩展包</div>'
+    + '<button id="yjDlcExtClose" style="cursor:pointer;background:transparent;border:1px solid rgba(244,216,150,.4);color:#f4d896;border-radius:9px;padding:5px 14px;font-family:inherit">关闭</button>'
+    + '</div>'
+
+    /* ① 官方世界扩展包 */
+    + '<div style="border:1px solid rgba(244,216,150,.28);border-radius:12px;padding:14px 16px;margin-bottom:18px;background:rgba(255,255,255,.03)">'
+    + '<div style="font-size:14px;font-weight:700;color:var(--gold,#f4d896);margin-bottom:6px">① 官方世界扩展包</div>'
+    + '<div style="font-size:12.5px;color:#c6c0d6;line-height:1.7;margin-bottom:10px">勾选批量下载官方世界扩展包（装完世界即刻出现在选择器、离线可用）。'
+    + '下载源为本项目 GitHub 仓库，装过的包留在本机。</div>'
+    + '<button id="yjDlcExtOpenOfficial" style="cursor:pointer;border:1px solid var(--gold,#f4d896);background:var(--gold,#f4d896);color:#1a1530;font-weight:700;font-family:inherit;font-size:13px;border-radius:10px;padding:9px 16px">打开官方扩展包列表</button>'
+    + '</div>'
+
+    /* ② 玩家自制插件 / DLC 上传 */
+    + '<div style="border:1px solid rgba(201,182,255,.3);border-radius:12px;padding:14px 16px;background:rgba(201,182,255,.05)">'
+    + '<div style="font-size:14px;font-weight:700;color:#c9b6ff;margin-bottom:6px">② 上传玩家自制插件 / DLC</div>'
+    + '<div style="font-size:12.5px;color:#c6c0d6;line-height:1.7;margin-bottom:12px">拖入或选择你做的插件 / DLC 包，填上署名，发布到云境 GitHub 仓库的二创目录（community/works/）。浏览、下载他人作品无需 token；<b>发布</b>需填自己的 GitHub token。</div>'
+    + tokenState
+    + '<div id="yjDlcExtTokenRow" style="margin-bottom:12px">'
+    + (GC && GC.hasToken() ? '' : '<input id="yjDlcExtToken" type="password" placeholder="粘贴 fine-grained token（Contents 读+写，只存本机）" style="width:100%;box-sizing:border-box;background:#16132e;border:1px solid rgba(244,216,150,.3);color:#efeaf8;border-radius:9px;padding:9px 11px;font-family:inherit;font-size:12.5px">')
+    + '</div>'
+    + '<div id="yjDlcExtDrop" style="border:1.5px dashed rgba(244,216,150,.45);border-radius:11px;padding:18px;text-align:center;cursor:pointer;transition:.15s;background:rgba(244,216,150,.04)">'
+    + '<div style="font-size:22px;margin-bottom:6px">📁</div>'
+    + '<div style="font-size:13px;color:#ece8f4">拖入插件包，或点击选择文件</div>'
+    + '<div id="yjDlcExtFile" style="font-size:11.5px;color:#9a94c0;margin-top:6px;min-height:16px"></div>'
+    + '<input id="yjDlcExtFileInput" type="file" accept=".js,.json,.zip,.txt,.md,.html,.css,.webmanifest" multiple style="display:none">'
+    + '</div>'
+    + '<div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">'
+    + '<label style="flex:1;min-width:200px;font-size:12px;color:#9a94c0">署名 / 作品名'
+    + '<input id="yjDlcExtAuthor" placeholder="你的 GitHub 用户名或作品名" style="width:100%;box-sizing:border-box;margin-top:4px;background:#16132e;border:1px solid rgba(244,216,150,.3);color:#efeaf8;border-radius:9px;padding:9px 11px;font-family:inherit;font-size:13px"></label>'
+    + '<button id="yjDlcExtUpload" style="cursor:pointer;align-self:flex-end;border:1px solid #c9b6ff;background:#c9b6ff;color:#1a1530;font-weight:700;font-family:inherit;font-size:13px;border-radius:10px;padding:9px 20px">上传到二创仓库</button>'
+    + '</div>'
+    + '<div id="yjDlcExtLog" style="font-size:12px;color:#c9c3dc;margin-top:12px;min-height:16px;line-height:1.6"></div>'
+    + '</div>'
+    + '</div>';
+  document.body.appendChild(panel);
+
+  var selFiles = [];
+  function log(msg, ok){ var el=document.getElementById('yjDlcExtLog'); if(el){ el.textContent=msg; el.style.color = ok?'#8fd6a8':(msg.indexOf('失败')<0?'#c9c3dc':'#ff9b9b'); } }
+  function showFiles(){ var el=document.getElementById('yjDlcExtFile'); if(el) el.textContent = selFiles.length ? selFiles.map(function(f){return f.name+'（'+Math.round(f.size/1024)+'KB）';}).join('、') : '尚未选择文件'; }
+
+  var closeBtn=document.getElementById('yjDlcExtClose');
+  if(closeBtn) closeBtn.onclick=function(){ panel.style.display='none'; };
+  var official=document.getElementById('yjDlcExtOpenOfficial');
+  if(official) official.onclick=function(){
+    if(window.YJDLCUI && window.YJDLCUI.open){
+      try{ window.YJDLCUI.open(); log('已打开官方扩展包面板（勾选批量下载）。', true); }
+      catch(e){ log('官方面板打开失败：'+(e&&e.message), false); }
+    } else { log('官方扩展包面板模块未就绪，请刷新页面。', false); }
+  };
+  var drop=document.getElementById('yjDlcExtDrop'), fin=document.getElementById('yjDlcExtFileInput');
+  if(fin) fin.onchange=function(){ selFiles=Array.prototype.slice.call(fin.files||[]); showFiles(); };
+  if(drop){
+    drop.onclick=function(e){ if(e.target===fin) return; fin.click(); };
+    drop.addEventListener('dragover',function(e){ e.preventDefault(); drop.style.background='rgba(244,216,150,.1)'; });
+    drop.addEventListener('dragleave',function(e){ drop.style.background='rgba(244,216,150,.04)'; });
+    drop.addEventListener('drop',function(e){ e.preventDefault(); drop.style.background='rgba(244,216,150,.04)'; selFiles=Array.prototype.slice.call(e.dataTransfer.files||[]); showFiles(); });
+  }
+  var logout=document.getElementById('yjDlcExtLogout');
+  if(logout) logout.onclick=function(e){ e.preventDefault(); if(confirm('断开 GitHub 连接？（仅清除本机 token，不影响作品）')){ GC.clearToken(); location.reload(); } };
+
+  var up=document.getElementById('yjDlcExtUpload');
+  if(up) up.onclick=async function(){
+    if(!GC){ log('GitHub 客户端未加载，请刷新页面。', false); return; }
+    if(!selFiles.length){ log('请先选择要上传的插件 / DLC 文件。', false); return; }
+    var tin=document.getElementById('yjDlcExtToken');
+    if(tin && tin.value.trim()) GC.setToken(tin.value.trim());
+    if(!GC.hasToken()){ log('请先填写 GitHub token（只存本机）。', false); return; }
+    up.disabled=true; up.textContent='上传中…';
+    log('正在验证 token…');
+    var who=await GC.whoami();
+    if(!who.ok){ log('token 验证失败：'+(who.error||'请检查权限'), false); up.disabled=false; up.textContent='上传到二创仓库'; return; }
+    var author=(document.getElementById('yjDlcExtAuthor').value.trim()) || who.login || '匿名';
+    /* 逐文件上传到 community/works/<slug>/，最后 publishWork 会 CAS 更新 catalog。
+       这里简化为：把所选文件打包进一个 slug 子目录（package 主文件 + 附属文件），
+       再用 publishWork 落 meta/README 并更新清单。 */
+    var stamp=new Date().getTime();
+    var baseName=(selFiles[0].name||'plugin').replace(/\.[^.]+$/,'');
+    var slug=stamp+'-'+baseName.replace(/[^\w\u4e00-\u9fa5-]+/g,'_').slice(0,24);
+    var files=[];
+    for(var i=0;i<selFiles.length;i++){
+      (function(f, idx){
+        var r=new FileReader();
+        r.onload=function(){
+          var b64=String(r.result||'').split(',')[1]||'';
+          var name = idx===0 ? (f.name||'plugin') : ('extra-'+idx+'-'+(f.name||'file'));
+          files.push({name:name, b64:b64});
+          if(files.length===selFiles.length) doPublish();
+        };
+        r.readAsDataURL(f);
+      })(selFiles[i], i);
+    }
+    function doPublish(){
+      GC.publishWork(
+        { slug:slug, title:baseName, author:author, createdAt:new Date().toISOString(), summary:'玩家自制插件 / DLC（'+selFiles.length+' 个文件）', size:selFiles.reduce(function(s,f){return s+(f.size||0);},0), hash:stamp+'' },
+        files
+      ).then(function(r){
+        if(r.ok){ log('上传成功：'+(r.path||slug)+'。已写入二创仓库清单，刷新「官方/玩家」列表即可见。', true); up.disabled=false; up.textContent='上传到二创仓库'; }
+        else { log('上传失败：'+(r.error||'网络 / 权限'), false); up.disabled=false; up.textContent='上传到二创仓库'; }
+      }).catch(function(e){ log('上传失败：'+(e&&e.message||e), false); up.disabled=false; up.textContent='上传到二创仓库'; });
+    }
+  };
+
+  panel.style.display='flex';
+}
+/* 给 dlc-content-ui 面板一个本页可见的 toast（它优先调 window.showToast，缺省回退 console） */
+if(!window.showToast){ window.showToast=function(msg,type){ toast(msg); }; }
 
 /* ================= 小云形态/情绪（辅助展示，与 xiaoyun-emotion 同源） ================= */
 var FORMS=[['wenrou','温柔'],['aojiao','傲娇'],['keai','可爱'],['gaoguai','高傲'],['yu','雨'],['qingchun','青春'],['luo','萝莉'],['jiaohua','校花'],['linjia','邻家'],['kusa','酷飒'],['youtai','幼态'],['zhixing','知性']];
@@ -311,14 +456,21 @@ renderForms();renderActs();
 
 /* v7.0.1：万象工坊入口（?goto=forge）落地即自动打开造物工坊面板，
    进页面就是纯粹的工坊界面，不再需要经过创作世界。用 readyState 兜底，避免脚本时序竞争。 */
+/* v7.8.x · 扩展包入口（?goto=dlc）落地即自动打开「DLC 与扩展包」面板：
+   官方世界扩展包勾选下载 + 玩家插件上传，两条通道都在这个面板里。 */
 (function () {
   try {
+    var openForge = function () {
+      if (window.XYDev && XYDev.open) XYDev.open();
+    };
+    var openDlc = function () { openDlcExt(); };
     if (/[?&]goto=forge(?:&|$)/.test(location.search)) {
-      var openForge = function () {
-        if (window.XYDev && XYDev.open) XYDev.open();
-      };
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openForge, { once: true });
       else openForge();
+    }
+    if (/[?&]goto=dlc(?:&|$)/.test(location.search)) {
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openDlc, { once: true });
+      else openDlc();
     }
   } catch (e) {}
 })();

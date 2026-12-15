@@ -35,9 +35,11 @@ const CHECK = args.includes("--check");
  */
 /* v7.8.x · 扩展包机制调整（用户指令）：
  * 主体（安装包内置）只保留「非原著开放世界玩法 + 云境原创网游大世界」：
- *   · free / earth / cthulhu / scifi / wuxia / freeworld = 开放世界题材槽位（非特定原著）
+ *   · free / earth / scifi / wuxia / freeworld = 开放世界题材槽位（非特定原著）
  *   · wangyou（寰宇纪元）= 云境原创的超级网游开放世界，随安装包内置
  * 其余**全部原著同人世界**（canon 31 部）拆成扩展包，玩家按需下载。
+ * 克苏鲁（cthulhu）绑定了洛夫克拉夫特传统（已有 IP），按「主体不得绑定已有
+ *  IP」的标准移入扩展包 canon-04（诡秘无限），随包下载。
  * 遮天（shrouding）虽曾在主体，但它是辰东原著，按「非原著才留主体」的标准
  * 移入扩展包 canon-01（东方玄幻）。 */
 const CORE_GENRES = [
@@ -49,8 +51,6 @@ const CORE_GENRES = [
   "free",
   // 现实寰宇（真实地球）——现代语感基准
   "earth",
-  // 克苏鲁恐怖（原创题材槽位，结构同 mystery，非特定原著）
-  "cthulhu",
   // 科幻未来（原创题材槽位）
   "scifi",
   // 武侠仙侠（原创题材槽位）

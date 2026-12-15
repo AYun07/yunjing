@@ -1,12 +1,11 @@
 {
   "schema": "yj-dlc-registry/1",
   "appVersion": "7.8.0",
-  "generatedAt": "2026-12-15T07:29:18.116Z",
+  "generatedAt": "2026-12-15T08:36:58.397Z",
   "core": {
     "genres": [
       "free",
       "earth",
-      "cthulhu",
       "scifi",
       "wuxia",
       "freeworld",
@@ -238,12 +237,13 @@
     {
       "id": "canon-04",
       "name": "原著同人世界 · 诡秘无限",
-      "desc": "包含 4 个世界：道诡异仙、轮回乐园、神秘复苏、诡秘之主",
-      "bytes": 1992533,
+      "desc": "包含 5 个世界：道诡异仙、克苏鲁恐怖、轮回乐园、神秘复苏、诡秘之主",
+      "bytes": 2418102,
       "file": "dlc/packages/canon-04.js",
       "kind": "world",
       "genres": [
         "daoguiyixian",
+        "cthulhu",
         "lunhuileyuan",
         "shenmifusu",
         "guimi"
@@ -255,6 +255,13 @@
           "d": "替代李火旺踏入双世界：白塔医院的消毒水与大傩清风观的苦药，哪个才是真的",
           "y": "诡",
           "h": "#c9584a"
+        },
+        {
+          "g": "cthulhu",
+          "n": "克苏鲁恐怖",
+          "d": "不可名状之物低语，理智在真相前碎裂",
+          "y": "异",
+          "h": "#4a6a86"
         },
         {
           "g": "lunhuileyuan",

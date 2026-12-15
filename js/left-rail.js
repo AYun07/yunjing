@@ -128,9 +128,8 @@
       ]
     },
     {
-      id: "novelread", icon: "📖", name: "阅读与外观", items: [
+      id: "novelread", icon: "📖", name: "阅读与外观",       items: [
         entry("🔤", "字体设置", "换正文字体 · 即时生效", call0("FontSwitcher", "open"), has("FontSwitcher", "open")),
-        entry("🎨", "主题工坊", "换阅读外观", call0("ThemeStudio", "open"), has("ThemeStudio", "open")),
         entry("🌙", "深夜护眼", "暖光低亮滤镜", toolbox("night"), function () { return !!(window.Toolbox && Toolbox.act); }),
         entry("⚡", "流畅模式", "低配设备提速", toolbox("perf"), function () { return !!(window.Toolbox && Toolbox.act); }),
         entry("🔊", "朗读正文", "朗读最近一章", toolbox("tts"), function () { return !!(window.Toolbox && Toolbox.act); })

@@ -23,7 +23,7 @@ const SRC = path.join(ROOT, "js", "atlas-supplement.js");
 const OUT = path.join(ROOT, "js", "atlas-supplement");
 const CHECK = process.argv.includes("--check");
 
-const CORE = ["free", "earth", "cthulhu", "scifi", "wuxia", "freeworld", "wangyou"];
+const CORE = ["free", "earth", "scifi", "wuxia", "freeworld", "wangyou"];
 
 /* ---------- 解析原文件 ---------- */
 const src = fs.readFileSync(SRC, "utf8");

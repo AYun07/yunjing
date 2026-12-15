@@ -16,8 +16,9 @@ const CHECK = process.argv.includes("--check");
  * free 是代码兜底世界（studio 默认 genre + 无效重定向），必须在主体。
  * v7.8.x 扩展包机制调整：主体只留「非原著开放世界 + 云境原创网游」。
  * 遮天（shrouding）是辰东原著 → 移出主体进 canon-01；
- * 寰宇纪元（wangyou）是云境原创开放世界 → 并入主体。 */
-const CORE = ["free", "earth", "cthulhu", "scifi", "wuxia", "freeworld", "wangyou"];
+ * 寰宇纪元（wangyou）是云境原创开放世界 → 并入主体；
+ * 克苏鲁（cthulhu）绑定洛夫克拉夫特传统（已有 IP）→ 移出主体进 canon-04。 */
+const CORE = ["free", "earth", "scifi", "wuxia", "freeworld", "wangyou"];
 
 /* 资料库之外、随主体走的通用世界 */
 const CORE_EXTRA = [];

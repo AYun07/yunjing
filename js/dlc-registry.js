@@ -377,8 +377,9 @@
     /* 主体世界的兜底名单：registry 还没拉到时用（离线首启）。
      * free 必须在里面 —— 它是 studio 的默认 genre 与无效 genre 的重定向目标。 */
     /* v7.8.x 扩展包机制调整：主体名单 = 非原著开放世界 + 云境原创网游。
-     * 遮天（shrouding，辰东原著）移出，寰宇纪元（wangyou，原创）并入。 */
-    CORE_FALLBACK: ["free", "earth", "cthulhu", "scifi", "wuxia", "freeworld", "wangyou"],
+     * 遮天（shrouding，辰东原著）移出，寰宇纪元（wangyou，原创）并入。
+     * 克苏鲁（cthulhu）绑定洛夫克拉夫特传统（已有 IP）→ 移出主体进 canon-04（诡秘无限）。 */
+    CORE_FALLBACK: ["free", "earth", "scifi", "wuxia", "freeworld", "wangyou"],
 
     /* 已装世界 + 主体世界的完整列表（供 studio 的 validGenres 使用） */
     availableGenres() {

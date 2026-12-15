@@ -160,8 +160,9 @@
         } catch (e) {}
       })();
     </script>
-    <!-- v3.53.0 主题工坊：head 内同步执行——先上色再解析 body，切主题不闪屏 -->
-    <script type="text/yj-lazy" data-src="js/theme-studio.js?v=7.8.0" data-yj-group="batch" data-yj-globals="ThemeStudio"></script>
+    <!-- v7.8.x · 彻底移除主题工坊：原 js/theme-studio.js（6 套阅读外观 + 导入导出）停止懒加载，
+         文件留作 git 历史。阅读外观固定「跟随世界」——各世界 css/<genre>-style.css 皮肤照常生效，
+         顶栏 🎨 主题按钮一并撤下。 -->
     <!-- v7.0.0 游戏化客户端外壳：仅 Electron 生效，PWA 浏览器版零注入 -->
     <link rel="stylesheet" href="css/desktop-shell.css?v=7.8.0">
     <script src="js/desktop-shell.js?v=7.8.0"></script>
@@ -178,8 +179,7 @@
         <div class="top-actions">
             <!-- v3.8.3 极简顶栏：功能按钮全部收进 ☰ 工具箱（桌面/移动同构），只留状态面板与工具箱两个常驻入口 -->
             <button class="top-btn" id="panelToggle" onclick="togglePanel()" title="状态面板"><span class="ico">📊</span><span class="txt">状态</span></button>
-            <!-- v3.53.0 主题工坊快捷入口：一键换阅读外观，不用翻设置 -->
-            <button class="top-btn" id="themeBtn" onclick="if(window.ThemeStudio)ThemeStudio.open();else window.showToast&&showToast('主题模块加载中，请稍候再点','info')" title="主题工坊：换阅读外观（跟随世界 / 宣纸墨韵 / 深宵青瓷 / 霓虹夜航 / 森野苔痕 / 琥珀暖灯 / 极简白纸），可导入导出自己的主题"><span class="ico">🎨</span><span class="txt">主题</span></button>
+            <!-- v7.8.x · 彻底移除主题工坊：原 🎨 主题按钮撤下，阅读外观固定「跟随世界」（各世界皮肤照常加载）。 -->
             <button class="top-btn" id="readingToggle" onclick="if(window.ImmersionPlus)ImmersionPlus.toggleReading();else window.showToast&&showToast('沉浸模块加载中，请稍候再点','info')" title="沉浸阅读态：隐去顶栏侧栏，正文居中全宽（快捷键 R / Esc 退出）"><span class="ico">📖</span><span class="txt">沉浸</span></button>
             <button class="top-btn" id="toolboxBtn" onclick="if(window.Toolbox)Toolbox.open();else window.showToast&&showToast('工具箱加载中，请稍候再点','info')" title="工具箱：全部功能收纳于此（图鉴 / 前情 / 质检 / 通道 / 知识库 / 书架 / 快照 / 朗读 / 字号 / 导出 / 接口…）"><span class="ico">☰</span><span class="txt">工具</span></button>
         </div>
@@ -502,9 +502,11 @@
     <script defer src="js/status-skins.js?v=7.8.0"></script>
     <!-- v7.7.1 DLC 内容管理：必须在 world-portal 之前加载 ——
          studio 的可用世界名单要读 DLCR 的已装索引，且启动时要恢复注入已装包。
-         与 js/dlc-manager.js（玩家自建知识包）是两套并存的东西。 -->
+         与 js/dlc-manager.js（玩家自建知识包）是两套并存的东西。
+         v7.8.x · 扩展包并入工坊：扩展包勾选下载面板（dlc-content-ui.js / YJDLCUI）
+         已收敛到「造物 · 万象工坊」（xiaoyun.html）。本页不再加载它；
+         保留 dlc-registry.js —— 启动恢复已装包 / 未装世界引导页（showDlcMissing）仍依赖 DLCR。 -->
     <script defer src="js/dlc-registry.js?v=7.8.0"></script>
-    <script defer src="js/dlc-content-ui.js?v=7.8.0"></script>
     <script defer src="js/world-portal.js?v=7.8.0"></script>
     <script defer src="js/fill-rule.js?v=7.8.0"></script>
     <!-- v6.3.7 境界数值比对面板：填表规则区的「⚔ 境界比对」入口，依赖 CompareEngine -->
@@ -1030,8 +1032,9 @@ window.Snapshots = Snapshots;
    *   外层 IIFE 里的函数声明提升不到里面 → ReferenceError: showDlcMissing is not defined。
    *   所以这里用「具名函数声明 + 末尾统一触发」，全程只有一个作用域。 */
   /* v7.8.x 扩展包机制调整：主体名单 = 非原著开放世界 + 云境原创网游（寰宇纪元）。
-   * 遮天（shrouding）为辰东原著，已移出主体进 canon-01 扩展包。 */
-  const CORE_FALLBACK = ["free", "earth", "cthulhu", "scifi", "wuxia", "freeworld", "wangyou"];
+   * 遮天（shrouding）为辰东原著，已移出主体进 canon-01 扩展包。
+   * 克苏鲁（cthulhu）绑定洛夫克拉夫特传统（已有 IP），移出主体进 canon-04（诡秘无限）。 */
+  const CORE_FALLBACK = ["free", "earth", "scifi", "wuxia", "freeworld", "wangyou"];
   let validGenres = CORE_FALLBACK.slice();
   let dlcInstalled = false;
   try {

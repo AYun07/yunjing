@@ -113,9 +113,11 @@ body{margin:0;background:radial-gradient(circle at 50% -10%,#22243a,var(--bg) 60
   <!-- 阅读外观 -->
   <section class="sec">
     <h2>🔤 阅读外观</h2>
-    <p class="desc">字体与主题对整个云境生效，即时切换、自动记住。</p>
+    <p class="desc">字体对整个云境生效，即时切换、自动记住；阅读外观固定「跟随世界」（各世界皮肤），字号可单独调整。</p>
     <div class="row"><button class="btn ghost" id="fontBtn">🔤 换字体（6 款）</button>
-      <button class="btn ghost" id="themeBtn">🎨 换主题</button></div>
+      <!-- v7.8.x · 彻底移除主题工坊：原「🎨 换主题」按钮与 js/theme-studio.js 一并撤下。
+           阅读外观固定「跟随世界」（各世界皮肤照常加载），不再有 6 套独立阅读外观切换。 -->
+    </div>
     <div class="row"><label>正文字号</label>
       <button class="btn ghost" id="fontMinus">A−</button>
       <button class="btn ghost" id="fontPlus">A＋</button>
@@ -194,7 +196,8 @@ body{margin:0;background:radial-gradient(circle at 50% -10%,#22243a,var(--bg) 60
 
 <script src="js/entry-guard.js?v=7.8.0"></script>
 <script src="js/font-switcher.js?v=7.8.0"></script>
-<script src="js/theme-studio.js?v=7.8.0"></script>
+<!-- v7.8.x · 主题工坊已彻底移除：js/theme-studio.js 停止从本页引用（文件留作 git 历史），
+     本页不再有「换主题」按钮；阅读外观固定跟随世界。 -->
 <!-- v7.0.1：全局开关与模型配置所需模块全部补齐；此前缺这些脚本导致开关点了没反应 -->
 <script src="js/api-calling-functions.js?v=7.8.0"></script>
 <script src="js/model-slots.js?v=7.8.0"></script>
@@ -348,9 +351,10 @@ body{margin:0;background:radial-gradient(circle at 50% -10%,#22243a,var(--bg) 60
     try{localStorage.removeItem('storyStatusScale');}catch(e){}
     applySS();flash($('statusScaleLabel'));showToast('状态栏字号已恢复跟随正文','info');
   };
-  // 字体/主题面板（自注入模块）
+  // 字体面板（自注入模块）
   $('fontBtn').onclick=function(){if(window.FontSwitcher)FontSwitcher.open();};
-  $('themeBtn').onclick=function(){if(window.ThemeStudio)ThemeStudio.open();};
+  // v7.8.x · 主题工坊已移除：原「🎨 换主题」按钮与 ThemeStudio.open() 一并撤下，
+  // 阅读外观固定跟随世界，本页不再有主题切换入口。
   // 缓存清理：只清 SW 缓存与运行时缓存，不碰 localStorage 存档
   $('clearCacheBtn').onclick=function(){
     try{if(window.caches&&caches.keys){caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));});}}catch(e){}

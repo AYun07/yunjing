@@ -75,8 +75,10 @@ const CORE = [
  * 扩展包的内容不进预缓存：装包时由 dlc-registry.js 写进 Cache Storage。 */
 /* v7.8.x 扩展包机制调整：预缓存主体名单 = 非原著开放世界 + 云境原创网游。
  * 遮天（shrouding，辰东原著）已移出主体进 canon-01 扩展包（其文件已迁到
- * dlc/src，再列进预缓存会离线 404）；寰宇纪元（wangyou）并入主体。 */
-const GENRES = ["free","earth","cthulhu","scifi","wuxia","freeworld","wangyou","jinzhanfashi","menglongguojiang"];
+ * dlc/src，再列进预缓存会离线 404）；寰宇纪元（wangyou）并入主体。
+ * 克苏鲁（cthulhu，绑定洛夫克拉夫特传统/已有 IP）移出主体进 canon-04，
+ * 其 config/kb/ext/css/atlas-verified 已迁到 dlc/src，不再进主体预缓存。 */
+const GENRES = ["free","earth","scifi","wuxia","freeworld","wangyou","jinzhanfashi","menglongguojiang"];
 /* v7.7.1：资料库（有 kb/ext/css、无 config.js）不生成 config 预缓存路径。
    旧版对所有 41 项无差别 push configs/x-config.js，jinzhanfashi / menglongguojiang
    两个资料库该文件不存在 → 离线预热必然 404（被 .catch 吞掉但白跑一轮查询）。 */
@@ -176,8 +178,11 @@ const CORE2 = CORE.concat(GEN, [
   'js/yunqi-sync.js',
   /* --- 设定与向导 --- */
   'js/story-setup-wizard.js','js/config-modal.js','js/ui-dialog.js',
-  /* --- v3.53.0 主题工坊 + 保险箱 --- */
-  'js/theme-studio.js','js/vault.js',
+  /* --- 保险箱（v7.8.x 主题工坊 js/theme-studio.js 已彻底移除，见下） --- */
+  /* v7.8.x · 彻底移除主题工坊：js/theme-studio.js（6 套阅读外观）不再预缓存，
+     已停止从任何 html 加载。文件保留在盘上作 git 历史，但离线清单不再拉它。
+     （css/theme-*.css 是独立的 ?theme= 大厅皮肤系统，与主题工坊无关，仍预缓存。） */
+  'js/vault.js',
   /* v3.53.0 状态栏字段全集 / 文件桥（离线也要能用）。
      注：原创设计工坊 js/creator-forge.js 已随「写作扩展包」外置，
      knowledge-manager.js 已改为「未装包则提示先装」，不再硬依赖。 */

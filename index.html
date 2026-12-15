@@ -56,7 +56,9 @@
     <link rel="stylesheet" href="css/yj-splash-anim.css?v=7.8.0">
     <!-- 主题切换器：同步挂 html[data-theme]，首屏不闪色；六套主题可见可切可记忆 -->
     <script src="js/lobby-themes.js?v=7.8.0"></script>
-    <script src="js/theme-studio.js?v=7.8.0"></script>
+    <!-- v7.8.x · 彻底移除主题工坊（6 套阅读外观 + 导入导出）。
+         阅读外观固定「跟随世界」：各世界 css/<genre>-style.css 皮肤照常加载，
+         不再叠加工坊自定义变量。theme-studio.js 已停止从所有 html 引用（文件留作 git 历史）。 -->
     <!-- v7.0.0 游戏化客户端外壳：仅 Electron 生效，PWA 浏览器版零注入 -->
     <link rel="stylesheet" href="css/desktop-shell.css?v=7.8.0">
     <script src="js/desktop-shell.js?v=7.8.0"></script>
@@ -89,8 +91,10 @@
         </div>
 
         <!-- v4.06.0 四分类：原著同人 / 真实地球 / 自由创作 / 网游大世界。
-             原「五大类型工坊」已并入「自由创作世界」分类，不再单独成区。 -->
-        <div class="section-title">开放世界扮演 · 39 界｜四大分类：原著同人 31 · 真实地球 1 · 自由创作 6 · 网游大世界 1</div>
+             原「五大类型工坊」已并入「自由创作世界」分类，不再单独成区。
+             v7.8.x · T1：克苏鲁移出自由创作、并入原著同人·诡秘无限，故 canon=32、free=5。
+             T3：分类计数随安装状态动态更新（下方内联脚本），此静态文案仅作无 JS 兜底。 -->
+        <div class="section-title">开放世界扮演 · 主体世界开箱即玩｜四大分类：原著同人 32 · 真实地球 1 · 自由创作 5 · 网游大世界 1（扩展包世界去「造物 · 万象工坊」勾选下载）</div>
         <div class="ws-groups-ctl" id="wsGroupsCtl">
             <!-- v7.6.2：总控改为单一按钮，文案随当前状态在「全部展开 / 全部收起」间切换，不再有点击无反应的空按钮 -->
             <button type="button" class="ws-ctl-btn" id="wsToggleAll">⊕ 全部展开</button>
@@ -100,8 +104,8 @@
             <div class="ws-cat-head">
                 <span class="wc-glyph">原</span>
                 <span class="wc-name">原著同人世界</span>
-                <span class="wc-desc">三十部原著各成一界，题材分七组——玄幻、仙侠、都市、诡秘、末世、科幻、西幻</span>
-                <span class="wc-count">31 界</span>
+                <span class="wc-desc">三十部原著 + 一个克苏鲁题材槽位，各成一界，题材分七组——玄幻、仙侠、都市、诡秘、末世、科幻、西幻</span>
+                <span class="wc-count">32 界</span>
             </div>
             <div class="ws-cat-body">
 <div class="ws-group" data-gkey="xuanhuan" style="--g-hue:#c9a86a;">
@@ -293,8 +297,8 @@
             <button type="button" class="ws-group-head" aria-expanded="true">
                 <span class="wg-glyph">幽</span>
                 <span class="wg-name">诡秘无限</span>
-                <span class="wg-sub">道诡异仙 · 轮回乐园 · 神秘复苏 · 诡秘之主</span>
-                <span class="wg-count">4 界</span>
+                <span class="wg-sub">道诡异仙 · 轮回乐园 · 神秘复苏 · 诡秘之主 · 克苏鲁恐怖</span>
+                <span class="wg-count">5 界</span>
                 <span class="wg-caret" aria-hidden="true">▾</span>
             </button>
             <div class="ws-group-body">
@@ -304,6 +308,12 @@
                             <div class="ws-glyph">诡</div>
                             <div class="ws-name">道诡异仙</div>
                             <div class="ws-desc">替代李火旺踏入双世界：白塔医院的消毒水与大傩清风观的苦药，哪个才是真的</div>
+                            <span class="ws-enter">入场 →</span>
+                        </a>
+                        <a class="workshop" href="studio.html?genre=cthulhu&v=7.8.0" style="--ws-hue:#4a6a86;">
+                            <div class="ws-glyph">异</div>
+                            <div class="ws-name">克苏鲁恐怖</div>
+                            <div class="ws-desc">不可名状之物低语，理智在真相前碎裂</div>
                             <span class="ws-enter">入场 →</span>
                         </a>
                         <a class="workshop" href="studio.html?genre=lunhuileyuan&v=7.8.0" style="--ws-hue:#e05858;">
@@ -436,8 +446,8 @@
             <div class="ws-cat-head">
                 <span class="wc-glyph">笔</span>
                 <span class="wc-name">自由创作世界</span>
-                <span class="wc-desc">不依赖原著的通用题材与完全自建世界——悬疑、科幻、武侠、克苏鲁、自由创作、无界创世</span>
-                <span class="wc-count">6 界</span>
+                <span class="wc-desc">不依赖原著的通用题材与完全自建世界——悬疑、科幻、武侠、自由创作、无界创世</span>
+                <span class="wc-count">5 界</span>
             </div>
             <div class="ws-cat-body">
 <div class="workshops">
@@ -457,12 +467,6 @@
                 <div class="ws-glyph">侠</div>
                 <div class="ws-name">武侠仙侠</div>
                 <div class="ws-desc">江湖夜雨，快意恩仇，一剑光寒十九州</div>
-                <span class="ws-enter">入坊 →</span>
-            </a>
-            <a class="workshop" href="studio.html?genre=cthulhu&v=7.8.0" style="--ws-hue:#4a6a86;">
-                <div class="ws-glyph">异</div>
-                <div class="ws-name">克苏鲁恐怖</div>
-                <div class="ws-desc">不可名状之物低语，理智在真相前碎裂</div>
                 <span class="ws-enter">入坊 →</span>
             </a>
             <a class="workshop" href="studio.html?genre=free&v=7.8.0" style="--ws-hue:#e3a9c2;">
@@ -779,9 +783,128 @@
 <script src="js/xiaoyun-emotion.js?v=7.8.0"></script>
 <script src="js/first-run-guide.js?v=7.8.0"></script>
 <script src="js/yj-license.js?v=7.8.0"></script>
-<!-- v7.7.1 · DLC 化：封面页是「扩展包」的下载入口，需要 DLC 注册表 + 管理器 -->
+<!-- v7.8.x · 扩展包并入工坊：扩展包勾选下载面板（dlc-content-ui.js / YJDLCUI）已收敛到
+     「造物 · 万象工坊」（xiaoyun.html 的「DLC 与扩展包」卡），本页不再加载它。
+     保留 dlc-registry.js —— 世界类目按安装状态过滤（未装扩展包世界不显示，见 T3）
+     要靠 DLCR.isWorldInstalled / core.genres 判断安装与否，这是唯一状态源。 -->
 <script src="js/dlc-registry.js?v=7.8.0"></script>
-<script src="js/dlc-content-ui.js?v=7.8.0"></script>
+<!-- v7.8.x · T3：世界类目只显示「已安装世界」。
+     扩展包世界的卡片在未安装时不显示（不是显示「需下载」徽章），装完刷新后自动出现；
+     主体世界（core）恒显。安装判定唯一来源 = dlc-registry.js（DLCR.isWorldInstalled /
+     CORE_FALLBACK），不发明新状态源。 -->
+<script>
+(function () {
+  "use strict";
+  function coreList() {
+    try {
+      var D = window.DLCR;
+      if (D) {
+        var reg = D.registry;
+        var core = (reg && reg.core && reg.core.genres && reg.core.genres.length)
+          ? reg.core.genres : (D.CORE_FALLBACK || []);
+        if (core && core.length) return core;
+      }
+    } catch (e) {}
+    return [];
+  }
+  function genreOf(card) {
+    var href = card.getAttribute("href") || "";
+    var m = href.match(/[?&]genre=([^&]+)/);
+    return m ? m[1] : null;
+  }
+  function visible(g) {
+    if (!g) return true;
+    var core = coreList();
+    if (!core.length) return true;                          // 失败开放：名单拿不到就全显，不刷成空白
+    if (core.indexOf(g) >= 0) return true;                 // 主体世界恒显
+    try { if (window.DLCR && window.DLCR.isWorldInstalled && window.DLCR.isWorldInstalled(g)) return true; } catch (e) {}
+    return false;
+  }
+  function fmtCount(coreN, instN) {
+    var p = [];
+    if (coreN) p.push("主体 " + coreN + " 界");
+    if (instN) p.push("已安装 " + instN + " 界");
+    return p.length ? p.join(" · ") : "0 界";
+  }
+  function run() {
+    var cards = document.querySelectorAll(".workshop[href*='genre=']");
+    if (!cards.length) return;
+    /* 1) 隐藏未装的扩展包世界卡片（主体恒显） */
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i];
+      var g = genreOf(c);
+      c.style.display = visible(g) ? "" : "none";
+      c.setAttribute("data-yj-hidden", visible(g) ? "" : "1");
+    }
+    /* 2) 分组 / 分类统计只算已显示（已安装）的世界 */
+    var groups = document.querySelectorAll(".ws-group");
+    var groupVis = {};
+    for (var k = 0; k < groups.length; k++) {
+      var grp = groups[k];
+      var vk = 0, ck = 0, ik = 0;
+      var gcards = grp.querySelectorAll(".workshop[href*='genre=']");
+      for (var a = 0; a < gcards.length; a++) {
+        if (gcards[a].getAttribute("data-yj-hidden")) continue;
+        vk++;
+        var gg = genreOf(gcards[a]);
+        if (gg && coreList().indexOf(gg) >= 0) ck++; else ik++;
+      }
+      var gcEl = grp.querySelector(".wg-count");
+      if (gcEl) gcEl.textContent = vk + " 界";
+      grp.style.display = vk ? "" : "none";                 // 空分组隐藏
+      groupVis[grp.getAttribute("data-gkey")] = vk;
+    }
+    /* 3) 分类头部计数（.ws-cat → .wc-count） */
+    var cats = document.querySelectorAll(".ws-cat");
+    var totalCore = 0, totalInst = 0, totalVis = 0;
+    for (var j = 0; j < cats.length; j++) {
+      var cat = cats[j];
+      var ccards = cat.querySelectorAll(".workshop[href*='genre=']");
+      var cv = 0, ccore = 0, cinst = 0;
+      for (var b = 0; b < ccards.length; b++) {
+        if (ccards[b].getAttribute("data-yj-hidden")) continue;
+        cv++;
+        var bg = genreOf(ccards[b]);
+        if (bg && coreList().indexOf(bg) >= 0) ccore++; else cinst++;
+      }
+      totalCore += ccore; totalInst += cinst; totalVis += cv;
+      var wcEl = cat.querySelector(".wc-count");
+      if (wcEl) wcEl.textContent = fmtCount(ccore, cinst);   // 0+0 → "0 界"（该题材暂无已装世界）
+      var hint = cat.querySelector("[data-yj-needhint]");
+      if (cv === 0) {
+        cat.setAttribute("data-yj-empty", "1");
+        if (!hint) {
+          hint = document.createElement("div");
+          hint.setAttribute("data-yj-needhint", "1");
+          hint.className = "ws-cat-empty";
+          hint.style.cssText = "font-size:12px;color:#9a94c0;padding:10px 4px;line-height:1.7";
+          var body = cat.querySelector(".ws-cat-body") || cat;
+          body.appendChild(hint);
+        }
+        hint.textContent = "这一类世界目前未装——去「造物 · 万象工坊」的「DLC 与扩展包」勾选下载对应扩展包，装完刷新后自动出现。";
+        hint.style.display = "";
+      } else if (hint) { hint.style.display = "none"; }
+    }
+    /* 4) 顶部总标题：静态「开放世界扮演」+ 动态「主体 N 界 · 已安装 M 界」 */
+    var st = document.querySelector('.ws-groups-ctl') ? document.querySelector('.ws-groups-ctl').previousElementSibling : null;
+    if (st && st.className.indexOf("section-title") >= 0) {
+      st.innerHTML = "开放世界扮演 · 主体 " + totalCore + " 界 · 已安装 " + totalInst +
+        " 界｜未装扩展包的世界去「造物 · 万象工坊」勾选下载";
+    }
+  }
+  /* 首屏同步跑一次（DLCR.CORE_FALLBACK 已就绪）；registry 拉到精确 core 后再跑一次 */
+  function boot() { run(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+  try {
+    if (window.DLCR && window.DLCR.loadRegistry) {
+      window.DLCR.loadRegistry({ maxAge: 6 * 60 * 60 * 1000 }).then(function () { run(); }).catch(function () {});
+    }
+  } catch (e) {}
+  /* 暴露给工坊装包后回跳时重算（同一页面刷新会再跑一次，这里是兜底） */
+  window.__yjInstalledWorldsRerun = run;
+})();
+</script>
 <script>
   /* v3.87.0 P3-3：首页版本徽标与 YJ_VER 同源（此前写死 v3.84.0，与实际版本长期不符） */
   window.YJ_VER = '7.8.0';

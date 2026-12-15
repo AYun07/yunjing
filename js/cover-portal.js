@@ -22,18 +22,61 @@
   function catGlyph(cat) { return { canon: "原", earth: "寰", free: "笔", wangyou: "游" }[cat] || "界"; }
   function catHue(cat) { return { canon: "#c9a86a", earth: "#5a9e7f", free: "#e3a9c2", wangyou: "#6fc9d8" }[cat] || "#c9a86a"; }
 
+  /* v7.8.x · T3：世界类目只显示「已安装世界」——
+     扩展包世界未安装时不显示卡片，已安装后自动出现；主体世界恒显。
+     安装状态唯一来源 = js/dlc-registry.js（DLCR），不发明新状态源：
+       · DLCR.registry.core.genres / DLCR.CORE_FALLBACK → 主体世界（恒显）
+       · DLCR.isWorldInstalled(g) → 扩展包世界是否已装（localStorage 同步读） */
+  function coreList() {
+    try {
+      var D = window.DLCR;
+      if (D) {
+        var reg = D.registry;
+        var core = (reg && reg.core && reg.core.genres && reg.core.genres.length)
+          ? reg.core.genres : (D.CORE_FALLBACK || []);
+        if (core && core.length) return core;
+      }
+    } catch (e) {}
+    return (window.DLCR && window.DLCR.CORE_FALLBACK) || [];
+  }
+  function worldVisible(g) {
+    if (!g) return true;
+    var core = coreList();
+    /* 失败开放：拿不到主体名单（DLCR 未就绪 / 未加载）时，一律显示，绝不把整个选择器刷成空白。 */
+    if (!core.length) return true;
+    if (core.indexOf(g) >= 0) return true;                 // 主体世界恒显
+    try { if (window.DLCR && window.DLCR.isWorldInstalled && window.DLCR.isWorldInstalled(g)) return true; } catch (e) {}
+    return false;
+  }
+  /* 「主体 N 界 · 已安装 M 界」动态计数口径（只算已显示的世界） */
+  function catCountText(c) {
+    var core = coreList();
+    var nCore = 0, nInst = 0;
+    c.groups.forEach(function (g) {
+      g.worlds.forEach(function (w) {
+        if (w.g && core.indexOf(w.g) >= 0) nCore++;
+        else if (w.g) nInst++;
+      });
+    });
+    if (!nCore && !nInst) return "0 界";
+    var parts = [];
+    if (nCore) parts.push("主体 " + nCore + " 界");
+    if (nInst) parts.push("已安装 " + nInst + " 界");
+    return parts.join(" · ");
+  }
+
   // 内建目录 + 玩家 DLC 合并成一个展示用的分类结构（不修改任何源数据）
   function catalog() {
     var W = window.WorldCatalog;
     var cats = [];
     if (W && W.categories) {
       W.categories.forEach(function (c) {
-        cats.push({
-          key: c.key, name: c.name, desc: c.desc,
-          groups: c.groups.map(function (g) {
-            return { name: g.name, worlds: g.worlds.slice() };
-          })
-        });
+        /* v7.8.x · T3：类目只列「已安装世界」——扩展包未装不显示卡片，
+         * 空分组直接剔除；主体世界恒显，已装扩展包随安装状态出现。 */
+        var groups = c.groups.map(function (g) {
+          return { name: g.name, worlds: g.worlds.filter(function (w) { return worldVisible(w.g); }) };
+        }).filter(function (g) { return g.worlds.length; });
+        cats.push({ key: c.key, name: c.name, desc: c.desc, groups: groups });
       });
     }
     // 玩家自建 DLC 并入一个「自建世界」分类（或并入自由创作）
@@ -99,10 +142,17 @@
     var cats = catalog();
     if (!cats.length) { toast("世界目录未就绪，请刷新页面", "error"); return; }
     ensureOverlay();
-    if (currentCat == null || !cats.some(function (c) { return c.key === currentCat; })) {
-      currentCat = cats[0].key;
-    }
     var host = document.getElementById(OVERLAY);
+    /* v7.8.x · T3：默认落点优先「有已安装世界」的类目——
+     * 首启（未装任何扩展包）时 canon/earth 等可能为空，直接落在空类目只会看到引导页，
+     * 不如落到有主体世界的自由创作类目。 */
+    var firstNonEmpty = null;
+    for (var ci = 0; ci < cats.length; ci++) {
+      if (cats[ci].groups.reduce(function (s, g) { return s + g.worlds.length; }, 0)) { firstNonEmpty = cats[ci]; break; }
+    }
+    if (currentCat == null || !cats.some(function (c) { return c.key === currentCat; })) {
+      currentCat = (firstNonEmpty || cats[0]).key;
+    }
     host.classList.add("cp-open");
     renderCats(cats);
     selectCat(currentCat);
@@ -118,11 +168,14 @@
     var box = document.getElementById("cpCats");
     box.innerHTML = cats.map(function (c) {
       var total = c.groups.reduce(function (s, g) { return s + g.worlds.length; }, 0);
+      /* v7.8.x · T3：类目计数用动态口径「主体 N 界 · 已安装 M 界」（只算已显示的
+       * 已安装世界）。空类目（该题材下无主体世界且扩展包未装）显示「未安装」。 */
+      var count = total ? catCountText(c) : "未安装";
       return '<div class="cp-cat-tab' + (c.key === currentCat ? " cp-active" : "") + '" data-act="cat" data-cat="' + esc(c.key) + '"' +
         ' style="--cat-hue:' + catHue(c.key) + '">' +
         '<span class="cp-cg">' + catGlyph(c.key) + '</span>' +
         '<span class="cp-cn">' + esc(c.name) + '</span>' +
-        '<span class="cp-cc">' + total + ' 界</span></div>';
+        '<span class="cp-cc">' + count + '</span></div>';
     }).join("");
   }
 
@@ -134,8 +187,26 @@
     currentCat = key;
     renderCats(cats);
     var total = cat.groups.reduce(function (s, g) { return s + g.worlds.length; }, 0);
-    document.getElementById("cpCount").textContent = cat.name + " · " + total + " 界";
+    document.getElementById("cpCount").textContent = cat.name + " · " + (total ? catCountText(cat) : "未安装");
     var main = document.getElementById("cpMain");
+    /* v7.8.x · T3：该题材下没有「已安装世界」时不再空白，而是引导去工坊下载。
+     * 主体世界恒显，所以走到这里一定说明该题材扩展包都没装。 */
+    if (!total) {
+      main.innerHTML =
+        '<p class="cp-cat-desc">' + esc(cat.desc || "") + '</p>' +
+        '<div style="text-align:center;padding:34px 16px;opacity:.85;line-height:1.9">' +
+          '<div style="font-size:30px;margin-bottom:10px">📦</div>' +
+          '<div style="font-size:14px;color:#c9a86a">这一类世界目前还没有装到本机</div>' +
+          '<div style="font-size:12.5px;opacity:.75;margin-top:6px">' +
+            '去「造物 · 万象工坊」的「DLC 与扩展包」勾选下载对应扩展包，' +
+            '装完刷新后这里会自动出现、可直接入场。</div>' +
+          '<a href="xiaoyun.html?goto=dlc" ' +
+            'style="display:inline-block;margin-top:16px;padding:9px 18px;border-radius:10px;' +
+            'border:1px solid rgba(201,168,106,.55);background:rgba(201,168,106,.16);' +
+            'color:#f0d9a8;text-decoration:none;font-size:13px">去工坊下载扩展包 →</a>' +
+        '</div>';
+      return;
+    }
     var html = '<p class="cp-cat-desc">' + esc(cat.desc || "") + "</p>";
     cat.groups.forEach(function (g) {
       if (!g.worlds || !g.worlds.length) return;
