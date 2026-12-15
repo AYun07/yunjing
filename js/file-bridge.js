@@ -292,6 +292,19 @@
         if (!/\.[a-z0-9]+$/i.test(clean)) return;
         if (/\.(png|jpe?g|gif|ico|webp|svg|bmp|avif|woff2?|ttf|otf|eot|mp3|wav|m4a|ogg|mp4|webm|mov|pdf|zip)$/i.test(clean)) return;
         var rel = base ? base + '/' + clean : clean;
+        /* 路径归一化：消解 '../' 与 '.' 段。changelog/index.html 等子目录页用
+           '../css/...' 相对引用，不消解就查不到 idx 里的 'css/...' 而误报缺失
+           （v7.8.0 自检"引用缺失 6 条"全部源于此，被报文件实际都存在）。 */
+        var segs = rel.split('/');
+        var nrm = [];
+        for (var sgi = 0; sgi < segs.length; sgi++) {
+          var sg = segs[sgi];
+          if (!sg || sg === '.') continue;
+          if (sg === '..') { if (nrm.length) nrm.pop(); continue; }
+          nrm.push(sg);
+        }
+        rel = nrm.join('/');
+        if (!rel) { if (clean && !idx[clean]) rep.missing.push({ from: hp, ref: u }); return; }
         if (!idx[rel]) rep.missing.push({ from: hp, ref: u });
       });
       var ids = hr.text.match(/\sid\s*=\s*["']([^"']+)["']/g) || [];
