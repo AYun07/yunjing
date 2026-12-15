@@ -1029,7 +1029,9 @@ window.Snapshots = Snapshots;
    *   曾试过用 `const boot = function(){ ... }` 把这段包起来，结果 boot 成了新的作用域，
    *   外层 IIFE 里的函数声明提升不到里面 → ReferenceError: showDlcMissing is not defined。
    *   所以这里用「具名函数声明 + 末尾统一触发」，全程只有一个作用域。 */
-  const CORE_FALLBACK = ["shrouding", "earth", "cthulhu", "scifi", "wuxia", "freeworld", "free"];
+  /* v7.8.x 扩展包机制调整：主体名单 = 非原著开放世界 + 云境原创网游（寰宇纪元）。
+   * 遮天（shrouding）为辰东原著，已移出主体进 canon-01 扩展包。 */
+  const CORE_FALLBACK = ["free", "earth", "cthulhu", "scifi", "wuxia", "freeworld", "wangyou"];
   let validGenres = CORE_FALLBACK.slice();
   let dlcInstalled = false;
   try {

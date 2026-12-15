@@ -99,6 +99,21 @@
         html += '<div style="font-size:12px;opacity:.7;margin-bottom:10px">共 <b>' + pkgs.length +
           '</b> 个扩展包 · 合计 ' + kb(totalBytes) + ' · 全部内容都在项目 GitHub 仓库里</div>';
 
+        /* v7.8.x · 扩展包机制调整：补「勾选下载」——每张未安装的包卡片带一个
+         * 复选框，顶部工具条可「全选可下载」并一键批量下载所选；已安装的包
+         * 不出复选框（只显示「已安装」并给「卸载」），天然禁用重复下载。 */
+        var pickable = pkgs.filter(function (p) { return !installed[p.id]; }).length;
+        if (pickable) {
+          html += '<div id="yjDlcBatchBar" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">' +
+            '<label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;color:#e8dcc8">' +
+            '<input type="checkbox" id="yjDlcSelectAll" style="width:14px;height:14px;cursor:pointer"> 全选可下载</label>' +
+            '<span id="yjDlcPickInfo" style="font-size:12px;opacity:.7">已选 0 个</span>' +
+            '<button type="button" id="yjDlcBatchBtn" disabled ' +
+            'style="margin-left:auto;padding:6px 14px;border-radius:8px;border:1px solid rgba(201,168,106,.5);' +
+            'background:rgba(201,168,106,.16);color:#f0d9a8;cursor:pointer;font-size:12.5px">⬇ 下载所选</button>' +
+            '</div>';
+        }
+
         for (var i = 0; i < pkgs.length; i++) {
           html += this.cardHTML(pkgs[i], !!installed[pkgs[i].id]);
         }
@@ -116,9 +131,17 @@
           'border-radius:6px;font-size:11px;background:rgba(201,168,106,.12);' +
           'border:1px solid rgba(201,168,106,.25)">' + esc(w.n) + '</span>';
       }).join("");
+      /* v7.8.x · 未安装的包：卡片左侧加一个复选框，供批量「勾选下载」。
+       * 已安装的包：无复选框，只显示「已安装」徽标 + 卸载按钮（禁用重复下载）。 */
+      var pickInput = isInstalled
+        ? ""
+        : '<input type="checkbox" class="yjDlcPick" data-pkg-id="' + esc(pkg.id) + '" ' +
+            'style="width:15px;height:15px;flex:none;cursor:pointer;margin-top:3px;align-self:flex-start">';
       return '<div data-pkg="' + esc(pkg.id) + '" style="border:1px solid rgba(201,168,106,.28);' +
         'border-radius:11px;padding:12px 14px;margin-bottom:10px;background:rgba(255,255,255,.02)">' +
         '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">' +
+        '<div style="flex:1;min-width:0;display:flex;gap:8px;align-items:flex-start">' +
+        pickInput +
         '<div style="flex:1;min-width:0">' +
         '<div style="font-size:14.5px;font-weight:600;color:#e8dcc8">' + esc(pkg.name) + '</div>' +
         '<div style="font-size:12px;opacity:.72;margin-top:3px;line-height:1.6">' + esc(pkg.desc || "") + '</div>' +
@@ -126,7 +149,7 @@
         '<div style="font-size:11px;opacity:.55;margin-top:6px">' +
         '大小 ' + kb(pkg.bytes) + ' · ' + (pkg.genres || []).length + ' 个世界' +
         (isInstalled ? ' · <span style="color:#8fd9a8">已安装</span>' : "") +
-        '</div></div>' +
+        '</div></div></div>' +
         '<div style="flex:none;display:flex;gap:6px;align-items:center">' +
         (isInstalled
           ? '<button type="button" data-act="uninstall" data-pkg-id="' + esc(pkg.id) + '" ' +
@@ -152,6 +175,31 @@
         if (act === "install") return self.doInstall(pkg, btn);
         if (act === "uninstall") return self.doUninstall(pkg, btn);
       });
+      /* v7.8.x · 勾选批量下载：勾选框变化时刷新「已选 N 个」与批量按钮可用性；
+       * 「全选可下载」一键勾上所有未安装的包；批量按钮按序逐个安装所选。 */
+      var picks = root.querySelectorAll(".yjDlcPick");
+      var selectAll = root.querySelector("#yjDlcSelectAll");
+      var pickInfo = root.querySelector("#yjDlcPickInfo");
+      var batchBtn = root.querySelector("#yjDlcBatchBtn");
+      function refreshPick() {
+        var n = root.querySelectorAll(".yjDlcPick:checked").length;
+        if (pickInfo) pickInfo.textContent = "已选 " + n + " 个";
+        if (batchBtn) {
+          batchBtn.disabled = !(n > 0) || self.busy;
+          batchBtn.textContent = n > 0 ? "⬇ 下载所选 " + n + " 个" : "⬇ 下载所选";
+        }
+        if (selectAll && picks.length) {
+          selectAll.checked = n === picks.length;
+          selectAll.indeterminate = n > 0 && n < picks.length;
+        }
+      }
+      for (var i = 0; i < picks.length; i++) picks[i].addEventListener("change", refreshPick);
+      if (selectAll) selectAll.addEventListener("change", function () {
+        for (var j = 0; j < picks.length; j++) picks[j].checked = selectAll.checked;
+        refreshPick();
+      });
+      if (batchBtn) batchBtn.addEventListener("click", function () { self.doBatchInstall(); });
+      refreshPick();
     },
 
     status(msg, tone) {
@@ -238,6 +286,67 @@
       } finally {
         this.busy = false;
       }
+    },
+
+    /* v7.8.x · 批量下载：把勾选的扩展包按大小降序逐个安装。
+     * 逐个装（而非并发）——每装完一个就重渲染一次让「已安装」徽标即时翻出来，
+     * 玩家看得见进度；且单个失败不影响其余包继续。 */
+    async doBatchInstall() {
+      if (this.busy) return;
+      this.busy = true;
+      var self = this;
+      var checked = this.modal.querySelectorAll(".yjDlcPick:checked");
+      var ids = [];
+      for (var i = 0; i < checked.length; i++) ids.push(checked[i].getAttribute("data-pkg-id"));
+      /* 按体积大的先装（与列表排序一致，玩家先看到大头进度） */
+      var reg = window.DLCR && window.DLCR.registry;
+      var order = ids.slice();
+      if (reg && reg.packages) {
+        order.sort(function (a, b) {
+          var pa = reg.packages.filter(function (x) { return x.id === a; })[0] || {};
+          var pb = reg.packages.filter(function (x) { return x.id === b; })[0] || {};
+          return (pb.bytes || 0) - (pa.bytes || 0);
+        });
+      }
+      var okCount = 0, failCount = 0;
+      this.status("开始批量下载 " + order.length + " 个扩展包…");
+      for (var k = 0; k < order.length; k++) {
+        var pkgId = order[k];
+        var btn = this.modal.querySelector('[data-act="install"][data-pkg-id="' + pkgId + '"]');
+        if (btn) { btn.disabled = true; btn.textContent = "下载中…"; }
+        try {
+          await this.doInstallOneForBatch(pkgId);
+          okCount++;
+          this.status("已装 " + (k + 1) + "/" + order.length + "，" + okCount + " 个成功。", "ok");
+          this.render();   /* 翻出已装徽标 + 重置勾选框；当前包已装好 */
+          this.busy = true; /* render 会重绑，busy 仍保持，避免并发 */
+        } catch (e) {
+          failCount++;
+          this.status("「" + pkgId + "」失败：" + (e && e.message) + "，继续下一个…", "err");
+        }
+      }
+      this.busy = false;
+      this.status("批量下载完成：成功 " + okCount + " 个" + (failCount ? "，失败 " + failCount + " 个" : "") + "。", failCount ? "err" : "ok");
+      toast("批量下载完成：成功 " + okCount + " 个" + (failCount ? "，失败 " + failCount + " 个" : ""), failCount ? "error" : "success");
+      this.render();
+    },
+
+    /* 批量内部复用 doInstall 的核心（去掉对按钮的直写，避免 render 重建后按钮失联） */
+    async doInstallOneForBatch(pkgId) {
+      var self = this;
+      var res = await window.DLCR.install(pkgId, {
+        onProgress: function (p) {
+          if (!p) return;
+          if (p.stage === "download") self.status("正在下载「" + p.pkg.name + "」…（" + kb(p.pkg.bytes) + "）");
+          else if (p.stage === "store") self.status("正在写入本机缓存…");
+          else if (p.stage === "inject") self.status("正在装载世界内容…");
+        }
+      });
+      /* 写作包装完要显式挂载创作模块（与单个安装路径一致） */
+      if (pkgId === "writing-suite" && window.YJWritingSuite && window.YJWritingSuite.mountAll) {
+        try { window.YJWritingSuite.mountAll(); } catch (e2) { console.warn("[dlc-ui] 写作扩展包挂载失败", e2); }
+      }
+      return res;
     }
   };
 

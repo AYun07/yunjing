@@ -73,7 +73,10 @@ const CORE = [
  * 预缓存只列**主体里真实存在的世界**——旧版列 41 界，
  * 其中 32 界的 configs/kb/ext/css 已迁到 dlc/src/，离线预热必然 404（CI 必红）。
  * 扩展包的内容不进预缓存：装包时由 dlc-registry.js 写进 Cache Storage。 */
-const GENRES = ["free","shrouding","earth","cthulhu","scifi","wuxia","freeworld","jinzhanfashi","menglongguojiang"];
+/* v7.8.x 扩展包机制调整：预缓存主体名单 = 非原著开放世界 + 云境原创网游。
+ * 遮天（shrouding，辰东原著）已移出主体进 canon-01 扩展包（其文件已迁到
+ * dlc/src，再列进预缓存会离线 404）；寰宇纪元（wangyou）并入主体。 */
+const GENRES = ["free","earth","cthulhu","scifi","wuxia","freeworld","wangyou","jinzhanfashi","menglongguojiang"];
 /* v7.7.1：资料库（有 kb/ext/css、无 config.js）不生成 config 预缓存路径。
    旧版对所有 41 项无差别 push configs/x-config.js，jinzhanfashi / menglongguojiang
    两个资料库该文件不存在 → 离线预热必然 404（被 .catch 吞掉但白跑一轮查询）。 */

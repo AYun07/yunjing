@@ -33,6 +33,13 @@ const CHECK = args.includes("--check");
  *   3) 体量可控：主体世界集合必须小到不影响首屏与安装包
  * 其余世界全部作为 DLC 由玩家按需下载。
  */
+/* v7.8.x · 扩展包机制调整（用户指令）：
+ * 主体（安装包内置）只保留「非原著开放世界玩法 + 云境原创网游大世界」：
+ *   · free / earth / cthulhu / scifi / wuxia / freeworld = 开放世界题材槽位（非特定原著）
+ *   · wangyou（寰宇纪元）= 云境原创的超级网游开放世界，随安装包内置
+ * 其余**全部原著同人世界**（canon 31 部）拆成扩展包，玩家按需下载。
+ * 遮天（shrouding）虽曾在主体，但它是辰东原著，按「非原著才留主体」的标准
+ * 移入扩展包 canon-01（东方玄幻）。 */
 const CORE_GENRES = [
   /* free 必须留主体：它是代码里的兜底世界 ——
    * studio.html 默认 genre 就是 free（studio.html:1010），
@@ -40,18 +47,18 @@ const CORE_GENRES = [
    * 且它在世界目录里对玩家可见（「自由创作」）。
    * 把它放进 DLC 会导致没装包时启动即白屏。 */
   "free",
-  // 东方玄幻长篇代表（原著同人 · 东方玄幻）——玩卡体系最完整
-  "shrouding",
   // 现实寰宇（真实地球）——现代语感基准
   "earth",
-  // 诡秘无限（原著同人 · 诡秘）——规则驱动型世界代表
+  // 克苏鲁恐怖（原创题材槽位，结构同 mystery，非特定原著）
   "cthulhu",
-  // 科幻星海（原创 · 科幻）
+  // 科幻未来（原创题材槽位）
   "scifi",
-  // 武侠江湖（原创 · 武侠）
+  // 武侠仙侠（原创题材槽位）
   "wuxia",
-  // 自由世界（通用兜底，玩卡机制最完整）
+  // 自由世界（无界创世，通用兜底，玩卡机制最完整）
   "freeworld",
+  // 网游大世界 · 寰宇纪元（云境原创超级网游开放世界，随安装包内置）
+  "wangyou",
 ];
 
 function log(...a) { console.log(...a); }
@@ -285,7 +292,19 @@ function main() {
          用 Array.isArray 判断会把写作包误当世界包过滤掉。
        最稳的判据：**id 不在本脚本这次产出的世界包集合里**，就是别的脚本管的包。 */
     const mine = new Set(entries.map((e) => e.id));
-    foreign = (prev.packages || []).filter((p) => p && p.id && !mine.has(p.id));
+    /* v7.8.x 扩展包机制调整：某世界的 genre 若已全部并入主体（CORE_GENRES），
+     * 它对应的旧「下载包」就成了过期条目 —— 玩家主体开箱已含该世界，
+     * 再留一个指向已删文件的下载包会让「core ∩ packages」重叠、列表出现
+     * 一个装不上的世界。所以：凡是「所有 genre 都已进主体」的世界包一律丢弃；
+     * 只要还有任一 genre 是 DLC（非主体），包就保留。写作包（genres 为空）
+     * 不是世界包，不受此判据影响，原样保留。 */
+    const coreSet = new Set(CORE_GENRES);
+    const obsolete = (p) =>
+      Array.isArray(p.genres) && p.genres.length > 0 &&
+      p.genres.every((g) => coreSet.has(g));
+    foreign = (prev.packages || []).filter(
+      (p) => p && p.id && !mine.has(p.id) && !obsolete(p)
+    );
   } catch (e) { /* 首次构建没有旧 registry，正常 */ }
 
   const worldPkgs = entries.map((e) => ({

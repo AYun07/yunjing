@@ -13,8 +13,11 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const CHECK = process.argv.includes("--check");
 
 /* 主体保留的世界（与 build-dlc.mjs 的 CORE_GENRES 保持一致）。
- * free 是代码兜底世界（studio 默认 genre + 无效重定向），必须在主体。 */
-const CORE = ["free", "shrouding", "earth", "cthulhu", "scifi", "wuxia", "freeworld"];
+ * free 是代码兜底世界（studio 默认 genre + 无效重定向），必须在主体。
+ * v7.8.x 扩展包机制调整：主体只留「非原著开放世界 + 云境原创网游」。
+ * 遮天（shrouding）是辰东原著 → 移出主体进 canon-01；
+ * 寰宇纪元（wangyou）是云境原创开放世界 → 并入主体。 */
+const CORE = ["free", "earth", "cthulhu", "scifi", "wuxia", "freeworld", "wangyou"];
 
 /* 资料库之外、随主体走的通用世界 */
 const CORE_EXTRA = [];
