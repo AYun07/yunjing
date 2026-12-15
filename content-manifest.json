@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "version": "7.8.0",
-  "generatedAt": "2026-12-15T09:07:20.125Z",
-  "count": 406,
+  "generatedAt": "2026-12-15T12:13:31.390Z",
+  "count": 398,
   "sources": [
     "https://ghproxy.net/https://raw.githubusercontent.com/AYun07/yunjing/main/",
     "https://raw.githubusercontent.com/AYun07/yunjing/main/",
@@ -133,10 +133,6 @@
       "sha256": "050b9bd80b8e08e77d2b2306311cfda991b81a811cf5a9ea04ceba109ed57658",
       "size": 53917
     },
-    "css/jinzhanfashi-style.css": {
-      "sha256": "24acab9d3fd66d8fc51dddaf5903d2a167838bcedacfbe6d7bd1c43cdb56726d",
-      "size": 1138
-    },
     "css/left-rail.css": {
       "sha256": "ec8c18ab773d19aba13db983afa23ed81cc3e354d168114faf24cffff4b596c0",
       "size": 6769
@@ -152,10 +148,6 @@
     "css/lobby-xiaoyun.css": {
       "sha256": "554091abdd869f5521244bc9b9e63e50cc4a18ba2b07929cec98a1d85ac08037",
       "size": 18212
-    },
-    "css/menglongguojiang-style.css": {
-      "sha256": "b95efd22d3d9e277eb417ab28a74e8b08071412a8788afeb8b010502925dc8b6",
-      "size": 1152
     },
     "css/npc-chronicle.css": {
       "sha256": "c355ae762b5911968c32f2efd1af3480e43d587363708f93e8f0797109194123",
@@ -865,22 +857,6 @@
       "sha256": "333ae8a19aa348c596b935b01c8b99c40d66314add7d99607c57244453d51936",
       "size": 243612
     },
-    "js/kb/jinzhanfashi.core.js": {
-      "sha256": "1483d1a1802205b106227e98cd6f90a5d527400bf9de872a90cdc9dbe5f06705",
-      "size": 29294
-    },
-    "js/kb/jinzhanfashi.ext.js": {
-      "sha256": "6b28b604eead7880db3f17e1d4fb7f9b9d6147581c3005c54c703fd1b5928d70",
-      "size": 51835
-    },
-    "js/kb/menglongguojiang.core.js": {
-      "sha256": "5d3506232fad55649948c30561f998eb3f10a19eca0800c41996800e36860788",
-      "size": 32739
-    },
-    "js/kb/menglongguojiang.ext.js": {
-      "sha256": "9050c7212624c257e2fbf8fce65cce92feb9bdf77e58f1a4dbef3644a78a94e8",
-      "size": 54881
-    },
     "js/kb/names.js": {
       "sha256": "59a22890c9504689d32eb43b9471b25101f17d54c42cd57beb4f2e27f5d11343",
       "size": 45180
@@ -1324,14 +1300,6 @@
     "js/world-ext/freeworld-ext.js": {
       "sha256": "465f5a842ba82195cddef3877e999117fa67efb44dabc957a8ae6602c85d94a1",
       "size": 9485
-    },
-    "js/world-ext/jinzhanfashi-ext.js": {
-      "sha256": "de9d84a81d4831d9ee94895a6eb894c47fc02545874ed60b606ddc8d95b6f249",
-      "size": 1453
-    },
-    "js/world-ext/menglongguojiang-ext.js": {
-      "sha256": "83d2fbf3d89efce9413483d28f2d22700f24c8113f77f349bd5189df7ed65fc0",
-      "size": 1602
     },
     "js/world-ext/scifi-ext.js": {
       "sha256": "4531875c11eeccdda0c74a48e92605f9e5eed6dcf120b5071237bf32b66cb407",
