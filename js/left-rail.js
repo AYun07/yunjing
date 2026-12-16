@@ -137,6 +137,9 @@
     },
     {
       id: "novelcfg", icon: "⚙", name: "设置与调试", items: [
+        /* v7.8.x · 开局档案（官方开局剧本库）：两页共用面板 js/world-archive.js，
+           创作室侧栏小卡 + 工坊宫格卡都调 WorldArchive.open()；左栏给个直达入口。 */
+        entry("📇", "开局档案", "官方开局剧本 · 收入档案后一键开局", call0("WorldArchive", "open"), function () { return !!(window.WorldArchive && WorldArchive.open); }),
         entry("🔑", "接口设置", "配置大模型通道", toolbox("config"), function () { return !!(window.Toolbox && Toolbox.act); }),
         entry("🛡", "存档体检", "存储 / 存档完整性", toolbox("checkup"), function () { return !!(window.Toolbox && Toolbox.act); }),
         entry("🔍", "提示词调试", "看本轮模型收到什么", toolbox("promptlab"), function () { return !!(window.Toolbox && Toolbox.act); }),
@@ -293,6 +296,8 @@
     window.addEventListener("hashchange", syncVisibility);
     [400, 1200, 2600, 5000].forEach(function (ms) { setTimeout(render, ms); });
     if (window.addEventListener) window.addEventListener("yj-lazy-ready", render);
+    /* v7.8.x · 开局档案面板就绪后补一次渲染，让「开局档案」入口及时出现 */
+    if (window.addEventListener) window.addEventListener("yj-world-archive-ready", render);
   }
   var booted = false;
 

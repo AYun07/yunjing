@@ -142,6 +142,8 @@
     <link rel="stylesheet" href="css/yunjing-theme.css?v=7.8.0">
     <!-- v3.71.0 主界面视觉升级层：设定台/顶栏/状态面板精致化（作用域 .page-studio，可整体移除回滚） -->
     <link rel="stylesheet" href="css/ui-refresh.css?v=7.8.0">
+    <!-- v7.8.x · 开局档案（官方开局剧本库）面板：作用域 .wa-*，删本文件即整体回滚 -->
+    <link rel="stylesheet" href="css/world-archive.css?v=7.8.0">
     <!-- v3.72.0 多板式皮肤：默认全部关闭（media="not all"），?theme=ink|star|gold|cloud 时只启用其一；ui-refresh 作为基础结构层 -->
     <link rel="stylesheet" href="css/theme-ink.css?v=7.8.0" id="skinInk" media="not all">
     <link rel="stylesheet" href="css/theme-star.css?v=7.8.0" id="skinStar" media="not all">
@@ -217,6 +219,8 @@
              改为可聚焦按钮语义，并补键盘激活（Enter/Space）。backdrop 类遮罩无需键盘语义，
              另有 Esc 关闭，故标 aria-hidden。 -->
         <div id="ssPanelBadge" style="display:none" onclick="if(window.SceneState)SceneState.open()" role="button" tabindex="0" aria-label="打开舞台状态面板" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();if(window.SceneState)SceneState.open();}"></div>
+            <!-- v7.8.x · 开局档案（官方开局剧本库）侧栏小卡：WorldArchive.mountStudioCard 填充，点开面板本体 -->
+            <div id="yjWaCard"></div>
             <div class="panel-utils">
                 <button class="btn-ghost" onclick="if(window.StoryInput)StoryInput.exportSave();else window.showToast&&showToast('模块加载中，请稍候再点','info')">导出存档</button>
                 <button class="btn-ghost" onclick="if(window.StoryInput)document.getElementById('importFile').click();else window.showToast&&showToast('模块加载中，请稍候再点','info')">导入存档</button>
@@ -367,6 +371,10 @@
          APK 内导出存档/卡片/图片会静默失败；浏览器环境此文件自动休眠，零影响） -->
     <script defer src="js/android-bridge.js?v=7.8.0"></script>
     <script defer src="js/ui-dialog.js?v=7.8.0"></script>
+    <!-- v7.8.x · 开局档案面板本体（两页共用：studio 侧栏小卡 + xiaoyun 工坊六宫格）。
+         零依赖纯模块：自启挂 studio 侧栏小卡（#yjWaCard），面板由入口显式 WorldArchive.open()；
+         看详情→进创作室带 ?preset=<id> 时 applyUrlPreset() 给设定台预填剧本默认值。 -->
+    <script defer src="js/world-archive.js?v=7.8.0"></script>
     <!-- v4.41.0 全局动态并发闸门：必须早于所有会发大模型请求的模块（net-guard / api-calling / 变量AI / 小云） -->
     <script defer src="js/ai-governor.js?v=7.8.0"></script>
     <script defer src="js/net-guard.js?v=7.8.0"></script>
@@ -1342,9 +1350,16 @@ window.Snapshots = Snapshots;
       if (window.YJLazy && window.YJLazy.ensure) {
         window.YJLazy.ensure("story-setup-wizard").then(function () {
           window.StorySetupWizard && window.StorySetupWizard.render();
+          /* v7.8.x · 开局档案「看详情→进创作室」带 ?preset=<id> 跳来：
+             设定台渲染完成后按剧本预填（默认值，可逐条改）。此时 world-archive.js
+             （defer，早于本帧级执行）必已就绪，直调即可，未带 preset 时为内部空操作。 */
+          try { window.WorldArchive && window.WorldArchive.applyUrlPreset && window.WorldArchive.applyUrlPreset(); }
+          catch (e) { console.warn("[swallowed] world-archive-preset", e); }
         });
       } else {
         window.StorySetupWizard.render();
+        try { window.WorldArchive && window.WorldArchive.applyUrlPreset && window.WorldArchive.applyUrlPreset(); }
+        catch (e) { console.warn("[swallowed] world-archive-preset", e); }
       }
     }
   }
