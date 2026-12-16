@@ -78,13 +78,14 @@
     return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
   }
 
-  /* ---------- 4 张定稿卡（主理人拍板修正：不用假专名，副文案取真实数据源现成文案） ----------
+  /* ---------- 4 张定稿卡（用户设计稿命名：陆离卷宗/灯笼札记/武库系统/及尔芬格；
+   * 副文案取云境真实数据源现成文案，保证「改配置即改面板」） ----------
    * live 文案：宿主页已加载对应世界 config（studio 选定世界后）时从 config 现取，
    * 保证「改配置即改面板」；静态兜底逐字抄自对应 config 文件（2026-12 核对）。 */
   var CARDS = [
     {
       id: "doc-start",
-      name: "卷宗开局 · 武侠文书体",
+      name: "陆离卷宗",
       tab: "novice",
       genre: "wuxia",
       worldName: "武侠仙侠",
@@ -108,7 +109,7 @@
     },
     {
       id: "slice-entry",
-      name: "生活切片 · 地球入场",
+      name: "灯笼札记",
       tab: "novice",
       genre: "earth",
       worldName: "地球开放世界",
@@ -135,7 +136,7 @@
     },
     {
       id: "scifi-sys",
-      name: "天赋武库 · 科幻六维",
+      name: "武库系统",
       tab: "adv",
       genre: "scifi",
       worldName: "科幻未来",
@@ -163,7 +164,7 @@
     },
     {
       id: "fw-city",
-      name: "城邦档案 · 自由世界",
+      name: "及尔芬格",
       tab: "adv",
       genre: "freeworld",
       worldName: "自由世界",
