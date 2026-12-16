@@ -127,7 +127,7 @@
 | `slot-registry.js` / `id-migrate.js` / `store-guard.js` | SlotRegistry | 键分区 / 标识迁移 / 存储守卫 |
 | `storage-boost.js` / `file-bridge.js` / `vault.js` | — | IDB 大对象分流 / 文件桥 / 保险箱 |
 | `first-run-guide.js` / `world-portal.js` | — | 首次引导 / 每界入世扉页 |
-| `theme-studio.js` / `lobby-themes.js` / `ambience-layer.js` | — | 主题工坊 / 大厅主题 / 氛围层 |
+| `theme-studio.js` / `lobby-themes.js` / `ambience-layer.js` | — | 主题工坊（已移除加载）/ 大厅主题（v7.8.2 已从加载链与预缓存移除，仅留盘作历史）/ 氛围层 |
 | `phone-*.js` / `channel-hub.js` / `comm-*.js` | — | 小手机 / 频道 / 通讯形态 |
 | `mobile-fit.js` / `chat-virtualizer.js` | — | 移动端适配 / 聊天虚拟化 |
 | `share-export.js` / `card-hub.js` / `relationship-graph.js` | — | 作品分享 / 众生相 / 关系图 |

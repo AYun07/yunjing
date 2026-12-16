@@ -8,7 +8,7 @@
         player-kit / world-runtime 全系等 60+ 文件），此前离线模式功能残缺
      3. 版本号体系与主版本 v3.46.0 对齐
 */
-const SW_VER = 'yunjing-v7.8.1';
+const SW_VER = 'yunjing-v7.8.2';
   /* v6.5.1 二创增量补丁：patch-engine（纯函数内核：FNV哈希/diff/三方plan/merge3/备份回滚/版本检查/分卷/密钥剔除）+ content-adapters（12类内容采集器）+ zip-writer 增解包 + github-client 增 Gist下载/私密Gist/分卷解析 + creation-hub 发布走"只打改动"、下载走"差异预览→同步/覆盖/合并/冲突→备份→安装→回滚"。文档：增量同步-需求回读确认单/设计契约 v6.5.1；决策 DR-049。v6.5.1 增四段式正文(简介/特点/二创内容/打包源码)+唯一区域(标签二创投稿/目录 community/packages)，决策 DR-050/051。v6.6.0：二创收敛为唯一总文件夹 community/works/（每件作品一个 <时间戳>-<slug>/ 子文件夹，README.md+meta.json+package.zip 同处，catalog.json 按时间倒序），云境内 listWorks/readWorkFile/publishWork 一站式浏览下载发布；修复 CI（版本同步器全站同步）；决策 DR-052/053。 */
   /* v6.3.13 跨层战力折算：嵌套世界各层加层位倍率factor与依据basis（基准层=1，全部标注估算/原著依据），compare-engine 新增 crossLayer()——层位比=对手÷我方倍率、层位差=round((比-1)×2)档叠加主阶梯档差，加成折可跨档、代价按档结算、必须写缘由、估算倍率显式标注；关联副体系层（地摊仙宫星空）从对应tier轴取境界；契约注入折算口径，面板加「④跨层对敌」tab。realm-rules/compare-engine/compare-panel ?v 升 6.3.13。 */
   /* v6.3.14 全量楼层快照与回档：新 js/floor-state.js——固定IDB键floorState/<档>覆盖写(绝不无限追加)、对话正文不进快照(只存histLen，正文走transcript)、差量+每20层锚点；rewindTo 优先走全量快照，回档到任意层时所有随剧情演化数据(storyState全字段+SlotRegistry全部旁路键)一起还原，全局持久项(传承/图鉴)排除；回档可撤销(上限5恢复点)，时光轴加撤销入口；老档无floorState自动降级turnArc。story-framework/time-axis/floor-state ?v 升 6.3.14。 */
@@ -78,7 +78,7 @@ const CORE = [
  * dlc/src，再列进预缓存会离线 404）；寰宇纪元（wangyou）并入主体。
  * 克苏鲁（cthulhu，绑定洛夫克拉夫特传统/已有 IP）移出主体进 canon-04，
  * 其 config/kb/ext/css/atlas-verified 已迁到 dlc/src，不再进主体预缓存。 */
-const GENRES = ["free","earth","scifi","wuxia","freeworld","wangyou","jinzhanfashi","menglongguojiang"];
+const GENRES = ["earth","free","freeworld","scifi","wangyou","wuxia"];
 /* v7.7.1：资料库（有 kb/ext/css、无 config.js）不生成 config 预缓存路径。
    旧版对所有 41 项无差别 push configs/x-config.js，jinzhanfashi / menglongguojiang
    两个资料库该文件不存在 → 离线预热必然 404（被 .catch 吞掉但白跑一轮查询）。 */
@@ -115,6 +115,7 @@ const CORE2 = CORE.concat(GEN, [
   'css/atlas-drilldown.css','css/atlas-canon-layer.css','css/atlas-library.css',
   /* v6.3.2 封面即主界面：世界目录 + 分类世界选择器（离线也要能从封面选世界） */
   'js/world-catalog.js','js/cover-portal.js','css/cover-portal.css',
+  'js/world-archive.js','css/world-archive.css',
   /* v6.7.0：封面/子页共用的 PWA 注册器与多模型档位（离线时也要在） */
   'js/pwa-register.js','js/model-slots.js',
   /* v6.8.0：左侧功能栏与字体切换（studio.html 直接引用，离线也要在） */
@@ -144,8 +145,9 @@ const CORE2 = CORE.concat(GEN, [
   'css/theme-ink.css','css/theme-star.css','css/theme-gold.css','css/theme-cloud.css',
   'css/fonts-local.css',
   'css/xiaoyun-buddy.css',
-  /* v3.92.1 大厅基础版式 + 六套风格皮肤/骨架：切换器与离线都要能加载 */
-  'css/lobby-xiaoyun.css','css/lobby-themes.css','css/lobby-layouts.css','js/lobby-themes.js',
+  /* v7.8.2 大厅：固定深色默认界面，基础版式唯一来源 = lobby-xiaoyun.css。
+     大厅主题切换器 / 皮肤 CSS / 异构骨架 CSS 已从加载链与预缓存彻底移除。 */
+  'css/lobby-xiaoyun.css',
   'assets/fonts/NotoSerifSC-700.woff2',
   'assets/fonts/NotoSerifSC-900.woff2',
   'assets/fonts/CormorantGaramond-500.woff2',
@@ -181,7 +183,8 @@ const CORE2 = CORE.concat(GEN, [
   /* --- 保险箱（v7.8.x 主题工坊 js/theme-studio.js 已彻底移除，见下） --- */
   /* v7.8.x · 彻底移除主题工坊：js/theme-studio.js（6 套阅读外观）不再预缓存，
      已停止从任何 html 加载。文件保留在盘上作 git 历史，但离线清单不再拉它。
-     （css/theme-*.css 是独立的 ?theme= 大厅皮肤系统，与主题工坊无关，仍预缓存。） */
+     css/theme-*.css 是创作室多板式皮肤（studio.html 内 media="not all" 默认关闭），
+     不是大厅皮肤系统，不与本次移除的大厅主题混淆；仍按需预缓存。 */
   'js/vault.js',
   /* v3.53.0 状态栏字段全集 / 文件桥（离线也要能用）。
      注：原创设计工坊 js/creator-forge.js 已随「写作扩展包」外置，

@@ -3,9 +3,9 @@
 
 <head>
     <!-- v6.3.3 唯一启动界面守卫：单独打开本页（无参数/无封面会话/非同源）弹回封面；开发者 ?dev=1 可跳过守卫 -->
-    <script src="js/entry-guard.js?v=7.8.0"></script>
+    <script src="js/entry-guard.js?v=7.8.2"></script>
     <!-- v7.7.0：视频/地图底图外置引导，必须在用到 YJAsset/YJVideo 的脚本之前 -->
-    <script src="js/asset-external.js?v=7.8.0"></script>
+    <script src="js/asset-external.js?v=7.8.2"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <!-- PWA / iOS 主屏安装（v3.27.1）：Safari「加入主屏幕」后全屏独立运行，HTTPS 部署时离线可玩 -->
@@ -31,39 +31,28 @@
     })();
     </script>
     <!-- v4.36.0 开场入口分派：读 ?entry= 触发 续梦(存档)/观星(设置)；须在业务脚本之后执行，故 defer -->
-    <script defer src="js/opening-entry.js?v=7.8.0"></script>
+    <script defer src="js/opening-entry.js?v=7.8.2"></script>
     <!-- v3.51.1 机读标识迁移：旧 moshu* 键/库名 → yunjing*，必须在任何业务脚本之前同步跑完 -->
-    <script src="js/id-migrate.js?v=7.8.0"></script>
+    <script src="js/id-migrate.js?v=7.8.2"></script>
     <!-- v4.08.0 存档键统一注册表（早于所有业务脚本） -->
-    <script src="js/slot-registry.js?v=7.8.0"></script>
+    <script src="js/slot-registry.js?v=7.8.2"></script>
     <title>云境 v7.8.0 · AI创作与开放世界扮演</title>
-    <style>
-        /* v3.93.0 大厅：css/lobby-themes.css 六套风格皮肤 + css/lobby-layouts.css 六套异构骨架（旧 8 套深紫玻璃版式已移除） */
-        :root {
-            --primary: #b5382e;
-            --ink: #1c1a16;
-            --paper: #f4efe4;
-        }
-    </style>
+    <!-- v7.8.2 · 大厅固定为云境原生深色默认界面：大厅主题切换器 / 皮肤 CSS / 异构骨架 CSS 已从加载链彻底移除。
+         不读 localStorage、不理 ?theme=；基础深色版式唯一来源 = css/lobby-xiaoyun.css。 -->
 
     <!-- v3.76.0 字体全面自托管（国内网络/离线均可渲染）：霞鹜文楷切片 + 思源宋体子集 + Cormorant 子集 -->
-    <link rel="stylesheet" href="css/fonts-local.css?v=7.8.0">
-    <!-- v3.93.0 大厅：基础版式 + 六套风格皮肤 + 六套异构骨架（杂志/手帐/Y2K/水墨/瑞士/终端） -->
-    <link rel="stylesheet" href="css/lobby-xiaoyun.css?v=7.8.0">
-    <link rel="stylesheet" href="css/lobby-themes.css?v=7.8.0">
-    <!-- 骨架层必须在皮肤层之后：六种风格各有自己的排版结构，不是换配色 -->
-    <link rel="stylesheet" href="css/lobby-layouts.css?v=7.8.0">
-    <link rel="stylesheet" href="css/yj-splash-anim.css?v=7.8.0">
-    <!-- 主题切换器：同步挂 html[data-theme]，首屏不闪色；六套主题可见可切可记忆 -->
-    <script src="js/lobby-themes.js?v=7.8.0"></script>
+    <link rel="stylesheet" href="css/fonts-local.css?v=7.8.2">
+    <!-- v7.8.2 大厅：唯一固定版式（深色云境），无主题切换入口、无皮肤层、无骨架层 -->
+    <link rel="stylesheet" href="css/lobby-xiaoyun.css?v=7.8.2">
+    <link rel="stylesheet" href="css/yj-splash-anim.css?v=7.8.2">
     <!-- v7.8.x · 彻底移除主题工坊（6 套阅读外观 + 导入导出）。
          阅读外观固定「跟随世界」：各世界 css/<genre>-style.css 皮肤照常加载，
          不再叠加工坊自定义变量。theme-studio.js 已停止从所有 html 引用（文件留作 git 历史）。 -->
     <!-- v7.0.0 游戏化客户端外壳：仅 Electron 生效，PWA 浏览器版零注入 -->
-    <link rel="stylesheet" href="css/desktop-shell.css?v=7.8.0">
-    <script src="js/desktop-shell.js?v=7.8.0"></script>
+    <link rel="stylesheet" href="css/desktop-shell.css?v=7.8.2">
+    <script src="js/desktop-shell.js?v=7.8.2"></script>
     <!-- v7.7.0：移动端物理返回键（Capacitor 套壳 APK 专用；浏览器/PWA 零影响） -->
-    <script src="js/mobile-back-button.js?v=7.8.0"></script>
+    <script src="js/mobile-back-button.js?v=7.8.2"></script>
 </head>
 
 <body class="page-index">
@@ -77,7 +66,7 @@
         <div class="splash-line"></div>
         <div class="splash-hint">轻触任意处 展卷</div>
     </div>
-    <script src="js/yj-splash.js?v=7.8.0"></script>
+    <script src="js/yj-splash.js?v=7.8.2"></script>
 
     <div class="container">
         <div class="masthead">
@@ -623,7 +612,7 @@
     </div>
 
     <!-- v3.38.1 错误哨兵：脚本加载失败/运行异常时屏幕直接显示出错文件 -->
-    <script defer src="js/boot-error-guard.js?v=7.8.0"></script>
+    <script defer src="js/boot-error-guard.js?v=7.8.2"></script>
     <script>
         // 响应式模式类（与 studio.html 同策略；判空防异常，媒体查询兜底已内置）
         (function () {
@@ -755,7 +744,7 @@
         document.head.appendChild(link);
     </script>
 
-<script src="js/pwa-register.js?v=7.8.0"></script>
+<script src="js/pwa-register.js?v=7.8.2"></script>
 
 <script>
 (function(){
@@ -769,25 +758,25 @@
 })();
 </script>
 <!-- v3.84.0 小云：大厅即全功能可用（世界书/存档/预设/正文急救/造物工坊） -->
-<link rel="stylesheet" href="css/xiaoyun-buddy.css?v=7.8.0">
+<link rel="stylesheet" href="css/xiaoyun-buddy.css?v=7.8.2">
 <!-- v4.16.0：移动端触控目标补丁（≤640px 生效，只抬最小可点尺寸，不改视觉） -->
-<link rel="stylesheet" href="css/touch-targets.css?v=7.8.0">
-<script src="js/worldbook-seeds.js?v=7.8.0"></script>
-<script src="js/world-book.js?v=7.8.0"></script>
+<link rel="stylesheet" href="css/touch-targets.css?v=7.8.2">
+<script src="js/worldbook-seeds.js?v=7.8.2"></script>
+<script src="js/world-book.js?v=7.8.2"></script>
 <!-- v7.6.8 修复：Electron 禁用原生 prompt()；小云「＋自定义芯片」走 UIDialog，本页此前漏引。 -->
-<script src="js/ui-dialog.js?v=7.8.0"></script>
+<script src="js/ui-dialog.js?v=7.8.2"></script>
 <!-- v4.41.0 全局动态并发闸门：早于小云（小云的大模型 fetch 需过闸） -->
-<script src="js/ai-governor.js?v=7.8.0"></script>
-<script src="js/xiaoyun-ops.js?v=7.8.0"></script>
-<script src="js/xiaoyun-buddy.js?v=7.8.0"></script>
-<script src="js/xiaoyun-emotion.js?v=7.8.0"></script>
-<script src="js/first-run-guide.js?v=7.8.0"></script>
-<script src="js/yj-license.js?v=7.8.0"></script>
+<script src="js/ai-governor.js?v=7.8.2"></script>
+<script src="js/xiaoyun-ops.js?v=7.8.2"></script>
+<script src="js/xiaoyun-buddy.js?v=7.8.2"></script>
+<script src="js/xiaoyun-emotion.js?v=7.8.2"></script>
+<script src="js/first-run-guide.js?v=7.8.2"></script>
+<script src="js/yj-license.js?v=7.8.2"></script>
 <!-- v7.8.x · 扩展包并入工坊：扩展包勾选下载面板（dlc-content-ui.js / YJDLCUI）已收敛到
      「造物 · 万象工坊」（xiaoyun.html 的「DLC 与扩展包」卡），本页不再加载它。
      保留 dlc-registry.js —— 世界类目按安装状态过滤（未装扩展包世界不显示，见 T3）
      要靠 DLCR.isWorldInstalled / core.genres 判断安装与否，这是唯一状态源。 -->
-<script src="js/dlc-registry.js?v=7.8.0"></script>
+<script src="js/dlc-registry.js?v=7.8.2"></script>
 <!-- v7.8.x · T3：世界类目只显示「已安装世界」。
      扩展包世界的卡片在未安装时不显示（不是显示「需下载」徽章），装完刷新后自动出现；
      主体世界（core）恒显。安装判定唯一来源 = dlc-registry.js（DLCR.isWorldInstalled /

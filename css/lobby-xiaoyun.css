@@ -3,8 +3,8 @@
    设计来源：小云 12 形象立绘实提取配色
      · 主色 白/银白/冰蓝紫  · 点缀 淡黄·粉彩·海军蓝·香槟金
      · 符号 四角星·柔光·云朵纹·呆毛
-   基调「云夜」(深柔暮紫)，可切「云昼」(?skin=day)
-   卡片逐张取小云各形象柔彩（--ws-hue 内联）上色
+   基调「云夜」(深柔暮紫)——v7.8.2 起大厅固定为此唯一深色默认界面，
+   不再提供任何昼/夜或主题切换入口；卡片逐张取小云各形象柔彩（--ws-hue 内联）上色
    ============================================================ */
 
 :root {
@@ -27,26 +27,6 @@
   --soft:0 8px 26px rgba(0,0,0,.28);
   --panel:rgba(28,24,48,.55);
 }
-html body.page-index[data-skin="day"] {
-  --bg0:#eaf1fb;
-  --bg1:#f3f7fd;
-  --bg2:#e1ebf8;
-  --ink:#2b2742;
-  --ink-dim:#5a5680;
-  --ink-faint:#8b87ad;
-  --cloud:#a9c8ea;
-  --accent:#3f9cc0;
-  --accent2:#7d6fd6;
-  --gold:#bd8f44;
-  --line:rgba(90,120,180,.20);
-  --card-bg:rgba(255,255,255,.78);
-  --card-bd:rgba(95,125,185,.45);
-  --card-bd2:rgba(255,255,255,.6);
-  --glow:0 14px 36px rgba(120,150,220,.20);
-  --soft:0 8px 22px rgba(80,110,170,.16);
-  --panel:rgba(255,255,255,.6);
-}
-
 /* —— 基础 —— */
 html body.page-index {
   color:var(--ink);
@@ -109,9 +89,6 @@ html body.page-index .stars i:nth-child(7){top:46%;left:54%;animation-delay:1.4s
 /* v4.38.0 修 P2-1：首屏「轻触任意处 展卷」原用 --ink-faint（暗紫）在深底上偏糊，
    新玩家看不清该点哪里。提亮为 ink-light 系、加发光描边，仍保留呼吸动画。 */
 .splash-hint{color:var(--ink-light,#e8e2d0);font-size:13px;letter-spacing:.2em;animation:tw 3s infinite;text-shadow:0 1px 4px rgba(0,0,0,.85),0 0 10px rgba(232,196,122,.35);opacity:.92;}
-/* 主题特化皮肤的 hint 也补描边（这些规则在 lobby-themes.css 里以更高特异性覆盖颜色，
-   这里只叠加阴影、不动它们的主题配色，特异性对齐 html[data-theme] 避免被盖）。 */
-html[data-theme] .splash-hint{text-shadow:0 1px 4px rgba(0,0,0,.9),0 0 10px rgba(232,196,122,.3);opacity:.95;}
 
 /* 版本徽标 */
 .ver-badge{position:fixed;right:14px;bottom:14px;z-index:30;font-size:12px;letter-spacing:.06em;
@@ -128,8 +105,6 @@ html[data-theme] .splash-hint{text-shadow:0 1px 4px rgba(0,0,0,.9),0 0 10px rgba
 .logo-kai{margin:6px 0 2px;font-size:52px;font-weight:700;letter-spacing:.18em;line-height:1;}
 .logo-kai .lk-a{background:linear-gradient(180deg,#fff,var(--cloud));-webkit-background-clip:text;background-clip:text;color:transparent;}
 .logo-kai .lk-b{background:linear-gradient(180deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;}
-/* 昼版：白字在浅底不可见，标题改深蓝渐变 */
-html body.page-index[data-skin="day"] .logo-kai .lk-a{background:linear-gradient(180deg,#2f5a8f,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent;}
 .sub{color:var(--ink-dim);letter-spacing:.34em;font-size:14px;margin-top:8px;}
 .gold-divider{display:none;}
 .mh-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px auto 0;max-width:680px;}
