@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="css/cover-portal.css?v=7.8.0">
   <link rel="stylesheet" href="css/resume-portal.css?v=7.8.0">
   <!-- v7.0 封面开场动画：用封面本身做运镜，播完淡出无缝接入封面页，可跳过 -->
-  <link rel="stylesheet" href="css/cover-intro.css?v=7.8.0">
+  <link rel="stylesheet" href="css/cover-intro.css?v=7.8.1">
   <!-- v6.6.1 封面瘦身：atlas 地图 CSS 改为点「踏云」打开选择器时按需加载，见 cover-portal.js ensureAtlas() -->
 <style>
   :root{ --gold:#f4d896; --gold-soft:#e7c899; --ink:#0e0b1e; }
@@ -158,14 +158,15 @@
 </script>
 <!-- v6.6.1 封面瘦身：首屏只加载封面自身所需脚本；atlas 舆图/资料库数据层改为点「踏云」时按需加载 -->
 <script src="js/world-catalog.js?v=7.8.0"></script>
+<!-- v7.8.x · 扩展包并入工坊：封面页不再独立加载扩展包面板（dlc-content-ui.js，已收敛到
+     「造物 · 万象工坊」xiaoyun.html）。dlc-registry.js 必须早于 cover-portal.js：
+     世界选择器据此判断「主体 6 界恒显 / 扩展包世界是否已装」，加载顺序颠倒会造成
+     DLCR 未就绪的时序窗口，疑似原著世界漏显的成因之一。 -->
+<script src="js/dlc-registry.js?v=7.8.0"></script>
 <script src="js/first-run-guide.js?v=7.8.0"></script>
 <script src="js/cover-intro.js?v=7.8.0"></script>
 <script src="js/pwa-register.js?v=7.8.0"></script>
-<script src="js/cover-portal.js?v=7.8.0"></script>
+<script src="js/cover-portal.js?v=7.8.1"></script>
 <script src="js/resume-portal.js?v=7.8.0"></script>
-<!-- v7.8.x · 扩展包并入工坊：封面页不再独立加载扩展包面板（dlc-content-ui.js，已收敛到
-     「造物 · 万象工坊」xiaoyun.html）。保留 dlc-registry.js —— 世界选择器（cover-portal）
-     卡片要据此标出「主体内置 / 需下载扩展包 / 已安装」，点击引导去工坊。 -->
-<script src="js/dlc-registry.js?v=7.8.0"></script>
 </body>
 </html>

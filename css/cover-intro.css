@@ -10,7 +10,9 @@
 #coverIntro.out{ opacity:0; pointer-events:none; }
 #coverIntro.out.fast{ transition-duration:.3s; }
 
-/* 片头星云背景：纯 CSS 径向光晕 + 缓慢漂移/明灭，非图片非静态贴图，在封面推进时被自然盖住 */
+/* 片头星云背景：纯 CSS 径向光晕 + 一次性极轻微推进，非图片非静态贴图。
+   v7.8.x · 修「画面一直在跳动」：原 16s infinite alternate 会把天空反复放大 9%、
+   平移旋转 2°，长时间盯着就是持续跳动。改为只播一次、幅度压到 1% 以内并停在终态。 */
 .ci-sky{ position:absolute; inset:-12%; z-index:0; pointer-events:none;
   background:
     radial-gradient(ellipse 34% 30% at 28% 26%, rgba(120,96,196,.26), transparent 70%),
@@ -18,11 +20,11 @@
     radial-gradient(ellipse 52% 40% at 52% 82%, rgba(190,140,72,.16), transparent 74%),
     radial-gradient(ellipse 24% 22% at 50% 40%, rgba(244,216,150,.12), transparent 72%);
   filter:blur(6px);
-  animation:ci-sky-drift 16s ease-in-out infinite alternate;
+  animation:ci-sky-drift 6s ease-out 1 both;
 }
 @keyframes ci-sky-drift{
-  0%   { transform:scale(1) translate(0,0) rotate(0deg); opacity:.82; }
-  100% { transform:scale(1.09) translate(-1.5%,1%) rotate(2deg); opacity:1; }
+  0%   { transform:scale(1) translate(0,0) rotate(0deg); opacity:.86; }
+  100% { transform:scale(1.006) translate(-0.3%,0.2%) rotate(0.2deg); opacity:.94; }
 }
 
 /* 揭示层：封面动态视频，转场时从虚/暗/放大「推进」到清晰 */
@@ -44,13 +46,13 @@
   align-items:center; justify-content:center; text-align:center; pointer-events:none;
   will-change:opacity,transform,filter; color:var(--gold,#f4d896);
 }
-/* 呼吸光晕 */
+/* 呼吸光晕：仅片头阶段呼吸一次，结束后停在终态，不再无限放大缩小 */
 .tc-halo{
   position:absolute; width:min(82vw,720px); height:min(82vw,720px); border-radius:50%;
   background:radial-gradient(circle,rgba(244,216,150,.13) 0%,rgba(244,216,150,.05) 38%,rgba(244,216,150,0) 66%);
-  filter:blur(6px); animation:tc-breathe 3.2s ease-in-out infinite;
+  filter:blur(6px); animation:tc-breathe 3.2s ease-in-out 1 both;
 }
-@keyframes tc-breathe{ 0%,100%{ transform:scale(.94); opacity:.7; } 50%{ transform:scale(1.06); opacity:1; } }
+@keyframes tc-breathe{ 0%{ transform:scale(.96); opacity:.75; } 50%{ transform:scale(1.03); opacity:1; } 100%{ transform:scale(1); opacity:.9; } }
 
 .ci-titlecard h1{
   position:relative; margin:0; font-size:clamp(66px,15vw,180px); font-weight:700;
@@ -66,7 +68,7 @@
   background:radial-gradient(ellipse 50% 42% at 50% 50%,rgba(255,250,232,.6),rgba(255,246,214,.16) 45%,transparent 72%);
   -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 32%,#000 68%,transparent 100%);
           mask-image:linear-gradient(180deg,transparent 0%,#000 32%,#000 68%,transparent 100%);
-  transform:skewX(-18deg); animation:tc-sweep 5s ease-in-out infinite;
+  transform:skewX(-18deg); animation:tc-sweep 5s ease-in-out 1 both;
   pointer-events:none;
 }
 @keyframes tc-sweep{ 0%,16%{ left:-60%; } 62%,100%{ left:130%; } }

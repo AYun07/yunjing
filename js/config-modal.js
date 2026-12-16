@@ -229,6 +229,63 @@ const ConfigModal = {
       models: ["doubao-seed-1-6-250615", "doubao-1-5-pro-32k-250115"],
       tip: "火山方舟控制台 console.volcengine.com/ark 开通；也可直接填接入点 ID（ep-开头）"
     },
+    /* v7.8.x · 扩充可选渠道（均为真实存在的 OpenAI 兼容端点）。
+       零厂商推荐原则：以下只是可选渠道清单，不标推荐/首选，不预填任何 Key，
+       开哪个、用哪个型号完全由玩家自行决定。 */
+    {
+      id: "minimax",
+      name: "MiniMax · 稀宇科技",
+      group: "国内厂商直连",
+      type: "openai",
+      endpoint: "https://api.minimaxi.com/v1",
+      models: ["MiniMax-M2", "MiniMax-M1", "MiniMax-Text-01"],
+      tip: "platform.minimaxi.com 申请 Key；走 OpenAI 兼容 v1 端点，MiniMax-M2 / M1 / Text-01 等型号可选，以控制台可用列表为准"
+    },
+    {
+      id: "stepfun",
+      name: "阶跃星辰 · StepFun",
+      group: "国内厂商直连",
+      type: "openai",
+      endpoint: "https://api.stepfun.com/v1",
+      models: ["step-2-mini", "step-2-16k", "step-1-8k"],
+      tip: "platform.stepfun.com 申请 Key；step-2-mini / step-2-16k / step-1-8k 等型号可选，具体以控制台为准"
+    },
+    {
+      id: "qianfan",
+      name: "百度 · 千帆大模型平台",
+      group: "国内厂商直连",
+      type: "openai",
+      endpoint: "https://qianfan.baidubce.com/v2",
+      models: ["ernie-4.5-turbo-128k", "ernie-4.5-8k-latest", "ernie-speed-128k"],
+      tip: "qianfan.cloud.baidu.com 控制台申请 Key；走千帆 OpenAI 兼容 v2 接口，ERNIE 4.5 / speed 等型号可选"
+    },
+    {
+      id: "hunyuan",
+      name: "腾讯 · 混元",
+      group: "国内厂商直连",
+      type: "openai",
+      endpoint: "https://api.hunyuan.cloud.tencent.com/v1",
+      models: ["hunyuan-turbo", "hunyuan-pro", "hunyuan-standard"],
+      tip: "cloud.tencent.com 控制台开通「混元大模型」后申请 Key；hunyuan-turbo / pro / standard 等型号可选"
+    },
+    {
+      id: "yi",
+      name: "零一万物 · Yi",
+      group: "国内厂商直连",
+      type: "openai",
+      endpoint: "https://api.lingyiwanwu.com/v1",
+      models: ["yi-lightning", "yi-large"],
+      tip: "platform.lingyiwanwu.com 申请 Key；yi-lightning / yi-large 等型号可选"
+    },
+    {
+      id: "baichuan",
+      name: "百川智能 · Baichuan",
+      group: "国内厂商直连",
+      type: "openai",
+      endpoint: "https://api.baichuan-ai.com/v1",
+      models: ["Baichuan4", "Baichuan3-Turbo"],
+      tip: "platform.baichuan-ai.com 申请 Key；Baichuan4 / Baichuan3-Turbo 等型号可选"
+    },
     // ---- 海外厂商直连 ----
     {
       id: "openai",
@@ -247,6 +304,34 @@ const ConfigModal = {
       endpoint: "https://generativelanguage.googleapis.com/v1beta",
       models: ["gemini-2.5-pro", "gemini-2.5-flash"],
       tip: "aistudio.google.com 申请 Key；走 Gemini 原生协议，需海外网络"
+    },
+    /* v7.8.x · 海外可选渠道：均为 OpenAI 兼容端点，同样零推荐、零预填 Key。 */
+    {
+      id: "groq",
+      name: "Groq",
+      group: "海外厂商直连",
+      type: "openai",
+      endpoint: "https://api.groq.com/openai/v1",
+      models: ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "openai/gpt-oss-120b"],
+      tip: "console.groq.com 申请 Key；主打高吞吐推理，具体可用模型名以控制台 Models 页为准；需海外网络"
+    },
+    {
+      id: "mistral",
+      name: "Mistral AI",
+      group: "海外厂商直连",
+      type: "openai",
+      endpoint: "https://api.mistral.ai/v1",
+      models: ["mistral-large-latest", "mistral-small-latest", "codestral-latest"],
+      tip: "console.mistral.ai 申请 Key；mistral-large / small / codestral 等型号可选；需海外网络"
+    },
+    {
+      id: "cohere",
+      name: "Cohere",
+      group: "海外厂商直连",
+      type: "openai",
+      endpoint: "https://api.cohere.com/v2",
+      models: ["command-a-03-2025", "command-r-plus", "command-r"],
+      tip: "dashboard.cohere.com 申请 Key；走 v2 的 OpenAI 兼容端点，Command A / R 等型号可选；需海外网络"
     },
     /* v4.18.0 原生 Ollama：本地零成本、数据不出机。Key 填任意占位（ollama）即可。
        点「获取」会从 /api/tags 自动发现已安装的模型。首次需设 OLLAMA_ORIGINS=* 允许网页跨域。 */

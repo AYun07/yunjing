@@ -22,29 +22,33 @@
   function catGlyph(cat) { return { canon: "原", earth: "寰", free: "笔", wangyou: "游" }[cat] || "界"; }
   function catHue(cat) { return { canon: "#c9a86a", earth: "#5a9e7f", free: "#e3a9c2", wangyou: "#6fc9d8" }[cat] || "#c9a86a"; }
 
-  /* v7.8.x · T3：世界类目只显示「已安装世界」——
-     扩展包世界未安装时不显示卡片，已安装后自动出现；主体世界恒显。
+  /* v7.8.x · T3b：世界类目只显示「已安装世界」——
+     扩展包世界未安装时连卡片都不显示，已安装后自动出现；主体 6 界恒显。
+     用户红线：未装 DLC 的原著同人世界连显示都不能显示（不是显示「需下载」徽章）。
      安装状态唯一来源 = js/dlc-registry.js（DLCR），不发明新状态源：
        · DLCR.registry.core.genres / DLCR.CORE_FALLBACK → 主体世界（恒显）
-       · DLCR.isWorldInstalled(g) → 扩展包世界是否已装（localStorage 同步读） */
+       · DLCR.isWorldInstalled(g) → 扩展包世界是否已装（localStorage 同步读）
+     ★ 失败关闭（fail-closed）：DLCR 未就绪 / 未加载 / 异常时，用本文件内置的静态
+       白名单兜底，非白名单世界一律隐藏——宁可空，不可错显原著。 */
+  var CORE_FALLBACK = ["free", "earth", "scifi", "wuxia", "freeworld", "wangyou"];
   function coreList() {
     try {
       var D = window.DLCR;
       if (D) {
         var reg = D.registry;
         var core = (reg && reg.core && reg.core.genres && reg.core.genres.length)
-          ? reg.core.genres : (D.CORE_FALLBACK || []);
+          ? reg.core.genres : (D.CORE_FALLBACK || CORE_FALLBACK);
         if (core && core.length) return core;
       }
     } catch (e) {}
-    return (window.DLCR && window.DLCR.CORE_FALLBACK) || [];
+    return CORE_FALLBACK.slice();   // 静态兜底：绝不返回空数组，杜绝「失败开放」
   }
   function worldVisible(g) {
-    if (!g) return true;
+    if (!g) return false;
     var core = coreList();
-    /* 失败开放：拿不到主体名单（DLCR 未就绪 / 未加载）时，一律显示，绝不把整个选择器刷成空白。 */
-    if (!core.length) return true;
-    if (core.indexOf(g) >= 0) return true;                 // 主体世界恒显
+    if (core.indexOf(g) >= 0) return true;                 // 白名单 6 界恒显
+    /* 非白名单：只有 DLCR 明确确认「已装对应扩展包」才显示。
+       DLCR 缺失 / 未就绪 / isWorldInstalled 抛错 → 一律 false。 */
     try { if (window.DLCR && window.DLCR.isWorldInstalled && window.DLCR.isWorldInstalled(g)) return true; } catch (e) {}
     return false;
   }
@@ -214,16 +218,12 @@
       html += '<div class="cp-grid">' + g.worlds.map(function (w) {
         /* v7.7.1 · DLC 化：主体只内置 7 界，其余是扩展包。
          * 卡片上直接标出「需下载 / 已安装」，玩家不用点进去才知道。 */
-        var needDlc = false, installed = false;
-        try {
-          var D = window.DLCR;
-          if (D) {
-            var reg = D.registry;
-            var core = (reg && reg.core && reg.core.genres) || D.CORE_FALLBACK || [];
-            needDlc = core.indexOf(w.g) < 0;
-            installed = !needDlc || D.isWorldInstalled(w.g);
-          }
-        } catch (e) {}
+        var core = coreList();
+        var needDlc = core.indexOf(w.g) < 0;
+        var installed = !needDlc;
+        if (needDlc) {
+          try { installed = !!(window.DLCR && window.DLCR.isWorldInstalled && window.DLCR.isWorldInstalled(w.g)); } catch (e) {}
+        }
         var badge = needDlc
           ? '<div class="cp-card-badge cp-badge-dlc">' + (installed ? "✓ 已安装扩展包" : "📦 需下载扩展包") + "</div>"
           : '<div class="cp-card-badge cp-badge-core">主体内置</div>';

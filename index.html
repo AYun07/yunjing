@@ -94,7 +94,7 @@
              原「五大类型工坊」已并入「自由创作世界」分类，不再单独成区。
              v7.8.x · T1：克苏鲁移出自由创作、并入原著同人·诡秘无限，故 canon=32、free=5。
              T3：分类计数随安装状态动态更新（下方内联脚本），此静态文案仅作无 JS 兜底。 -->
-        <div class="section-title">开放世界扮演 · 主体世界开箱即玩｜四大分类：原著同人 32 · 真实地球 1 · 自由创作 5 · 网游大世界 1（扩展包世界去「造物 · 万象工坊」勾选下载）</div>
+        <div class="section-title">开放世界扮演 · 主体 6 界开箱即玩｜原著同人等扩展包世界未安装时不显示，去「造物 · 万象工坊」下载安装后才出现（下方计数按本机安装状态实时计算）</div>
         <div class="ws-groups-ctl" id="wsGroupsCtl">
             <!-- v7.6.2：总控改为单一按钮，文案随当前状态在「全部展开 / 全部收起」间切换，不再有点击无反应的空按钮 -->
             <button type="button" class="ws-ctl-btn" id="wsToggleAll">⊕ 全部展开</button>
@@ -104,8 +104,8 @@
             <div class="ws-cat-head">
                 <span class="wc-glyph">原</span>
                 <span class="wc-name">原著同人世界</span>
-                <span class="wc-desc">三十部原著 + 一个克苏鲁题材槽位，各成一界，题材分七组——玄幻、仙侠、都市、诡秘、末世、科幻、西幻</span>
-                <span class="wc-count">32 界</span>
+                <span class="wc-desc">三十部原著 + 一个克苏鲁题材槽位，各成一界，题材分七组——玄幻、仙侠、都市、诡秘、末世、科幻、西幻。全部为扩展包世界，未安装时不显示</span>
+                <span class="wc-count">未安装</span>
             </div>
             <div class="ws-cat-body">
 <div class="ws-group" data-gkey="xuanhuan" style="--g-hue:#c9a86a;">
@@ -795,17 +795,20 @@
 <script>
 (function () {
   "use strict";
+  /* 内置白名单 = 主体恒显 6 界，与 dlc-registry.js 的 CORE_FALLBACK 同源。
+     DLCR 未就绪 / 加载失败时也用它兜底，绝不「失败开放」把 32 部原著全显。 */
+  var CORE_FALLBACK = ["free", "earth", "scifi", "wuxia", "freeworld", "wangyou"];
   function coreList() {
     try {
       var D = window.DLCR;
       if (D) {
         var reg = D.registry;
         var core = (reg && reg.core && reg.core.genres && reg.core.genres.length)
-          ? reg.core.genres : (D.CORE_FALLBACK || []);
+          ? reg.core.genres : (D.CORE_FALLBACK || CORE_FALLBACK);
         if (core && core.length) return core;
       }
     } catch (e) {}
-    return [];
+    return CORE_FALLBACK.slice();   // 静态兜底：绝不返回空数组
   }
   function genreOf(card) {
     var href = card.getAttribute("href") || "";
@@ -813,10 +816,10 @@
     return m ? m[1] : null;
   }
   function visible(g) {
-    if (!g) return true;
+    if (!g) return false;
     var core = coreList();
-    if (!core.length) return true;                          // 失败开放：名单拿不到就全显，不刷成空白
-    if (core.indexOf(g) >= 0) return true;                 // 主体世界恒显
+    if (core.indexOf(g) >= 0) return true;                 // 白名单 6 界恒显
+    /* 非白名单：只有 DLCR 明确确认已装对应扩展包才显示，否则连卡片都不显示。 */
     try { if (window.DLCR && window.DLCR.isWorldInstalled && window.DLCR.isWorldInstalled(g)) return true; } catch (e) {}
     return false;
   }

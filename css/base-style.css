@@ -6,6 +6,9 @@
    ============================================================ */
 
 :root {
+    /* v7.8.x：深色主题下让浏览器原生控件（含 <select> 展开列表）也走暗色渲染，
+       避免原生下拉展开时白底白字/半透明叠底看不清。 */
+    color-scheme: dark;
     --font-scale: 1;                    /* v1.9.0 阅读字号倍率(0.85~1.4,JS 调节并持久化) */
     --primary: #e0a84c;                 /* 流金 */
     --primary-dim: rgba(224, 168, 76, 0.12);
@@ -3170,6 +3173,57 @@ textarea.wiz-input { resize: vertical; min-height: 58px; line-height: 1.6; }
 }
 .model-select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-dim); }
 .model-select option { background: var(--panel); color: var(--text); }
+/* v7.8.x · 配置弹窗下拉可读性修复：
+   原 .form-row select 用 rgba(0,0,0,.3) 半透明底，展开后选项与深色毛玻璃遮罩
+   叠在一起几乎看不清。统一改为实色 panel 底 + 高对比文字，字号 ≥13px；
+   <option>/<optgroup> 显式去掉半透明、模糊与阴影，避免继承弹窗的 backdrop-filter。 */
+/* 设置页用 #cfgInlineHost 内联挂载、其它页用 #configModal 弹窗挂载，两个宿主都覆盖。
+   #ms_slotSelect 没挂 .form-row，过去落到浏览器默认白底，一并拉回深色主题。 */
+#configModal select,
+#cfgInlineHost select,
+#ms_slotSelect,
+.form-row select,
+.model-select {
+    /* appearance:none 是必须的：Chromium 原生 select 主题会盖掉深色 author 背景，
+       实测 background:#1c2030 仍渲染成白底；关掉原生外观后自绘金色 caret。 */
+    -webkit-appearance: none;
+    appearance: none;
+    background-color: var(--panel);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 L6 6.5 L11 1.5' stroke='%23c9a86a' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+    color: var(--text);
+    font-size: 13.5px;
+    padding-right: 32px;
+    position: relative;
+    z-index: 2;
+}
+#configModal select option,
+#configModal select optgroup,
+#cfgInlineHost select option,
+#cfgInlineHost select optgroup,
+.form-row select option,
+.form-row select optgroup,
+.model-select option,
+.model-select optgroup {
+    background-color: var(--panel) !important;
+    color: var(--text) !important;
+    font-size: 13.5px;
+    font-weight: 500;
+    font-family: var(--sans);
+    opacity: 1 !important;
+    text-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+#configModal select optgroup,
+#cfgInlineHost select optgroup { color: var(--primary) !important; font-style: normal; }
+/* 原生下拉列表由系统渲染，无法直接给弹出层设 max-height；
+   对多选 / 带 size 的列表给一个可滚动上限，避免长候选撑破弹窗。 */
+#configModal select[multiple],
+#configModal select[size],
+#cfgInlineHost select[multiple],
+#cfgInlineHost select[size] { max-height: 260px; overflow-y: auto; }
 .form-tip { font-size: 11.5px; color: var(--text-faint); line-height: 1.7; margin-top: 4px; }
 .test-result { font-size: 12px; margin-top: 8px; min-height: 18px; line-height: 1.6; }
 .test-result.loading { color: var(--text-muted); }
