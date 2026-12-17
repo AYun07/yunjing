@@ -130,6 +130,7 @@ client/capacitor-app/yunjing-release.keystore
 
 # 云境测试产物(本地工作副本, 不入分发面)
 test/plugins/
+test/works/
 test/yunqi-lit-out-*.txt
 verify-slots.html
 tool/
