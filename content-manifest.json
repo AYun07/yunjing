@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "version": "7.8.0",
-  "generatedAt": "2026-12-17T07:49:50.735Z",
-  "count": 403,
+  "version": "7.8.6",
+  "generatedAt": "2026-12-17T12:48:20.810Z",
+  "count": 426,
   "sources": [
     "https://ghproxy.net/https://raw.githubusercontent.com/AYun07/yunjing/main/",
     "https://raw.githubusercontent.com/AYun07/yunjing/main/",
@@ -26,7 +26,7 @@
       "size": 136060
     },
     "changelog/index.html": {
-      "sha256": "9aa31d16c6adc494690c00c0f538d7c680c2fc03d3dba015e6a64278b8e803eb",
+      "sha256": "b328fc85c39c6c4f301a3aa9529ca2275b67d5bff839b481c961f9254cd6b7a1",
       "size": 731742
     },
     "changelog/research/multi-api-survey.md": {
@@ -42,8 +42,96 @@
       "size": 4276
     },
     "community/works/catalog.json": {
-      "sha256": "1b6ce2850e27b1f3b9c9c64e7a6274a6322144f8c0a7739d12549ecbe7cb4e30",
-      "size": 333
+      "sha256": "d9acdb0a2661c7cc8d5a771650233337112b08c99ae0e4aa17df88bcd94d07a6",
+      "size": 6021
+    },
+    "community/works/dlc/README.md": {
+      "sha256": "b63e805b1ae8b9b84d960673367befb6768ff5628ab00758d00c417037b86758",
+      "size": 252
+    },
+    "community/works/dlc/yj-dlc-aesthetics.json": {
+      "sha256": "6d8bc8f6c554a083af4e5a0242bb97b80ac1b7b3c3e905bdcfb1255226f69e47",
+      "size": 5170
+    },
+    "community/works/dlc/yj-dlc-multiline.json": {
+      "sha256": "4b619ceaf4d51e0d6099fe3e00d3be484ea64cb9eadeddc92f4baab833030682",
+      "size": 5420
+    },
+    "community/works/dlc/yj-dlc-sensory.json": {
+      "sha256": "ffc44e866771b2d3e8542514543bb72ef3b9e1cdadbb88183d9a2746a8ab1514",
+      "size": 5513
+    },
+    "community/works/dlc/yj-dlc-subtext.json": {
+      "sha256": "8155653231751eb06cfc4449afec54a3bf9dcb3f9325716869d9c7501b336a59",
+      "size": 5734
+    },
+    "community/works/dlc/yj-dlc-villain.json": {
+      "sha256": "11a00d48c67f8964da77516727b796fc171b60188b645422607be57f6fc5b785",
+      "size": 5746
+    },
+    "community/works/yj-chapter-outline/index.html": {
+      "sha256": "c93eca9fda86870ddeb0c2fc66410f0c3de60c6ddc43700270e8731000f66e67",
+      "size": 23588
+    },
+    "community/works/yj-chapter-outline/README.md": {
+      "sha256": "c4f6d04ab455d8796c2bedfcf5850eaa641847819130c966e934725b15e49615",
+      "size": 351
+    },
+    "community/works/yj-focus-timer/index.html": {
+      "sha256": "d4de2a12f142c8024cecda9c252d927443aea0b691ec7a8b4ac143e425222ae4",
+      "size": 18000
+    },
+    "community/works/yj-focus-timer/README.md": {
+      "sha256": "ec1f06dc6134de4757a3361594e7bcde44b501a900219653af7225719db23159",
+      "size": 417
+    },
+    "community/works/yj-foreshadow-ledger/index.html": {
+      "sha256": "3f9193d42f9232bf5801d3563ef4175903e6603f9397fed5851f3bd1065570be",
+      "size": 20362
+    },
+    "community/works/yj-foreshadow-ledger/README.md": {
+      "sha256": "8819472d6c53948fa0b5ee9ba33c8c8d44d0a4c8b98b08756e123ef4dcc9c23f",
+      "size": 413
+    },
+    "community/works/yj-hook-checker/index.html": {
+      "sha256": "25b2ddd2489012c9f2ea0f81cde05a22d071c8d8caed3d6656f9f85ed34f0359",
+      "size": 21533
+    },
+    "community/works/yj-hook-checker/README.md": {
+      "sha256": "acaafca2d0a184e6a5093802c49e0eaa8b7991c4527a1ab137d746e0ab2267a6",
+      "size": 354
+    },
+    "community/works/yj-name-forge/index.html": {
+      "sha256": "3ff4674464152a406228d1b2d7fdc9a4d56a8f9b42356fee3dac8f341cdd0ae0",
+      "size": 19216
+    },
+    "community/works/yj-name-forge/README.md": {
+      "sha256": "67a1db8c9a5618f73be187ff55a60cca89dd756d10e9f8fb94ba1d942fe1dbda",
+      "size": 357
+    },
+    "community/works/yj-spark-note/index.html": {
+      "sha256": "4cb5c93305556780ef253b39dbf50262d96ef33dd302e7ba280042dd77e3b49a",
+      "size": 26601
+    },
+    "community/works/yj-spark-note/README.md": {
+      "sha256": "b7904607e95dbef5d6fd49803bdc6ee757f45ddbcca67903de62e40cf95faa9f",
+      "size": 348
+    },
+    "community/works/yj-style-duel/index.html": {
+      "sha256": "6edb7ccdb21e18896c233f3a46623508e0a7e63af763baca9140afec90133c7d",
+      "size": 21129
+    },
+    "community/works/yj-style-duel/README.md": {
+      "sha256": "d0551dfc4a7b83072197074758ae81acbf80043f32bda3dd3ab78845687a628c",
+      "size": 351
+    },
+    "community/works/yj-worldbuilding-cards/index.html": {
+      "sha256": "daa7d9fc73c13b39359e8d794741cec57e541caaa784f32b6a16159c3b81b7ce",
+      "size": 20451
+    },
+    "community/works/yj-worldbuilding-cards/README.md": {
+      "sha256": "ed842151128fb09ac5af72effa55005a9ba2c57dfe1f2d9b59cbb203a0500447",
+      "size": 436
     },
     "configs/earth-config.js": {
       "sha256": "232d4db256d7b7c75d0f77cf9b9680ffa3620a6ccac1bb67701b9917d54b3830",
@@ -94,8 +182,8 @@
       "size": 5119
     },
     "css/base-style.css": {
-      "sha256": "ab3a68ebbf08a88b43741c84535fc2d7ccfd0b4ae315e2e26c2e1db80289f4c8",
-      "size": 181073
+      "sha256": "f0bd59eb34e0022afe31368f8492361b02608bd0e9083e052ba914c7f7527ee0",
+      "size": 184085
     },
     "css/cover-intro.css": {
       "sha256": "9cbe1cb646c9130c34651e4e7eafebbe6fd056eae80c77e47b60b4610519850b",
@@ -265,6 +353,10 @@
       "sha256": "c5634946f44ff89ec7159c62c5caf02bc17a183056b8d3e4817e92620b02bc99",
       "size": 13506
     },
+    "design/gdd/yunqi-preset-v2-notes.md": {
+      "sha256": "ca2ec1031d745e76e706351851eb21c97d7e47159875473a7e249c3c01d06759",
+      "size": 7844
+    },
     "design/world-content-audit.md": {
       "sha256": "c8364d4b58ac14e8c0879452e400b91089f841ca47820dffefd5270eb0ba9ff2",
       "size": 13210
@@ -274,7 +366,7 @@
       "size": 4717
     },
     "dlc/registry.json": {
-      "sha256": "39077579f55d79c10f39f727e7ddccc805c8ff08f3afe5a8582ebcf88f4a6bfe",
+      "sha256": "bd5c215838c0327b7d4ced964be6cc68d7a022ad266f80e99743d3023afdeccf",
       "size": 12834
     },
     "docs/api-removal-plan.md": {
@@ -358,7 +450,7 @@
       "size": 69686
     },
     "index.html": {
-      "sha256": "13d5fc4f902bae9213f128a41618d1c15db429df9e7149a34e548cf15f240d76",
+      "sha256": "d63cb238e645c0285fba3a61701651560302d6d3ba98643cb4b1ee5fd77ba525",
       "size": 55771
     },
     "js/action-check.js": {
@@ -710,8 +802,8 @@
       "size": 20485
     },
     "js/config-modal.js": {
-      "sha256": "79985d01c6d940b447a940f29cf0cefd4dcdbf3af06f4e96793f0f4dd8c810b9",
-      "size": 212074
+      "sha256": "8913844e0a5376f0437a8a70d18c32526414b63dba5a97dda5f80f8b97fb4596",
+      "size": 226660
     },
     "js/connection-profiles.js": {
       "sha256": "2a9947955c5d9cdf5fda5424153634bea3815d7b3d8dbd816fdaa268625b1aff",
@@ -738,7 +830,7 @@
       "size": 13500
     },
     "js/cover-portal.js": {
-      "sha256": "438de33570003ccf4dea39856862388110ab6d3917a8e2b7954d266b2fc07a28",
+      "sha256": "f728596aa45400042165cd5b09920edcea1b024592dd65786ce026cee8c085f1",
       "size": 19968
     },
     "js/dep-wait.js": {
@@ -790,7 +882,7 @@
       "size": 11150
     },
     "js/first-run-guide.js": {
-      "sha256": "3d4b50871307ef67dd7c0f19a63ddca12cea79ff37261c460d2cbd9ee7407955",
+      "sha256": "494cdf83bbffbb65c0f94c3a93ebc97a331aef14ed376890832bf675d2d5ab0b",
       "size": 5962
     },
     "js/floor-state.js": {
@@ -834,7 +926,7 @@
       "size": 137780
     },
     "js/inspiration-dice.js": {
-      "sha256": "3d8a057c138f072e9e264c3890712b54fee0b3f44a8171fbd143ab1c31dacddf",
+      "sha256": "15219a2dc44963d93283261ef61669b277330d06e19be69f7541b579ce8d775e",
       "size": 14408
     },
     "js/inspiration-engine.js": {
@@ -922,7 +1014,7 @@
       "size": 88623
     },
     "js/lazy-boot.js": {
-      "sha256": "afa82c85ed766908957efe5adeeef8dbd0128dff517919582652cc7129cb4d8f",
+      "sha256": "634201d7078ddf73312048183464de38f6818910815b96bf1cb3d1dfcf2c25f4",
       "size": 12655
     },
     "js/left-rail.js": {
@@ -942,7 +1034,7 @@
       "size": 4250
     },
     "js/lunar-stamp.js": {
-      "sha256": "b52eb45d138ce67e738cc1f9dfbc0df5236ddb345eb334753868ea3ef99e7416",
+      "sha256": "cd64c673af6ddfcb81fe01315156fe2711ce63a7b7437da35f5774e31258ac17",
       "size": 16158
     },
     "js/memory-layers.js": {
@@ -950,11 +1042,11 @@
       "size": 18058
     },
     "js/mo-assistant.js": {
-      "sha256": "79ce7f33c2071b340abac461e557e275eec91665923ce1b2de1fb1c40658a9bf",
+      "sha256": "f14bc6ecbd65fb09c866810d7fbf0180e760bdd4490ee61739882a19eb985731",
       "size": 51411
     },
     "js/mo-chibi.js": {
-      "sha256": "583fba53380288b89dbe0dc0127c78f8bb920d20898dfca76fde97d188473e01",
+      "sha256": "c4752a299abdcc4be938369bd68c8772e736460dee52d6947397fc55394f5d13",
       "size": 47684
     },
     "js/mo-devtools.js": {
@@ -1018,7 +1110,7 @@
       "size": 31997
     },
     "js/number-scrubber.js": {
-      "sha256": "7c873763bbc97e3d6bc7f7444a269b54443f559fe9dfe07896b299bdc5c3468f",
+      "sha256": "3222c83952403e1f14d9544cabbba92b184643584bb999f1fb9081906d64b486",
       "size": 11878
     },
     "js/opening-entry.js": {
@@ -1062,8 +1154,8 @@
       "size": 17423
     },
     "js/preset-yunqi.js": {
-      "sha256": "233443297c09694face1f6915a547a28fc6efb7786b329d184426419bf33d943",
-      "size": 105998
+      "sha256": "c9f37f54ec6d26f0abd24f41e8a52e71f7939c590fb626fca72fd5fa282b4f3e",
+      "size": 95746
     },
     "js/prompt-budget.js": {
       "sha256": "9d97d4c557929b1e39d661ece62ab23e309f10d8664df835716cf465eeea8e87",
@@ -1122,7 +1214,7 @@
       "size": 9241
     },
     "js/relationship-graph.js": {
-      "sha256": "2e640e2a63f404214984cfcf0d8b88009b34b9df6e0faa0da335400741eaf8c7",
+      "sha256": "65de14f8714e2220c10f2bc4c4017b3b436abc98e3ed6468a877099628649dda",
       "size": 12817
     },
     "js/resume-portal.js": {
@@ -1130,7 +1222,7 @@
       "size": 7546
     },
     "js/rpg-core.js": {
-      "sha256": "b2442878209f95349c9ffc93263fab1332d48b9e3b85afdbe3b9ab4044346dd6",
+      "sha256": "453076efdf26ec745ef3107f5df692d0f20fcf52ff96000c4a4726e3b1df1249",
       "size": 159644
     },
     "js/rpg-quests.js": {
@@ -1402,8 +1494,8 @@
       "size": 20461
     },
     "js/yunqi-engine.js": {
-      "sha256": "490ea1023360c3caa6341910928b966a40f703df15111933e375b9d9df00fc5c",
-      "size": 15751
+      "sha256": "30a447ecf962dae640816bc2ab587460ec99c2e63aca775b6925d95facbd277c",
+      "size": 15875
     },
     "js/yunqi-regex-data.js": {
       "sha256": "0453eb4b9d03de4c5dcb57925346610a933466c2a194b0769746145c4911b4ee",
@@ -1446,11 +1538,11 @@
       "size": 1016
     },
     "map-preview.html": {
-      "sha256": "ea9165571536e8085de89066cbe4940722193fbc6550e72d800a70f072549b66",
+      "sha256": "0faa4b8264c8b7c9f53b74c947ac24684870e58e53c6a3152564d0d05e3c2710",
       "size": 3545
     },
     "map-verified.html": {
-      "sha256": "4eeee1fcbcbf3a2db36072af2468b762c01f09989da788fba838913b4fc47291",
+      "sha256": "dd60a11f3e165f9557b42fb65cacd23ba2c156d6e721d10ce6b8ea29c50fcf49",
       "size": 2232
     },
     "mobile-server.ps1": {
@@ -1458,11 +1550,11 @@
       "size": 3546
     },
     "opening.html": {
-      "sha256": "fd41a43b90952c5619d4dab4a55e606f07e92bdda4f579ed014a746c0ad5e611",
+      "sha256": "1f97eba75768150226f7d31f42d8c01efdd91c4e03189058be1ae93525c834a7",
       "size": 11564
     },
     "package.json": {
-      "sha256": "c283fdec16035a3e6e9f8a2188414d88a2d3de6aa067e28ab4bd8aa7bf15d6e9",
+      "sha256": "3f07b86b8de32c73e9279e1ccc06cbbe7efb12de03d5e5f751b1f5942bfc092b",
       "size": 2115
     },
     "plugin/yunjing-skill/install.sh": {
@@ -1494,11 +1586,11 @@
       "size": 5801
     },
     "QUICKSTART.txt": {
-      "sha256": "7eb53bf28890354bcfcc9ff01c45a34dda69ad8b346183bcf94f3ecf8f550332",
+      "sha256": "8da9d994170929efb69b39ecebe0b6a9b68497ee09890ff050e6357f3dafee9c",
       "size": 19467
     },
     "README.md": {
-      "sha256": "cd5e640dca18071acb9bb5ee2a38b2cbf36f9c89de4fda61b023b5d2890fbdae",
+      "sha256": "0bf7a774324ff645b10127c5270a54ffd69bd9a36b21552d66a432f1fb68d8c7",
       "size": 25369
     },
     "release-notes.json": {
@@ -1518,12 +1610,12 @@
       "size": 1214
     },
     "selftest.html": {
-      "sha256": "5aa099c6147e55e14dfa69fbfec3f4972bb70b3b50028b0ab8f2593809e374bd",
+      "sha256": "3f323778b847b9bc059ead7b00bf3b26d9b694ca19c03d0c217e025780cb593b",
       "size": 8095
     },
     "settings.html": {
-      "sha256": "bd986062a07d809f739b0816c17e2977b9c61d80b0ef84b2c14b8c0603c87212",
-      "size": 44592
+      "sha256": "b98d197e28a408e31faecd5c2e5e9bc623b564b882c5865c124db5de938b8c88",
+      "size": 45403
     },
     "start-mac.command": {
       "sha256": "3bf2b2439b724caf4a968dcfe864d6606d8f6f01fa4cecec84c776c62964d917",
@@ -1546,23 +1638,23 @@
       "size": 61300
     },
     "studio.html": {
-      "sha256": "710ac0aa6f4995de462cade477f4b068d92476cc295bd2f9bb07f013241aa4a6",
-      "size": 97200
+      "sha256": "c4742393d5f3468710f35be3b934b5533201274e11cd995bc419b59551e64bbd",
+      "size": 95752
     },
     "sw.js": {
-      "sha256": "4d110bd71758bb9c60cbbf4b12d687778042ddfe2f1f421f23f250dc3fc13cf2",
-      "size": 34106
+      "sha256": "d644e187bcf384ff2b651fea2f3b7ccd47ed4364b743c49a6410425c4c9925f1",
+      "size": 33782
     },
     "update-latest.json": {
       "sha256": "69b3979c6cd823ccc850b272726a8247ad6b6140ddaee9da54bbc0ccf3a6ec88",
       "size": 1892
     },
     "VERSIONS.md": {
-      "sha256": "57d8fed80fdc6f8d9a0a3aac64b22ecb21869eae9a81e837f765af348ae08ec8",
+      "sha256": "d13021bbc340e63fd81c4b5f1c70104c1de5f9d817eb0869f389e107dda25ffb",
       "size": 351039
     },
     "xiaoyun.html": {
-      "sha256": "373236a39f3d8da831cb59d0c2e609e3855c6fad5a89a19f0382a6f3814282d8",
+      "sha256": "f3c8caa84dfb339f5e8e78e5aa21bf8bfa345402c6aaf25ca3a0dcabb8b851c3",
       "size": 38948
     },
     "yunjing-test/DEFECTS-v4.07.2.md": {
@@ -1598,7 +1690,7 @@
       "size": 5103
     },
     "世界地图一览图-原著对照.html": {
-      "sha256": "f58675ad9aff2968f12c0a94dd7d8ee0e8ffaa74aa6ecc6ca54b0a0a96ad9f9a",
+      "sha256": "354610d7fa5568353d11d6838cc45a62490df294a041e6d79fbd32ca11c357e8",
       "size": 1621608
     },
     "云境-v7.0.5-缺陷清单逐条验收报告.html": {
@@ -1614,7 +1706,7 @@
       "size": 5119
     },
     "品牌资产总览.html": {
-      "sha256": "4bfaca4b4ab0c696518164a1596e75264b9785d48d794606328673454818992d",
+      "sha256": "91710b800945f783b4d75b500135571d7e08fbd0da73a6ff9d0d93a92cf71664",
       "size": 5906
     },
     "手机端启动.html": {

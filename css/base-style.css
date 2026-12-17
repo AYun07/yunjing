@@ -4830,6 +4830,55 @@ body.mobile * { -webkit-tap-highlight-color: transparent; }
 }
 .mm-edit-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
+/* ==================== v7.8.6 云起条目层（开关局部刷新 / 深度 / 增删 / 位移） ==================== */
+/* 行改为可点的 div（不再是包 checkbox 的 label，点行不会误触开关） */
+.mm-block-list .mm-row { cursor: default; user-select: none; }
+.mm-block-list .mm-row .mm-cb { accent-color: #5ec5cf; cursor: pointer; margin: 0; }
+.mm-block-list .mm-row .mm-cb:hover { transform: scale(1.15); }
+.mm-block-list .mm-row .mm-name { flex: 1; font-size: 13px; }
+.mm-block-list .mm-row .mm-len { flex: 0 0 auto; font-size: 11px; color: var(--text-faint, rgba(255,255,255,.45)); }
+.mm-block-list .mm-row .mm-depth {
+  flex: 0 0 auto; font-size: 10.5px; color: var(--text-faint, rgba(255,255,255,.5));
+  cursor: help; white-space: nowrap; opacity: .85;
+}
+.mm-block-list .mm-row .mm-depth:hover { color: var(--accent, #e2b36b); opacity: 1; }
+.mm-badge-custom {
+  font-style: normal; font-size: 9.5px; padding: 0 4px; margin-left: 4px;
+  border-radius: 4px; color: #9fd0ff; background: rgba(88,150,255,.14);
+  border: 1px solid rgba(88,150,255,.25); vertical-align: 1px;
+}
+/* 内置停用条目（override 关）：整行淡出，提示可恢复 */
+.mm-row.mm-off { opacity: .5; }
+.mm-row.mm-off .mm-name { color: var(--text-faint, rgba(255,255,255,.45)); text-decoration: line-through; }
+/* 行内操作按钮组 */
+.mm-ops { display: inline-flex; gap: 3px; flex: 0 0 auto; align-items: center; }
+.mm-op {
+  padding: 1px 6px; font-size: 11px; line-height: 1.5; border-radius: 6px;
+  border: 1px solid var(--line, rgba(255,255,255,.14)); background: transparent;
+  color: var(--text-dim, rgba(255,255,255,.6)); cursor: pointer;
+  opacity: .55; transition: opacity .15s ease, border-color .15s ease, color .15s ease;
+}
+.mm-row:hover .mm-op { opacity: 1; }
+.mm-op:hover { color: var(--primary); border-color: var(--primary); }
+.mm-op:disabled { opacity: .25; cursor: default; }
+.mm-op.mm-del:hover { color: #e85555; border-color: #e85555; }
+.mm-sub-tip { font-size: 11px; opacity: .6; margin: 6px 0; line-height: 1.6; }
+/* 新建条目弹窗 */
+.mm-new-box { width: min(560px, 96vw); }
+.mm-new-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+.mm-new-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: var(--text-dim, rgba(255,255,255,.6)); }
+.mm-new-grid input, .mm-new-grid select {
+  background: rgba(0,0,0,.25); border: 1px solid var(--panel-border, rgba(255,255,255,.14));
+  border-radius: 8px; color: var(--text, #e8e4d8); font-size: 12.5px; padding: 7px 9px; outline: none;
+}
+.mm-new-grid input:focus, .mm-new-grid select:focus { border-color: var(--primary); }
+.mm-new-box textarea {
+  min-height: 120px; max-height: 40vh; resize: vertical; padding: 10px 12px; margin-top: 10px;
+  font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 12px; line-height: 1.7;
+  border-radius: 10px; border: 1px solid var(--panel-border, rgba(255,255,255,.14));
+  background: rgba(0,0,0,.25); color: var(--text, #e8e4d8);
+}
+
 /* ================================================================
    v3.55.3 流畅模式（低配设备性能档）：html.low-spec 全局降级
    ─ 动画/过渡压到 0.01ms（等效关停，但保留 animationend 等事件语义）

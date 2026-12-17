@@ -7,8 +7,8 @@
 <!-- v7.0.0：补齐 icon，避免浏览器回退请求根目录 favicon.ico 产生 404 -->
 <link rel="icon" href="assets/yj-favicon.ico" sizes="48x48">
 <link rel="icon" href="assets/yj-icon-192.png" sizes="192x192" type="image/png">
-<link rel="stylesheet" href="css/base-style.css?v=7.8.3">
-<link rel="stylesheet" href="css/font-switcher.css?v=7.8.3">
+<link rel="stylesheet" href="css/base-style.css?v=7.8.6">
+<link rel="stylesheet" href="css/font-switcher.css?v=7.8.6">
 <style>
 :root{--jade:#d9b46a;--ink:#e8e4d8;--mut:#a8a290;--line:rgba(232,228,216,.1);--bg:#101019;--card:#191b28}
 *{box-sizing:border-box}
@@ -98,10 +98,10 @@ body{margin:0;background:radial-gradient(circle at 50% -10%,#22243a,var(--bg) 60
 #fontScaleLabel.on,#statusScaleLabel.on{color:var(--jade);font-weight:700}
 </style>
 <!-- v7.0.0 游戏化客户端外壳：仅 Electron 生效，PWA 浏览器版零注入 -->
-<link rel="stylesheet" href="css/desktop-shell.css?v=7.8.3">
-<script src="js/desktop-shell.js?v=7.8.3"></script>
+<link rel="stylesheet" href="css/desktop-shell.css?v=7.8.6">
+<script src="js/desktop-shell.js?v=7.8.6"></script>
 <!-- v7.7.0：移动端物理返回键（Capacitor 套壳 APK 专用；浏览器/PWA 零影响） -->
-<script src="js/mobile-back-button.js?v=7.8.3"></script>
+<script src="js/mobile-back-button.js?v=7.8.6"></script>
 </head>
 <body>
 <div class="top">
@@ -221,37 +221,37 @@ body{margin:0;background:radial-gradient(circle at 50% -10%,#22243a,var(--bg) 60
 </div>
 <div class="yj-toast" id="yjToast" role="status" aria-live="polite"></div>
 
-<script src="js/entry-guard.js?v=7.8.3"></script>
-<script src="js/font-switcher.js?v=7.8.3"></script>
+<script src="js/entry-guard.js?v=7.8.6"></script>
+<script src="js/font-switcher.js?v=7.8.6"></script>
 <!-- v7.8.x · 主题工坊已彻底移除：js/theme-studio.js 停止从本页引用（文件留作 git 历史），
      本页不再有「换主题」按钮；阅读外观固定跟随世界。 -->
 <!-- v7.0.1：全局开关与模型配置所需模块全部补齐；此前缺这些脚本导致开关点了没反应 -->
-<script src="js/api-calling-functions.js?v=7.8.3"></script>
-<script src="js/model-slots.js?v=7.8.3"></script>
-<script src="js/system-guard.js?v=7.8.3"></script>
-<script src="js/perf-mode.js?v=7.8.3"></script>
-<script src="js/celebration.js?v=7.8.3"></script>
+<script src="js/api-calling-functions.js?v=7.8.6"></script>
+<script src="js/model-slots.js?v=7.8.6"></script>
+<script src="js/system-guard.js?v=7.8.6"></script>
+<script src="js/perf-mode.js?v=7.8.6"></script>
+<script src="js/celebration.js?v=7.8.6"></script>
 <!-- v7.6.2 修复：弹层按钮依赖这两个模块；本页此前漏引导致「接入本地代理/还原直连」静默、
      连接配置档读不到（内外档位不同步）。与 connection-profiles.js 共用同一份档位数据。 -->
 <!-- v7.6.8 修复：Electron 禁用原生 prompt()/confirm()（会抛 "prompt() is and will not be supported"）。
      本页「存当前为新档 / 档位改名 / 删除档」等交互走 UIDialog，此前漏引 ui-dialog.js 导致 fallback 到原生 prompt 抛错、点了没反应。 -->
-<script src="js/ui-dialog.js?v=7.8.3"></script>
-<script src="js/cors-guard.js?v=7.8.3"></script>
-<script src="js/connection-profiles.js?v=7.8.3"></script>
+<script src="js/ui-dialog.js?v=7.8.6"></script>
+<script src="js/cors-guard.js?v=7.8.6"></script>
+<script src="js/connection-profiles.js?v=7.8.6"></script>
 <!-- v7.8.4 修复：「云起预设 · 破限与文风」卡的逐条条目列表依赖 YunqiPreset/YunqiPresetBridge
      两个全局（renderMMSection 的加载门），此前 settings.html 漏引整组 yunqi 脚本导致卡片展开无内容。
      补齐 8 个文件，加载顺序与 studio.html 一致（数据→引擎→桥接→正则→导入导出→云同步），须早于 config-modal。 -->
-<script src="js/preset-yunqi.js?v=7.8.3"></script>
-<script src="js/preset-io.js?v=7.8.3"></script>
-<script src="js/regex-io.js?v=7.8.3"></script>
-<script src="js/yunqi-engine.js?v=7.8.3"></script>
-<script src="js/yunqi-bridge.js?v=7.8.3"></script>
-<script src="js/yunqi-regex-data.js?v=7.8.3"></script>
-<script src="js/yunqi-regex.js?v=7.8.3"></script>
-<script src="js/yunqi-sync.js?v=7.8.3"></script>
-<script src="js/config-modal.js?v=7.8.3"></script>
-<script src="js/slot-registry.js?v=7.8.3"></script>
-<script src="js/save-slots.js?v=7.8.3"></script>
+<script src="js/preset-yunqi.js?v=7.8.6"></script>
+<script src="js/preset-io.js?v=7.8.6"></script>
+<script src="js/regex-io.js?v=7.8.6"></script>
+<script src="js/yunqi-engine.js?v=7.8.6"></script>
+<script src="js/yunqi-bridge.js?v=7.8.6"></script>
+<script src="js/yunqi-regex-data.js?v=7.8.6"></script>
+<script src="js/yunqi-regex.js?v=7.8.6"></script>
+<script src="js/yunqi-sync.js?v=7.8.6"></script>
+<script src="js/config-modal.js?v=7.8.6"></script>
+<script src="js/slot-registry.js?v=7.8.6"></script>
+<script src="js/save-slots.js?v=7.8.6"></script>
 <script>
 (function(){
   var $ = function(id){return document.getElementById(id);};

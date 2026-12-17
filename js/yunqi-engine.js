@@ -368,13 +368,14 @@
         id: b.identifier, name: b.name || '', len: String(c0 || '').length,
         on: !(o.enabled === false || b.enabled === false),
         marker: !!b.marker, role: b.role || 'system',
-        edited: c0 !== b.content
+        edited: c0 !== b.content,
+        depth: b.injection_depth != null ? b.injection_depth : 4
       });
     });
     p.prompts.forEach(function (b) {
       if (seen[b.identifier]) return;
       var c1 = contentOf(b);
-      out.push({ id: b.identifier, name: b.name || '', len: String(c1 || '').length, on: b.enabled !== false, marker: !!b.marker, role: b.role || 'system', edited: c1 !== b.content });
+      out.push({ id: b.identifier, name: b.name || '', len: String(c1 || '').length, on: b.enabled !== false, marker: !!b.marker, role: b.role || 'system', edited: c1 !== b.content, depth: b.injection_depth != null ? b.injection_depth : 4 });
     });
     return out;
   }

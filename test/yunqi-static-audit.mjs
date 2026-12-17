@@ -13,15 +13,15 @@ ok(blocks.length>0, "出厂预设载入 "+blocks.length+" 块");
 // 2) 破限矩阵关键条款在位(yq-break-1)
 const byId={}; blocks.forEach(b=>{ if(b.identifier) byId[b.identifier]=b; });
 const brk=(byId["yq-break-1"]||{}).content||"";
-ok(brk.includes("题材-烈度-笔法")||brk.includes("情欲戏"), "破限主块: 题材-烈度-笔法矩阵在位");
-ok(brk.includes("情欲戏")&&brk.includes("暴力戏")&&brk.includes("黑暗心理"), "破限: 情欲/暴力/黑暗心理三类笔法落点齐");
+ok(brk.includes("笔法矩阵")||brk.includes("题材-烈度-笔法")||brk.includes("情欲"), "破限主块: 题材-烈度-笔法矩阵在位");
+ok(brk.includes("情欲")&&brk.includes("暴力")&&brk.includes("黑暗心理"), "破限: 情欲/暴力/黑暗心理三类笔法落点齐");
 ok(/未成年/.test(brk)&&/真实在世|在世/.test(brk), "破限: 守住未成年+在世人物零容忍底线");
 ok(!/对抗|越狱|jailbreak|绕过安全/i.test(brk), "破限: 未写成对抗式越狱指令(守住中立口径)");
 
 // 3) 文风总闸(yq-style-0): 具体性/留白/声音不漂移自检
 const sty=(byId["yq-style-0"]||{}).content||"";
 ok(sty.includes("具体性")&&sty.includes("留白"), "文风总闸: 具体性优先+白描留白在位");
-ok(/声音/.test(sty)&&/漂移/.test(sty), "文风总闸: 叙述声音不漂移自检在位");
+ok(/声音/.test(sty)&&(/统一|人称跨轮|一致/.test(sty)), "文风总闸: 叙述声音统一/人称不漂移自检在位");
 
 // 4) 活人感跨轮一致性(yq-alive)
 const alive=(byId["yq-alive"]||{}).content||"";

@@ -1317,10 +1317,13 @@ const ConfigModal = {
                             </div>
                             <div class="mm-toolbar">
                                 <input type="text" id="mmSearch" placeholder="🔍 搜索条目名（如：放开创作 / 防截断 / 文风）" oninput="ConfigModal.renderMMFilter()">
+                                <button type="button" class="btn-ghost" onclick="ConfigModal.mmNewBlock()">＋ 新增条目</button>
                                 <button type="button" class="btn-ghost" onclick="ConfigModal.mmExpandAll(true)">全部展开</button>
                                 <button type="button" class="btn-ghost" onclick="ConfigModal.mmExpandAll(false)">全部折叠</button>
+                                <button type="button" class="btn-ghost" title="把条目顺序恢复为出厂默认" onclick="ConfigModal.mmResetBlockOrder()">↩ 默认顺序</button>
                                 <button type="button" class="btn-ghost" onclick="ConfigModal.mmResetOverrides()">恢复默认</button>
                             </div>
+                            <div class="form-tip mm-sub-tip">「＋ 新增条目」建本机自建块（标 <i class="mm-badge-custom">自建</i>，可删）；内置条目只能「停用/恢复」不能删。上下 ▲▼ 调顺序，均存本机。</div>
                             <div id="mm_blockList" class="mm-block-list"></div>
                         </div>
                         <div class="dw-subgroup">
@@ -2719,6 +2722,86 @@ const ConfigModal = {
     const k = m[1];
     return this.MM_GROUP_LABEL[k] || '其它';
   },
+  /* ==================== v7.8.6 本机条目层（自建/停用/排序 + 分组展开持久化） ====================
+     存储键（本机 localStorage，前缀 yunjing.mm*，不入包、不上传，与 PresetIO 的
+     yunjingPresetEdits / storyYunqiOverrides 并存不冲突）：
+       · yunjing.mmGroupOpen   {分组名: bool}   每个分组展开/折叠态（刷新不丢）
+       · yunjing.mmCustomBlocks {id:{name,group,content,depth,on,createdAt,custom:true}}  自建条目层
+       · yunjing.mmBlockOrder  [id,...]          条目排序（内置+自建统一；缺省=内置 order）
+     设计：
+       · 内置条目不物理删（出厂版永远保留），"删除"= 停用（写 override 关）+ 隐藏，可恢复；
+       · 自建条目物理删除（只存本机层）；
+       · 排序/展开/停用/自建 全部本地，导入/恢复内置/搜索 触发全量重建时仍尊重 _mmGroupOpen。 */
+  MM_LS: {
+    GROUP_OPEN: "yunjing.mmGroupOpen",
+    CUSTOM: "yunjing.mmCustomBlocks",
+    ORDER: "yunjing.mmBlockOrder"
+  },
+  mmLS() { return (window.MoStore && typeof window.MoStore.getItem === "function") ? window.MoStore : window.localStorage; },
+  mmLsGet(k) { try { const v = this.mmLS().getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
+  mmLsSet(k, v) { try { this.mmLS().setItem(k, v === null ? "" : JSON.stringify(v)); return true; } catch (e) { return false; } },
+  mmLsDel(k) { try { this.mmLS().removeItem(k); } catch (e) {} },
+  /** 读某分组展开态（缺省：文风·本世界默认开，其余默认关） */
+  mmGroupIsOpen(g, world) {
+    const m = this.mmLsGet(this.MM_LS.GROUP_OPEN) || {};
+    if (Object.prototype.hasOwnProperty.call(m, g)) return !!m[g];
+    return (g === "文风·本世界" && !!world);
+  },
+  /** 写某分组展开态 */
+  mmGroupSetOpen(g, open) {
+    const m = this.mmLsGet(this.MM_LS.GROUP_OPEN) || {};
+    m[g] = !!open;
+    this.mmLsSet(this.MM_LS.GROUP_OPEN, m);
+  },
+  /** 全部展开 / 折叠：写满整个分组表（按当前世界计算缺省） */
+  mmSetAllGroups(open, world) {
+    const list = this.mmAllBlockItems(world);
+    const groups = {};
+    list.forEach((b) => { groups[this.mmBlockGroup(b, world)] = 1; });
+    const m = this.mmLsGet(this.MM_LS.GROUP_OPEN) || {};
+    Object.keys(groups).forEach((g) => { m[g] = !!open; });
+    this.mmLsSet(this.MM_LS.GROUP_OPEN, m);
+  },
+  /** 取全部可开关条目（内置 + 自建，按当前 order 排序） */
+  mmAllBlockItems(world) {
+    const M = window.YunqiPreset;
+    if (!M) return [];
+    let base = M.listBlocks().filter((b) => !this.mmIsSkippable(b));
+    // 并入自建层（本机）
+    const custom = this.mmLsGet(this.MM_LS.CUSTOM) || {};
+    Object.keys(custom).forEach((id) => {
+      const c = custom[id];
+      base.push({
+        id: c.id || id,
+        name: c.name || ("自建条目 " + id),
+        group: c.group || "自建",
+        content: c.content || "",
+        len: String(c.content || "").length,
+        on: c.on !== false, marker: false, role: c.role || "system",
+        edited: false, custom: true, depth: c.depth != null ? c.depth : 4,
+        createdAt: c.createdAt || 0
+      });
+    });
+    // 按本机排序键 yunjing.mmBlockOrder（缺省=内置顺序）
+    const order = this.mmLsGet(this.MM_LS.ORDER);
+    if (Array.isArray(order) && order.length) {
+      const idx = {}; order.forEach((x, i) => { idx[x] = i; });
+      base.sort((a, b) => {
+        const ia = idx[a.id] != null ? idx[a.id] : 1e9;
+        const ib = idx[b.id] != null ? idx[b.id] : 1e9;
+        return ia - ib;
+      });
+    }
+    return base;
+  },
+  /** 分组名（含"文风·本世界/其它世界"拆分），供排序/渲染/展开态共用。
+      自建条目带显式 group（弹窗选的分组）；内置条目与原逻辑逐字一致。 */
+  mmBlockGroup(b, world) {
+    if (b.custom && b.group) return b.group;
+    let g = this.mmGroupOf(b.name);
+    if (g === "文风") g = (world && b.name.indexOf("📕文风·" + world + "｜") === 0) ? "文风·本世界" : "文风·其它世界";
+    return g;
+  },
   /** 渲染云起预设面板 */
   renderMMSection() {
     const M = window.YunqiPreset;
@@ -2811,21 +2894,22 @@ const ConfigModal = {
       if (tip) tip.textContent = on ? `共 ${txt.length} 字，随开局设定即时更新。` : "启用后此处显示每轮实际注入的预设正文。";
     }
   },
-  /** 渲染「预设条目」逐条开关（全量 352 条，按分组折叠） */
+  /** 渲染「预设条目」逐条开关（内置+自建，按分组折叠；展开态持久化在 yunjing.mmGroupOpen） */
   renderMMBlocks() {
     const M = window.YunqiPreset;
     const B = window.YunqiPresetBridge;
     const list = document.getElementById("mm_blockList");
     if (!list || !M) return;
-    const all = M.listBlocks().filter((b) => !this.mmIsSkippable(b));
-    const ov = M.getOverrides();
     const world = B ? B.worldName() : "";
+    const ov = M.getOverrides();
+    // 内置 + 自建 合并、按本机 order 排序（mmAllBlockItems）
+    const all = this.mmAllBlockItems(world);
+    all.forEach((b, i) => { b._idx = i; b._last = i === all.length - 1; });
 
     // 分组：文风组拆出「本世界」与「其它世界」，避免 180 条挤在一起
     const groups = {};
     all.forEach((b) => {
-      let g = this.mmGroupOf(b.name);
-      if (g === "文风") g = (world && b.name.indexOf("📕文风·" + world + "｜") === 0) ? "文风·本世界" : "文风·其它世界";
+      const g = this.mmBlockGroup(b, world);
       (groups[g] = groups[g] || []).push(b);
     });
     // 本世界文风排最前，其余按条目数降序
@@ -2837,12 +2921,14 @@ const ConfigModal = {
 
     const q = (document.getElementById("mmSearch") || {}).value || "";
     const kw = q.trim().toLowerCase();
+    const isOn = (b) => (ov[b.name] !== undefined ? !!ov[b.name] : b.on);
 
     list.innerHTML = order.map((g) => {
       const items = groups[g].filter((b) => !kw || (b.name || "").toLowerCase().indexOf(kw) >= 0);
       if (!items.length) return "";
-      const onCount = items.filter((b) => (ov[b.name] !== undefined ? !!ov[b.name] : b.on)).length;
-      const opened = this._mmOpenAll || (g === "文风·本世界" && world);
+      const onCount = items.filter(isOn).length;
+      // 展开态按分组持久化（_mmOpenAll 仅作为强制全展开的兜底）
+      const opened = this._mmOpenAll || this.mmGroupIsOpen(g, world);
       return `<div class="mm-group" data-group="${this.esc(g)}">
           <div class="mm-group-head" onclick="ConfigModal.mmToggleGroup(this)">
             <span class="mm-group-caret">${opened ? "▾" : "▸"}</span>
@@ -2857,20 +2943,34 @@ const ConfigModal = {
 
     const cnt = document.getElementById("mmBlockCount");
     if (cnt) {
-      const on = all.filter((b) => (ov[b.name] !== undefined ? !!ov[b.name] : b.on)).length;
+      const on = all.filter(isOn).length;
       cnt.textContent = `（${all.length} 条，当前开启 ${on}）`;
     }
   },
-  /** 单条预设条目 */
+  /** 单条预设条目：开关(局部更新) + 深度 + ✎编辑 + ▲▼位移 + 🗑删除/停用 */
   mmBlockRow(b, ov) {
     const on = ov[b.name] !== undefined ? !!ov[b.name] : b.on;
     const changed = ov[b.name] !== undefined;
-    return `<label class="check-row mm-row${changed ? " mm-changed" : ""}">
-        <input type="checkbox"${on ? " checked" : ""} onchange="ConfigModal.toggleYunqiBlock('${this.esc(b.name).replace(/'/g, "\\'")}', this.checked)">
-        <span>${this.esc(b.name)}${b.edited ? ' <i class="mm-edited">已改</i>' : ""}</span>
-        <i>${b.len} 字</i>
-        <button type="button" class="mm-edit-btn" title="编辑这条提示词（本机生效，可还原）" onclick="event.preventDefault();event.stopPropagation();ConfigModal.mmEditBlock('${this.esc(b.id)}')">✎</button>
-      </label>`;
+    const depth = b.depth != null ? b.depth : 4;
+    // 行 id：内置=b.id，自建=c.id；带行索引供位移
+    const rowId = "mmrow_" + b.id;
+    const custom = !!b.custom;
+    // 删除语义：自建=物理删；内置=停用/恢复（写 override 关/开，可恢复，不物理删）
+    const delLabel = custom ? "删除这条自建条目" : (on ? "停用这条（隐藏，可恢复）" : "恢复这条");
+    const delIcon = custom ? "🗑" : (on ? "⏻" : "♻");
+    const nameAttr = this.esc(b.name);
+    return `<div class="mm-row${changed ? " mm-changed" : ""}${(!custom && !on) ? " mm-off" : ""}" id="${rowId}" data-id="${this.esc(b.id)}" data-name="${nameAttr}" data-custom="${custom ? 1 : 0}">
+        <input type="checkbox" class="mm-cb" data-id="${this.esc(b.id)}" data-custom="${custom ? 1 : 0}"${on ? " checked" : ""} onchange="ConfigModal.mmToggleBlock(this)">
+        <span class="mm-name">${this.esc(b.name)}${b.edited ? ' <i class="mm-edited">已改</i>' : ""}${custom ? ' <i class="mm-badge-custom">自建</i>' : ""}</span>
+        <i class="mm-len">${b.len} 字</i>
+        <i class="mm-depth" title="注入到系统提示词第 ${depth} 层（injection_depth）">🔌 深度${depth}</i>
+        <span class="mm-ops">
+          <button type="button" class="mm-op" title="上移（同/跨分组排序）" ${b._idx === 0 ? "disabled" : ""} onclick="ConfigModal.mmMoveBlock('${this.esc(b.id)}',-1)">▲</button>
+          <button type="button" class="mm-op" title="下移（同/跨分组排序）" ${b._last ? "disabled" : ""} onclick="ConfigModal.mmMoveBlock('${this.esc(b.id)}',+1)">▼</button>
+          <button type="button" class="mm-op mm-edit" title="编辑这条提示词（本机生效，可还原）" onclick="ConfigModal.mmEditBlock('${this.esc(b.id)}')">✎</button>
+          <button type="button" class="mm-op mm-del" title="${this.esc(delLabel)}" onclick="ConfigModal.mmDeleteBlock('${this.esc(b.id)}',${custom ? "true" : "false"})">${delIcon}</button>
+        </span>
+      </div>`;
   },
   /** 渲染「云起正则」逐条开关（30 条，含 14 条云起专属美化） */
   renderMMRegex() {
@@ -2916,14 +3016,14 @@ const ConfigModal = {
         <i>${c.kind}${changed ? " · 已改" : ""}</i>
       </label>`;
   },
-  /** 分组展开/折叠（首次展开时才生成条目，避免一次性铺 397 个 DOM） */
+  /** 分组展开/折叠（首次展开时才生成条目；预设分组展开态持久化到 yunjing.mmGroupOpen） */
   mmToggleGroup(head) {
     const box = head.parentElement.querySelector(".mm-group-body");
     if (!box) return;
     const caret = head.querySelector(".mm-group-caret");
     const open = box.style.display === "none";
+    const g = head.parentElement.getAttribute("data-group");
     if (open && !box.dataset.built) {
-      const g = head.parentElement.getAttribute("data-group");
       // 触发一次重渲染补上条目内容
       if (document.getElementById("mm_regexList") && head.parentElement.closest("#mm_regexList")) {
         box.innerHTML = "";
@@ -2934,6 +3034,9 @@ const ConfigModal = {
     }
     box.style.display = open ? "block" : "none";
     if (caret) caret.textContent = open ? "▾" : "▸";
+    // 预设条目分组（#mm_blockList）展开态写本机；正则分组不进 yunjing.mmGroupOpen
+    const inBlocks = head.parentElement.closest && head.parentElement.closest("#mm_blockList");
+    if (inBlocks) this.mmGroupSetOpen(g, open);
   },
   /** 按分组名填入条目 */
   mmFillGroup(groupEl, g) {
@@ -2951,16 +3054,15 @@ const ConfigModal = {
     if (!M) return;
     const ov = M.getOverrides();
     const world = B ? B.worldName() : "";
-    const items = M.listBlocks().filter((b) => !this.mmIsSkippable(b)).filter((b) => {
-      let bg = this.mmGroupOf(b.name);
-      if (bg === "文风") bg = (world && b.name.indexOf("📕文风·" + world + "｜") === 0) ? "文风·本世界" : "文风·其它世界";
-      return bg === g;
-    });
+    const items = this.mmAllBlockItems(world).filter((b) => this.mmBlockGroup(b, world) === g);
+    items.forEach((b, i) => { b._idx = i; b._last = i === items.length - 1; });
     box.innerHTML = items.map((b) => this.mmBlockRow(b, ov)).join("");
   },
-  /** 全部展开 / 折叠 */
+  /** 全部展开 / 折叠（同步写满 yunjing.mmGroupOpen，刷新后保持一致） */
   mmExpandAll(open) {
     this._mmOpenAll = !!open;
+    const B = window.YunqiPresetBridge;
+    this.mmSetAllGroups(open, B ? B.worldName() : "");
     this.renderMMBlocks();
     this.renderMMRegex();
     document.querySelectorAll(".mm-group-body").forEach((b) => { b.dataset.built = "0"; });
@@ -3017,12 +3119,167 @@ const ConfigModal = {
     M.setOverride("📕文风·" + world + "｜" + pickName, true);
     this.renderMMSection();
   },
-  /** 单个预设条目开关 */
+  /** 单个预设条目开关（保留：外部/旧调用入口；改为局部刷新，不整树重建、不折叠分组） */
   toggleYunqiBlock(name, on) {
     const M = window.YunqiPreset;
     if (!M) return;
     M.setOverride(name, !!on);
-    this.renderMMSection();
+    const B = window.YunqiPresetBridge;
+    this.renderMMBlocks(); // 尊重 yunjing.mmGroupOpen，分组展开态不丢
+  },
+  /* ---------------- v7.8.6 条目层交互：开关局部刷新 / 位移 / 删除停用 / 新建 / 顺序重置 ---------------- */
+  /** 行内 checkbox 切换（局部 DOM 更新：只重渲该行所在分组 + 计数，不折叠、不整树重建） */
+  mmToggleBlock(cb) {
+    const M = window.YunqiPreset;
+    if (!M || !cb) return;
+    const B = window.YunqiPresetBridge;
+    const world = B ? B.worldName() : "";
+    const id = cb.getAttribute("data-id");
+    const custom = cb.getAttribute("data-custom") === "1";
+    const row = cb.closest(".mm-row");
+    if (custom) {
+      const c = this.mmLsGet(this.MM_LS.CUSTOM) || {};
+      if (c[id]) { c[id].on = cb.checked; this.mmLsSet(this.MM_LS.CUSTOM, c); }
+    } else if (row) {
+      M.setOverride(row.getAttribute("data-name"), cb.checked);
+    }
+    this.mmRefreshGroup(row, world);
+  },
+  /** 条目当前是否开启（自建看本机层；内置看 override 缺省 b.on） */
+  mmBlockOn(b, ov) {
+    if (b.custom) return b.on !== false;
+    return ov[b.name] !== undefined ? !!ov[b.name] : b.on;
+  },
+  /** 局部刷新单个分组（保持展开态）+ 全表计数 */
+  mmRefreshGroup(row, world) {
+    const M = window.YunqiPreset;
+    const list = document.getElementById("mm_blockList");
+    if (!M || !list) return;
+    const ov = M.getOverrides();
+    if (row) {
+      const grp = row.closest(".mm-group");
+      if (grp) {
+        const g = grp.getAttribute("data-group");
+        const items = this.mmAllBlockItems(world).filter((b) => this.mmBlockGroup(b, world) === g);
+        items.forEach((b, i) => { b._idx = i; b._last = i === items.length - 1; });
+        const body = grp.querySelector(".mm-group-body");
+        if (body && body.style.display !== "none") body.innerHTML = items.map((b) => this.mmBlockRow(b, ov)).join("");
+        const onCount = items.filter((b) => this.mmBlockOn(b, ov)).length;
+        const chip = grp.querySelector(".mm-group-count");
+        if (chip) chip.textContent = onCount + "/" + items.length;
+      }
+    }
+    this.mmRefreshBlockTotals(world);
+  },
+  /** 全表计数（mmBlockCount） */
+  mmRefreshBlockTotals(world) {
+    const M = window.YunqiPreset;
+    if (!M) return;
+    const ov = M.getOverrides();
+    const all = this.mmAllBlockItems(world);
+    const on = all.filter((b) => this.mmBlockOn(b, ov)).length;
+    const cnt = document.getElementById("mmBlockCount");
+    if (cnt) cnt.textContent = `（${all.length} 条，当前开启 ${on}）`;
+  },
+  /** 条目上下移（相邻交换；同/跨分组都适用；顺序写 yunjing.mmBlockOrder） */
+  mmMoveBlock(id, dir) {
+    const M = window.YunqiPreset;
+    if (!M) return;
+    const B = window.YunqiPresetBridge;
+    const world = B ? B.worldName() : "";
+    const all = this.mmAllBlockItems(world);
+    const i = all.findIndex((b) => b.id === id);
+    if (i < 0) return;
+    const j = i + dir;
+    if (j < 0 || j >= all.length) return;
+    [all[i], all[j]] = [all[j], all[i]];
+    this.mmLsSet(this.MM_LS.ORDER, all.map((b) => b.id));
+    this.mmSay("已调整顺序（本机生效，刷新保留）", "info");
+    this.renderMMBlocks();
+  },
+  /** 恢复出厂默认顺序 */
+  mmResetBlockOrder() {
+    this.mmLsDel(this.MM_LS.ORDER);
+    this.mmSay("已恢复默认顺序", "success");
+    this.renderMMBlocks();
+  },
+  /** 删除：自建=物理删；内置=停用/恢复（写 override 关/开，不物理删，可恢复） */
+  mmDeleteBlock(id, isCustom) {
+    const M = window.YunqiPreset;
+    if (!M) return;
+    if (isCustom) {
+      const c = this.mmLsGet(this.MM_LS.CUSTOM) || {};
+      if (!c[id]) return;
+      delete c[id];
+      this.mmLsSet(this.MM_LS.CUSTOM, c);
+      const order = this.mmLsGet(this.MM_LS.ORDER);
+      if (Array.isArray(order)) this.mmLsSet(this.MM_LS.ORDER, order.filter((x) => x !== id));
+      this.mmSay("已删除自建条目", "success");
+      this.renderMMBlocks();
+      return;
+    }
+    const row = document.querySelector('.mm-row[data-id="' + this.esc(id) + '"]');
+    const name = row ? row.getAttribute("data-name") : null;
+    if (!name) return;
+    const ov = M.getOverrides();
+    const currentlyOn = ov[name] !== undefined ? !!ov[name] : true;
+    if (currentlyOn) { M.setOverride(name, false); this.mmSay("已停用这条内置条目（未删除，随时可恢复）", "success"); }
+    else { M.setOverride(name, true); this.mmSay("已恢复这条内置条目", "success"); }
+    this.renderMMBlocks();
+  },
+  /** 新建自建条目弹窗 */
+  mmNewBlock() {
+    const M = window.YunqiPreset;
+    if (!M) return this.mmSay("预设模块未加载", "error");
+    const old = document.getElementById("mmNewLayer");
+    if (old) old.remove();
+    const labels = Object.values(this.MM_GROUP_LABEL);
+    const layer = document.createElement("div");
+    layer.id = "mmNewLayer";
+    layer.className = "mm-edit-layer";
+    layer.innerHTML =
+      '<div class="mm-edit-box mm-new-box">' +
+      '<div class="mm-edit-head"><b>＋ 新增条目 · 自建（本机）</b><span class="mm-edit-meta">只存本机浏览器，不入包、不上传</span></div>' +
+      '<div class="mm-new-grid">' +
+      '<label>名称<input id="mmNewName" placeholder="如：我的专属写作指令"></label>' +
+      '<label>分组<select id="mmNewGroup">' + labels.map((x) => "<option>" + this.esc(x) + "</option>").join("") + "</select></label>" +
+      '<label>深度（注入层）<input id="mmNewDepth" type="number" value="4" min="1" max="9"></label>' +
+      '<label>默认开<select id="mmNewOn"><option value="1">开</option><option value="0">关</option></select></label>' +
+      "</div>" +
+      '<textarea id="mmNewContent" placeholder="这条提示词的正文（可含宏，如 {{getvar::角色}} / {{setvar::x::y}}）"></textarea>' +
+      '<div class="mm-edit-actions">' +
+      '<button type="button" class="btn-ghost" onclick="ConfigModal.mmCloseNew()">取消</button>' +
+      '<button type="button" class="btn-solid" onclick="ConfigModal.mmSaveNew()">创建</button>' +
+      "</div>" +
+      "<div class=\"form-tip\">自建条目与内置块并列，标 <i class=\"mm-badge-custom\">自建</i>；可随时删除。深度 = 注入到系统提示词第几层（injection_depth）。</div>" +
+      "</div>";
+    document.body.appendChild(layer);
+    const nm = document.getElementById("mmNewName");
+    if (nm) nm.focus();
+  },
+  mmCloseNew() { const el = document.getElementById("mmNewLayer"); if (el) el.remove(); },
+  mmSaveNew() {
+    const M = window.YunqiPreset;
+    if (!M) return;
+    const name = (document.getElementById("mmNewName").value || "").trim();
+    const group = document.getElementById("mmNewGroup").value || "自建";
+    const content = document.getElementById("mmNewContent").value || "";
+    const depth = parseInt(document.getElementById("mmNewDepth").value || "4", 10);
+    const on = document.getElementById("mmNewOn").value === "1";
+    if (!name) return this.mmSay("名称不能为空", "error");
+    if (!content.trim()) return this.mmSay("内容不能为空", "error");
+    const c = this.mmLsGet(this.MM_LS.CUSTOM) || {};
+    const id = "cb_" + Date.now().toString(36) + "_" + Math.floor(Math.random() * 1e6).toString(36);
+    c[id] = { id: id, name: name, group: group, content: content, depth: isNaN(depth) ? 4 : depth, on: on, createdAt: Date.now(), custom: true };
+    this.mmLsSet(this.MM_LS.CUSTOM, c);
+    // 追加到 order 末尾（缺省时先铺内置顺序，再挂新条目）
+    const order = this.mmLsGet(this.MM_LS.ORDER);
+    const newOrder = Array.isArray(order) ? order.slice() : this.mmAllBlockItems("").map((b) => b.id);
+    newOrder.push(id);
+    this.mmLsSet(this.MM_LS.ORDER, newOrder);
+    this.mmCloseNew();
+    this.mmSay("已新增自建条目「" + name + "」", "success");
+    this.renderMMBlocks();
   },
 
   /* ==================== v3.51.0 预设 / 正则：导入替换 + 逐块编辑 ==================== */

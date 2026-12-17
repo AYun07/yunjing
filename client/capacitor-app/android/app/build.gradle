@@ -8,8 +8,8 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // 与发布名 v7.8.0 对齐；旧包 versionCode=694/6.9.4 会导致覆盖安装被判为降级
-        versionCode 780
-        versionName "7.8.0"
+        versionCode 786
+        versionName "7.8.6"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

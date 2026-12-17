@@ -278,9 +278,9 @@
             .tag-filter { font-size: 10.5px; padding: 4px 11px; }
         }
     </style>
-    <link rel="stylesheet" href="../css/yunjing-theme.css?v=7.8.0">
-  <link rel="stylesheet" href="../css/desktop-shell.css?v=7.8.0">
-  <script src="../js/desktop-shell.js?v=7.8.0"></script>
+    <link rel="stylesheet" href="../css/yunjing-theme.css?v=7.8.6">
+  <link rel="stylesheet" href="../css/desktop-shell.css?v=7.8.6">
+  <script src="../js/desktop-shell.js?v=7.8.6"></script>
 </head>
 
 <body class="page-changelog">
@@ -317,11 +317,26 @@
         <div class="log-empty" id="logEmpty">此标签下暂无版本记录</div>
 
         <!-- ==================== 版本条目（新→旧） ==================== -->
+            <article class="log-entry" data-tags="版本 体验 设定 稳定" style="--entry-hue:#5b8fd9;">
+            <div class="entry-head">
+                <span class="entry-ver">v7.8.6</span>
+                <span class="entry-date">2026-12-17</span>
+                <span class="entry-badge new">当前版本</span>
+            </div>
+            <h3 class="entry-title">云起预设逐条条目全交互：不收起 + 增删改 + 位移 + 深度显示 + 内容 v3.2 文学化</h3>
+            <p class="entry-lead">针对玩家反馈的五个痛点一次性收口：逐条开关不再一碰就自动收起、条目可编辑可新建可删除可上下位移、注入深度可见，并同步把内置云起预设内容迭代到 v3.2 文学化版。</p>
+            <div class="ver-diff">
+                <div><b>① 不再自动收起</b>：点条目 checkbox / 切开关改为局部刷新，分组展开态持久化到 <code>yunjing.mmGroupOpen</code>，刷新不丢、不再每次重点开。</div>
+                <div><b>② 可编辑条目</b>：✎ 编辑弹窗（本机副本，可一键还原默认）修复为不被全量重渲染淹没。</div>
+                <div><b>③ 增删移</b>：新增「＋ 新增条目」（自建本机块，标「自建」、可物理删）；内置条目「删除」= 停用/恢复（写 override，不物理删、可恢复）；▲▼ 位移 +「↩ 默认顺序」（存 <code>yunjing.mmBlockOrder</code> / <code>yunjing.mmCustomBlocks</code>）。</div>
+                <div><b>④ 深度显示</b>：每条注入层（injection_depth）在条目行直观显示「🔌 深度N」，yq-engine 的 listBlocks 同步吐出 depth 字段。</div>
+                <div><b>⑤ 内容 v3.2 文学化</b>：内置云起预设 88 块总字数 28061 → 24218（≤25000 达标），改写 28 块为「写X不写Y+一句示范+一行验收」体，关壳 3 条冗余块（yq-cache / yq-proto-mem / yq-notice），开块注入量 18272 → 13813 字。规则层 14 项审计全绿、空存储逐字回归守卫通过。</div>
+            </div>
+        </article>
             <article class="log-entry" data-tags="版本 发布 DLC 扩展包 稳定" style="--entry-hue:#3f8f6f;">
             <div class="entry-head">
                 <span class="entry-ver">v7.8.0</span>
                 <span class="entry-date">2026-12-15</span>
-                <span class="entry-badge new">当前版本</span>
             </div>
             <h3 class="entry-title">主体瘦身 + 扩展包机制：玩卡留在主体，写小说与 32 个世界按需下载</h3>
             <p class="entry-lead">包体太大是这一版要解决的真问题。现在主体只保留「玩卡」与 7 个典型世界，其余 32 个世界和整套写小说功能都做成扩展包，玩家按需下载安装；下载源就放在本项目的 GitHub 仓库（dlc/registry.json + dlc/packages/），装完立刻可用、离线也能开。</p>
@@ -1508,7 +1523,7 @@
                 <span class="entry-date">2026-11-06</span>
             </div>
             <h3 class="entry-title">版本同源根因修复 · 静态文案与缓存参数不再漏网</h3>
-            <p class="entry-text">静态残留清零：index.html 页脚徽标 v3.93.0、studio.html 顶栏徽标 v3.87.0、QUICKSTART.txt 标题、changelog 页 CSS ?v=7.8.0 全部纳入同源，JS 未执行时也不会显示旧号 防复发：release.mjs 新增四条同源替换规则，以后每次发版自动同步，不再靠人工记得改这几处 全量同源：170 处 ?v= 参数、YJ_VER / SW_VER / 页面标题 / 版本徽标 / README / VERSIONS / changelog 统一到 3.96.1 本版只收口版本同源缺陷，不含功能改动；v3.96.0 的地图焕新与资料库布满成果原样保留</p>
+            <p class="entry-text">静态残留清零：index.html 页脚徽标 v3.93.0、studio.html 顶栏徽标 v3.87.0、QUICKSTART.txt 标题、changelog 页 CSS ?v=7.8.6 全部纳入同源，JS 未执行时也不会显示旧号 防复发：release.mjs 新增四条同源替换规则，以后每次发版自动同步，不再靠人工记得改这几处 全量同源：170 处 ?v= 参数、YJ_VER / SW_VER / 页面标题 / 版本徽标 / README / VERSIONS / changelog 统一到 3.96.1 本版只收口版本同源缺陷，不含功能改动；v3.96.0 的地图焕新与资料库布满成果原样保留</p>
                     <p class="ver-diff"><b>相比 v3.96.0 的变化</b>：版本同源根因修复 · 静态文案与缓存参数不再漏网；静态残留清零：index.html 页脚徽标 v3.93.0、studio.html 顶栏徽标 v3.87.0、QUICKSTART.txt… · <a href="https://github.com/AYun07/yunjing/compare/v3.96.0...v3.96.1" target="_blank" rel="noopener">看代码差异 ↗</a></p>
         </article>
         <article class="log-entry" data-tags="版本 地图 资料库 优化 体验" style="--entry-hue:#4f8fb8;">
