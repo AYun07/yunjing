@@ -509,6 +509,8 @@ const ConfigModal = {
                     <span style="font-size:11px;opacity:.5;margin-left:auto;">随时可切换，配置不会丢</span>
                 </div>
 
+                <!-- v7.8.3 需求B.2：① 分组头「AI 接口设置」——五张接口卡（主笔/动态世界/变量AI/插图/提示词） -->
+                <div class="cfg-group-head" data-cfg-group="1"><span class="cfg-group-num">①</span> AI 接口设置 <i>五个正文/推演接口，填完一次保存即可</i></div>
                 <!-- ✍ 主笔 AI：第一接口（写正文） -->
                 <div class="dw-config api-card">
                     <div class="dw-config-head api-card-head" id="cfgSectionHead" onclick="ConfigModal.toggleMainSection()">
@@ -917,70 +919,8 @@ const ConfigModal = {
                     </div>
                 </div>
 
-                <!-- 🔗 多连接配置（连接配置档 · v3.55.30） -->
-                <div class="dw-config api-card">
-                    <div class="dw-config-head api-card-head" id="cpSectionHead" onclick="ConfigModal.toggleCPSection()">
-                        <span class="api-head-left">
-                            <span class="dw-config-title">🔗 多连接配置</span>
-                            <span class="api-role-chip">多模型分流</span>
-                            <span class="api-state-chip" id="cp_stateChip"></span>
-                        </span>
-                        <span class="dw-caret" id="cpCaret">▸</span>
-                    </div>
-                    <div class="dw-config-body" id="cpSectionBody" style="display:none">
-                        <div class="form-tip dw-intro">
-                            参考通用多连接配置管理：把不同 AI 接口存成独立「连接」，再指派给副 AI 角色。
-                            主笔只管写正文，机械活（状态登记 / 滚动摘要）交给廉价跟随模型——声线一致、还省钱。
-                        </div>
-                        <div id="cp_profileList" class="cp-profile-list"></div>
-                        <div class="dw-subgroup">
-                            <div class="dw-sub-title">➕ 新增 / 编辑连接</div>
-                            <div class="form-row">
-                                <label for="cp_name">连接名称</label>
-                                <input id="cp_name" type="text" placeholder="如：GLM-闪光-登记 / 硅基流动-摘要">
-                            </div>
-                            <div class="form-row">
-                                <label for="cp_provider">AI 厂商（选定自动填地址与协议）</label>
-                                <select id="cp_provider">${providerOptions()}</select>
-                                <div class="form-tip provider-tip" id="cp_providerTip"></div>
-                            </div>
-                            <div class="form-row">
-                                <label for="cp_endpoint">API 地址 (Endpoint)</label>
-                                <input id="cp_endpoint" type="text" placeholder="例如 https://apihub.agnes-ai.com/v1 或自定义中转完整地址">
-                            </div>
-                            <div class="form-row">
-                                <label for="cp_key">API Key</label>
-                                <input id="cp_key" type="password" placeholder="sk-...">
-                            </div>
-                            <div class="form-row">
-                                <label for="cp_model">模型名称 (Model)</label>
-                                <input id="cp_model" type="text" placeholder="可手填，或点其他接口的「获取」拉取列表">
-                            </div>
-                            <div class="form-row three-col">
-                                <div><label for="cp_maxTokens">最大Tokens</label><input id="cp_maxTokens" type="number" value="4096"></div>
-                                <div><label for="cp_temperature">温度 (0-2)</label><input id="cp_temperature" type="number" step="0.1" min="0" max="2" value="0.2"></div>
-                                <div><label for="cp_timeout">超时（秒）</label><input id="cp_timeout" type="number" min="30" max="600" value="90"></div>
-                            </div>
-                            <div class="cp-edit-actions">
-                                <button type="button" class="btn-ghost" onclick="ConfigModal.saveProfile()">保存连接</button>
-                                <button type="button" class="btn-mini" onclick="ConfigModal.resetProfileForm()">清空表单</button>
-                            </div>
-                        </div>
-                        <div class="dw-subgroup">
-                            <div class="dw-sub-title">🎯 角色指派</div>
-                            <div class="form-row">
-                                <label for="cp_role_varAI">副AI变量 · 状态登记官</label>
-                                <select id="cp_role_varAI"></select>
-                            </div>
-                            <div class="form-row">
-                                <label for="cp_role_summary">副AI摘要 · 前情提要官</label>
-                                <select id="cp_role_summary"></select>
-                            </div>
-                            <div class="form-tip">未指派时：登记官沿用上方「变量AI」单配置，前情提要官复用主笔接口；指派后该角色只用指定连接。编辑/删除连接后再回来重选即可。</div>
-                            <button type="button" class="btn-ghost" onclick="ConfigModal.saveCPSection()">保存连接与角色指派</button>
-                        </div>
-                    </div>
-                </div>
+                <!-- v7.8.3 需求B.2：多连接配置卡已下移到「② 连接配置」分组头之下（五张接口卡之后），
+                     使 ①AI接口设置 → ②连接配置 → ③全局选项 自上而下分组成立。卡片本体见下方 ② 分组。 -->
 
                 <!-- 🖼 插图引擎：第四接口（正文生图），可折叠分区 -->
                 <div class="dw-config api-card">
@@ -1164,6 +1104,76 @@ const ConfigModal = {
                 <!-- v7.8.x · 彻底移除主题工坊：原「🎨 主题工坊 · 阅读外观」配置卡撤下。
                      阅读外观固定「跟随世界」（各世界皮肤照常加载），不再提供 6 套阅读外观切换。 -->
 
+                <!-- v7.8.3 需求B.2：② 分组头「连接配置」——多连接配置卡（从原第4位下移到此，紧随五张接口卡） -->
+                <div class="cfg-group-head" data-cfg-group="2"><span class="cfg-group-num">②</span> 连接配置 <i>多模型分流：把副 AI 接口存成独立连接再指派角色</i></div>
+                <!-- 🔗 多连接配置（连接配置档 · v3.55.30，v7.8.3 移至此分组） -->
+                <div class="dw-config api-card">
+                    <div class="dw-config-head api-card-head" id="cpSectionHead" onclick="ConfigModal.toggleCPSection()">
+                        <span class="api-head-left">
+                            <span class="dw-config-title">🔗 多连接配置</span>
+                            <span class="api-role-chip">多模型分流</span>
+                            <span class="api-state-chip" id="cp_stateChip"></span>
+                        </span>
+                        <span class="dw-caret" id="cpCaret">▸</span>
+                    </div>
+                    <div class="dw-config-body" id="cpSectionBody" style="display:none">
+                        <div class="form-tip dw-intro">
+                            参考通用多连接配置管理：把不同 AI 接口存成独立「连接」，再指派给副 AI 角色。
+                            主笔只管写正文，机械活（状态登记 / 滚动摘要）交给廉价跟随模型——声线一致，还省钱。
+                        </div>
+                        <div id="cp_profileList" class="cp-profile-list"></div>
+                        <div class="dw-subgroup">
+                            <div class="dw-sub-title">➕ 新增 / 编辑连接</div>
+                            <div class="form-row">
+                                <label for="cp_name">连接名称</label>
+                                <input id="cp_name" type="text" placeholder="如：GLM-闪光-登记 / 硅基流动-摘要">
+                            </div>
+                            <div class="form-row">
+                                <label for="cp_provider">AI 厂商（选定自动填地址与协议）</label>
+                                <select id="cp_provider">${providerOptions()}</select>
+                                <div class="form-tip provider-tip" id="cp_providerTip"></div>
+                            </div>
+                            <div class="form-row">
+                                <label for="cp_endpoint">API 地址 (Endpoint)</label>
+                                <input id="cp_endpoint" type="text" placeholder="例如 https://apihub.agnes-ai.com/v1 或自定义中转完整地址">
+                            </div>
+                            <div class="form-row">
+                                <label for="cp_key">API Key</label>
+                                <input id="cp_key" type="password" placeholder="sk-...">
+                            </div>
+                            <div class="form-row">
+                                <label for="cp_model">模型名称 (Model)</label>
+                                <input id="cp_model" type="text" placeholder="可手填，或点其他接口的「获取」拉取列表">
+                            </div>
+                            <div class="form-row three-col">
+                                <div><label for="cp_maxTokens">最大Tokens</label><input id="cp_maxTokens" type="number" value="4096"></div>
+                                <div><label for="cp_temperature">温度 (0-2)</label><input id="cp_temperature" type="number" step="0.1" min="0" max="2" value="0.2"></div>
+                                <div><label for="cp_timeout">超时（秒）</label><input id="cp_timeout" type="number" min="30" max="600" value="90"></div>
+                            </div>
+                            <div class="cp-edit-actions">
+                                <button type="button" class="btn-ghost" onclick="ConfigModal.saveProfile()">保存连接</button>
+                                <button type="button" class="btn-mini" onclick="ConfigModal.resetProfileForm()">清空表单</button>
+                            </div>
+                        </div>
+                        <div class="dw-subgroup">
+                            <div class="dw-sub-title">🎯 角色指派</div>
+                            <div class="form-row">
+                                <label for="cp_role_varAI">副AI变量 · 状态登记官</label>
+                                <select id="cp_role_varAI"></select>
+                            </div>
+                            <div class="form-row">
+                                <label for="cp_role_summary">副AI摘要 · 前情提要官</label>
+                                <select id="cp_role_summary"></select>
+                            </div>
+                            <div class="form-tip">未指派时：登记官沿用上方「变量AI」单配置，前情提要官复用主笔接口；指派后该角色只用指定连接。编辑/删除连接后再回来重选即可。</div>
+                            <button type="button" class="btn-ghost" onclick="ConfigModal.saveCPSection()">保存连接与角色指派</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- v7.8.3 需求B.2：③ 分组头「全局选项」——保险箱/向量检索/内容尺度/云起预设 收尾卡 + 页脚 -->
+                <div class="cfg-group-head" data-cfg-group="3"><span class="cfg-group-num">③</span> 全局选项 <i>存档搬家 / 检索 / 尺度 / 云起预设，全局生效</i></div>
+
                 <!-- 🗄 保险箱（v3.53.0）：存档 / 配置 / 整机 导入导出 -->
                 <div class="dw-config api-card">
                     <div class="dw-config-head api-card-head" id="vtSectionHead" onclick="ConfigModal.toggleVaultSection()">
@@ -1339,6 +1349,8 @@ const ConfigModal = {
                 </div>
             </div>
             <div class="modal-footer">
+                <!-- v7.8.3 需求B.3：给「保存全部配置」旁补一句引导小字，降低"填完却忘保存"的漏操作 -->
+                <div class="cfg-save-guide">填好各接口后点此一次保存，全部接口配置一并落盘</div>
                 <button class="btn-ghost" onclick="ConfigModal.testConnection()">测试主接口</button>
                 <button class="btn-ghost" onclick="ConfigModal.close()">取消</button>
                 <button class="btn-solid" onclick="ConfigModal.save()">保存全部配置</button>

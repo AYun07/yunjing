@@ -7,8 +7,8 @@
 <!-- v7.0.0：补齐 icon，避免浏览器回退请求根目录 favicon.ico 产生 404 -->
 <link rel="icon" href="assets/yj-favicon.ico" sizes="48x48">
 <link rel="icon" href="assets/yj-icon-192.png" sizes="192x192" type="image/png">
-<link rel="stylesheet" href="css/base-style.css?v=7.8.1">
-<link rel="stylesheet" href="css/font-switcher.css?v=7.8.0">
+<link rel="stylesheet" href="css/base-style.css?v=7.8.3">
+<link rel="stylesheet" href="css/font-switcher.css?v=7.8.3">
 <style>
 :root{--jade:#d9b46a;--ink:#e8e4d8;--mut:#a8a290;--line:rgba(232,228,216,.1);--bg:#101019;--card:#191b28}
 *{box-sizing:border-box}
@@ -27,6 +27,16 @@ body{margin:0;background:radial-gradient(circle at 50% -10%,#22243a,var(--bg) 60
   border-radius:16px;padding:18px 20px;margin-bottom:16px}
 .sec h2{font-size:15px;margin:0 0 4px;color:var(--jade);letter-spacing:1px;display:flex;align-items:center;gap:8px}
 .sec .desc{font-size:11.5px;color:var(--mut);margin:0 0 14px;line-height:1.6}
+/* v7.8.3 需求B.1：模型配置的长说明段折叠成 <details>，首屏直接到接口卡 */
+.sec .cfg-intro-fold{margin:0 0 14px;font-size:12px;color:var(--mut)}
+.sec .cfg-intro-fold summary{cursor:pointer;color:var(--ink);font-size:12px;user-select:none;list-style:none}
+.sec .cfg-intro-fold summary::-webkit-details-marker{display:none}
+.sec .cfg-intro-fold summary b{color:var(--jade);font-weight:600}
+/* v7.8.3 需求C：云起预设与正则管理卡的状态/按钮 */
+.yqmgmt-status{font-size:12px;color:var(--ink);line-height:1.8}
+.yqmgmt-status .chip{display:inline-block;background:rgba(255,255,255,.05);border:1px solid var(--line);
+  border-radius:8px;padding:3px 9px;margin:0 6px 6px 0;font-size:11.5px;color:var(--mut)}
+.yqmgmt-status .chip b{color:var(--ink);font-weight:600}
 .row{display:flex;align-items:center;gap:10px;margin:11px 0;flex-wrap:wrap}
 .row label{font-size:12.5px;color:var(--ink);min-width:96px}
 .row input[type=text],.row input[type=password],.row select{flex:1;min-width:180px;background:rgba(255,255,255,.06);
@@ -88,10 +98,10 @@ body{margin:0;background:radial-gradient(circle at 50% -10%,#22243a,var(--bg) 60
 #fontScaleLabel.on,#statusScaleLabel.on{color:var(--jade);font-weight:700}
 </style>
 <!-- v7.0.0 游戏化客户端外壳：仅 Electron 生效，PWA 浏览器版零注入 -->
-<link rel="stylesheet" href="css/desktop-shell.css?v=7.8.0">
-<script src="js/desktop-shell.js?v=7.8.0"></script>
+<link rel="stylesheet" href="css/desktop-shell.css?v=7.8.3">
+<script src="js/desktop-shell.js?v=7.8.3"></script>
 <!-- v7.7.0：移动端物理返回键（Capacitor 套壳 APK 专用；浏览器/PWA 零影响） -->
-<script src="js/mobile-back-button.js?v=7.8.0"></script>
+<script src="js/mobile-back-button.js?v=7.8.3"></script>
 </head>
 <body>
 <div class="top">
@@ -106,8 +116,25 @@ body{margin:0;background:radial-gradient(circle at 50% -10%,#22243a,var(--bg) 60
        不再有「全部接口配置」弹窗。主笔/动态世界/变量AI/绘图/提示词/连接档案/向量/云起预设/内容尺度全在此。 -->
   <section class="sec">
     <h2>🔑 模型配置（全部接口）</h2>
-    <p class="desc">云境的<strong>所有</strong>模型与接口配置都在这里：主笔正文模型、动态世界、变量 AI、绘图、提示词优化、连接档案、向量检索、云起预设、内容尺度。每个接口一个卡片，填完点底部「保存全部配置」。设置只存在本机，不会上传。</p>
+    <!-- v7.8.3 需求B.1：长说明段默认折叠成 <details>，首屏直接看到「① 主笔 AI」接口卡 -->
+    <details class="desc cfg-intro-fold">
+      <summary><b>五接口分工说明（展开）</b> <span style="opacity:.6">▾</span></summary>
+      <p style="margin:8px 0 0;line-height:1.7">云境的<strong>所有</strong>模型与接口配置都在这里：主笔正文模型、动态世界、变量 AI、绘图、提示词优化、连接档案、向量检索、云起预设、内容尺度。每个接口一个卡片，填完点底部「保存全部配置」。设置只存在本机，不会上传。</p>
+    </details>
     <div id="cfgInlineHost"><div class="desc">配置面板加载中…若长时间停在这里，请刷新页面。</div></div>
+  </section>
+
+  <!-- v7.8.3 需求C：云起预设与正则 本机修改管理 + 一键还原出厂默认。
+       状态与还原直接走本机存储键（与各模块口径一致），页面无需为这张卡额外加载重型引擎模块；
+       若模块恰好已加载（同页内联场景），优先调其自带 useBuiltin/clearOverrides，未加载则权威清键兜底。 -->
+  <section class="sec" id="yqMgmtSec">
+    <h2>📕 云起预设与正则（本机修改管理）</h2>
+    <p class="desc">内置版永远保留在包内，你的修改只存本机；还原随时回到出厂状态，不影响已写章节。</p>
+    <div class="yqmgmt-status" id="yqMgmtStatus">读取中…</div>
+    <div class="row">
+      <button class="btn" id="yqResetBtn">↺ 一键还原出厂默认</button>
+      <span class="hint" id="yqResetTip" style="padding:0"></span>
+    </div>
   </section>
 
   <!-- 阅读外观 -->
@@ -194,26 +221,26 @@ body{margin:0;background:radial-gradient(circle at 50% -10%,#22243a,var(--bg) 60
 </div>
 <div class="yj-toast" id="yjToast" role="status" aria-live="polite"></div>
 
-<script src="js/entry-guard.js?v=7.8.0"></script>
-<script src="js/font-switcher.js?v=7.8.0"></script>
+<script src="js/entry-guard.js?v=7.8.3"></script>
+<script src="js/font-switcher.js?v=7.8.3"></script>
 <!-- v7.8.x · 主题工坊已彻底移除：js/theme-studio.js 停止从本页引用（文件留作 git 历史），
      本页不再有「换主题」按钮；阅读外观固定跟随世界。 -->
 <!-- v7.0.1：全局开关与模型配置所需模块全部补齐；此前缺这些脚本导致开关点了没反应 -->
-<script src="js/api-calling-functions.js?v=7.8.0"></script>
-<script src="js/model-slots.js?v=7.8.0"></script>
-<script src="js/system-guard.js?v=7.8.0"></script>
-<script src="js/perf-mode.js?v=7.8.0"></script>
-<script src="js/celebration.js?v=7.8.0"></script>
+<script src="js/api-calling-functions.js?v=7.8.3"></script>
+<script src="js/model-slots.js?v=7.8.3"></script>
+<script src="js/system-guard.js?v=7.8.3"></script>
+<script src="js/perf-mode.js?v=7.8.3"></script>
+<script src="js/celebration.js?v=7.8.3"></script>
 <!-- v7.6.2 修复：弹层按钮依赖这两个模块；本页此前漏引导致「接入本地代理/还原直连」静默、
      连接配置档读不到（内外档位不同步）。与 connection-profiles.js 共用同一份档位数据。 -->
 <!-- v7.6.8 修复：Electron 禁用原生 prompt()/confirm()（会抛 "prompt() is and will not be supported"）。
      本页「存当前为新档 / 档位改名 / 删除档」等交互走 UIDialog，此前漏引 ui-dialog.js 导致 fallback 到原生 prompt 抛错、点了没反应。 -->
-<script src="js/ui-dialog.js?v=7.8.0"></script>
-<script src="js/cors-guard.js?v=7.8.0"></script>
-<script src="js/connection-profiles.js?v=7.8.0"></script>
-<script src="js/config-modal.js?v=7.8.1"></script>
-<script src="js/slot-registry.js?v=7.8.0"></script>
-<script src="js/save-slots.js?v=7.8.0"></script>
+<script src="js/ui-dialog.js?v=7.8.3"></script>
+<script src="js/cors-guard.js?v=7.8.3"></script>
+<script src="js/connection-profiles.js?v=7.8.3"></script>
+<script src="js/config-modal.js?v=7.8.3"></script>
+<script src="js/slot-registry.js?v=7.8.3"></script>
+<script src="js/save-slots.js?v=7.8.3"></script>
 <script>
 (function(){
   var $ = function(id){return document.getElementById(id);};
@@ -360,6 +387,88 @@ body{margin:0;background:radial-gradient(circle at 50% -10%,#22243a,var(--bg) 60
     try{if(window.caches&&caches.keys){caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));});}}catch(e){}
     flash($('cacheSaved'));
   };
+
+  // ===== v7.8.3 需求C：云起预设与正则 本机修改管理 + 一键还原出厂默认 =====
+  // 口径与各模块存储键完全一致（js/preset-io.js / js/yunqi-engine.js / js/yunqi-regex.js / js/regex-io.js）。
+  // 本页内联场景若模块已加载则优先调其自带 API；未加载时直接权威清键兜底，保证还原永远生效。
+  var YQ_STORAGE_KEYS = [
+    'yunjingPresetCustom',   // PresetIO 导入的整份预设
+    'yunjingPresetSrc',      // PresetIO 来源信息
+    'yunjingPresetEdits',    // PresetIO 逐条改写
+    'storyYunqiOverrides',   // yunqi-engine OVERRIDE_KEY（逐条开关改写）
+    'storyYunqiRegexOverrides', // yunqi-regex OV_KEY（正则逐条开关）
+    'yunjingRegexCustom',    // regex-io 导入的整份正则
+    'yunjingRegexSrc'        // regex-io 来源信息
+  ];
+  function jsonKeyCount(k){ try{ var v=localStorage.getItem(k); if(!v) return 0; var o=JSON.parse(v); return (o&&typeof o==='object')?Object.keys(o).length:0; }catch(e){ return 0; } }
+  function yqPresetSource(){
+    // 玩家导入版 ⇔ 存在导入存储（或模块 info().source==='custom'）
+    try{
+      if(window.YunjingPresetIO && typeof window.YunjingPresetIO.info==='function'){
+        var i=window.YunjingPresetIO.info(); if(i) return i.source;
+      }
+    }catch(e){}
+    return (localStorage.getItem('yunjingPresetCustom') ? 'custom' : 'builtin');
+  }
+  function yqEditsCount(){
+    if(window.YunjingPresetIO && typeof window.YunjingPresetIO.editedCount==='function'){
+      try{ return window.YunjingPresetIO.editedCount(); }catch(e){}
+    }
+    return jsonKeyCount('yunjingPresetEdits');
+  }
+  function paintYqStatus(){
+    var st=$('yqMgmtStatus'); if(!st) return;
+    var src=yqPresetSource();
+    var editN=yqEditsCount();
+    var ovN=jsonKeyCount('storyYunqiOverrides');
+    var rxN=jsonKeyCount('storyYunqiRegexOverrides');
+    var customN=jsonKeyCount('yunjingRegexCustom');
+    st.innerHTML=
+      '<span class="chip">当前预设 <b>'+(src==='custom'?'玩家导入版':'内置版')+'</b></span>'+
+      '<span class="chip">逐条改写 <b>'+editN+'</b> 处</span>'+
+      '<span class="chip">预设开关覆盖 <b>'+ovN+'</b> 处</span>'+
+      '<span class="chip">正则本机覆盖 <b>'+rxN+'</b> 条</span>'+
+      '<span class="chip">导入正则 <b>'+(customN?'有':'无')+'</b></span>';
+    var changed= (src==='custom'||editN||ovN||rxN||customN);
+    var tip=$('yqResetTip');
+    if(tip) tip.textContent = changed ? '检测到本机修改，可一键还原' : '全部为出厂默认，无需还原';
+  }
+  function yqRestore(){
+    // 模块层：优先调各模块自带还原（会清缓存/事件），未加载则跳过
+    try{ if(window.YunjingPresetIO && window.YunjingPresetIO.useBuiltin) window.YunjingPresetIO.useBuiltin(); }catch(e){}
+    try{ if(window.YunqiPreset && window.YunqiPreset.clearOverrides) window.YunqiPreset.clearOverrides(); }catch(e){}
+    try{ if(window.YunqiPresetRegex && window.YunqiPresetRegex.clearOverrides) window.YunqiPresetRegex.clearOverrides(); }catch(e){}
+    try{ if(window.YunjingRegexIO && window.YunjingRegexIO.useBuiltin) window.YunjingRegexIO.useBuiltin(); }catch(e){}
+    // 权威兜底：无论模块是否加载，逐一清掉本机存储键
+    YQ_STORAGE_KEYS.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+    // 内联配置面板（若已渲染）重读一遍，下拉/预览回到出厂态
+    try{
+      if(window.ConfigModal && window.ConfigModal.renderMMSection) window.ConfigModal.renderMMSection();
+      if(window.ConfigModal && window.ConfigModal.renderCSSection) window.ConfigModal.renderCSSection();
+    }catch(e){}
+    paintYqStatus();
+    showToast('已还原出厂默认','success');
+  }
+  // 可测试性接缝：暴露还原逻辑供脚本/自动化驱动（生产路径仍走按钮+UIDialog 二次确认）
+  window.YqMgmt = { restore: yqRestore, paint: paintYqStatus };
+  (function bindYqMgmt(){
+    paintYqStatus();
+    var btn=$('yqResetBtn'); if(!btn) return;
+    btn.onclick=function(){
+      var doIt=function(){ yqRestore(); };
+      // UIDialog 二次确认（Electron/浏览器通用；缺失时回退原生 confirm）
+      if(window.UIDialog && UIDialog.confirm){
+        UIDialog.confirm({
+          title:'一键还原出厂默认',
+          message:'将清除本机的云起预设/正则修改（导入、逐条改写、开关覆盖、导入正则），回到包内内置版。\n不影响你已写好的章节正文。\n确定还原？',
+          confirmText:'还原', cancelText:'取消', danger:true
+        }).then(function(ok){ if(ok) doIt(); });
+      }else{
+        if(window.confirm('将清除本机的云起预设/正则修改，回到出厂默认。不影响已写章节。确定还原？')) doIt();
+      }
+    };
+  })();
+
   // 我的存档书架：直接打开 SaveSlots 可视化面板，并显示本机存档数
   (function(){
     var btn=$('openShelfBtn'), cnt=$('shelfCount');

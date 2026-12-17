@@ -3139,10 +3139,13 @@ textarea.wiz-input { resize: vertical; min-height: 58px; line-height: 1.6; }
 .modal-body { padding: 17px 21px; overflow-y: auto; min-height: 0; flex: 1 1 auto; }
 .form-row { margin-bottom: 13px; }
 .form-row label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; letter-spacing: 1px; }
+/* v7.8.3 需求A：接口卡片表单可读性修复（用户报「依然看不清」）。
+   原 background rgba(0,0,0,.3) 半透明叠在 .dw-config 玻璃卡上，输入框底/字/边框三样对比全糊；
+   统一改实色 panel 底 + 高对比文字 + ≥0.2 透明实色边框，字号 ≥13px。布局结构不动。 */
 .form-row input, .form-row select {
     width: 100%;
-    background: rgba(0, 0, 0, 0.3);
-    border: 1px solid var(--line);
+    background: var(--panel);
+    border: 1px solid rgba(200, 190, 150, 0.28);
     border-radius: 8px;
     color: var(--text);
     font-size: 13px;
@@ -3242,6 +3245,56 @@ textarea.wiz-input { resize: vertical; min-height: 58px; line-height: 1.6; }
     bottom: 0;
     z-index: 2;
     background: var(--panel);
+}
+/* v7.8.3 需求B.3：「保存全部配置」旁的引导小字——占满剩余宽度、居左，按钮仍贴右 */
+.modal-footer .cfg-save-guide {
+    flex: 1 1 auto;
+    margin-right: auto;
+    font-size: 11px;
+    color: var(--mut, #a8a290);
+    line-height: 1.5;
+    align-self: center;
+}
+
+/* v7.8.3 需求B.2：嵌入配置面板的三段视觉分组头 ①AI接口设置 ②连接配置 ③全局选项。
+   组间 24px / 组内卡片 14px；序号徽标 + 说明小字。纯视觉，不触任何业务逻辑。 */
+.cfg-group-head {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    margin: 24px 0 14px;
+    padding: 8px 13px;
+    border-left: 3px solid #5ec5cf;
+    background: linear-gradient(135deg, rgba(94, 197, 207, 0.10), transparent 55%);
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #9fdfe6;
+    letter-spacing: 1px;
+}
+.cfg-group-head .cfg-group-num {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 50%;
+    background: rgba(94, 197, 207, 0.18);
+    color: #9fdfe6;
+    font-size: 13px;
+}
+.cfg-group-head i {
+    font-style: normal;
+    font-weight: 400;
+    font-size: 11px;
+    color: var(--mut, #a8a290);
+    letter-spacing: 0;
+}
+/* 组内的 .dw-config 卡间距统一 14px（首张分组头下已由 margin 提供，其余卡之间补 14px） */
+.cfg-group-head + .dw-config { margin-top: 14px; }
+@media (max-width: 520px) {
+    .cfg-group-head { margin: 20px 0 12px; }
+    .modal-footer .cfg-save-guide { flex-basis: 100%; margin: 0 0 8px; }
 }
 
 /* ==================== 知识库 / DLC 知识包 ==================== */
@@ -3594,10 +3647,11 @@ body.mobile .ui-dialog .modal-box { width: 100%; max-width: 92vw; }
 .kb-retrieval-test input:focus { border-color: var(--primary); }
 
 /* 编辑器 textarea */
+/* v7.8.3 需求A：textarea 同 input 一起改实色底，不再半透明糊底 */
 .form-row textarea {
     width: 100%;
-    background: rgba(0, 0, 0, 0.3);
-    border: 1px solid var(--line);
+    background: var(--panel);
+    border: 1px solid rgba(200, 190, 150, 0.28);
     border-radius: 8px;
     color: var(--text);
     font-size: 13px;

@@ -9,6 +9,16 @@
  *     与 renderCards 的云起专属皮肤配套，ST 与云境双侧可用；
  *   · 思维链美化：推演键名高亮（须在「思维链折叠」之前执行）；
  *   · 行动选项美化：选项序号规整，接云境行动选项按钮区专属样式。
+ *
+ * v1.2 文学化增量（服务文学创作与"破限"笔法；全集合规 33 → 35 条）：
+ *   · 云起·八股词抹除(yq__4) 收紧：改行首限定，句内合法的"突然/忽然"不再被误删；
+ *     "只见"移出词表（武侠"只见他抬手"式开头是合法笔法，由预设侧行文禁令约束）。
+ *   · 新增 yq_lit_prose「云起·文学化·删评论套话」：删 AI 评论腔连接词
+ *     （值得一提的是/众所周知/综上所述/从某种程度上来说等），命中即删、不替换。
+ *   · 新增 yq_lit_metaphor「云起·文学化·去空泛修辞」：删"不禁"（保护情不自禁/忍俊不禁）
+ *     与"仿佛时间都凝固/空气都凝固"式空泛套话；具体意象（"那池水仿佛静止了"）不动。
+ *   · 两条新规则带 _custom:true 标记，执行引擎按"自定义文本替换"通道处理
+ *     （kindOf → custom），与导入的第三方正则同语义；逐条开关行为不变。
  * ============================================================ */
 window.YUNQI_REGEX = [
  {
@@ -99,7 +109,7 @@ window.YUNQI_REGEX = [
  {
   "id": "yq__4",
   "scriptName": "云起·八股词抹除",
-  "findRegex": "/(^|[，。！？；：、\\n])[ \\t]*(?:突然[地]?|忽然[地]?|与此同时[，,]?|只见(?:他|她|它|那)?|说时迟那时快[，,]?|话音(?:未|刚)落[，,]?)(?=[^。\\n])/gm",
+  "findRegex": "/(^|\\n)([ \\t]*)(?:突然[地]?|忽然[地]?|与此同时[，,]?|说时迟那时快[，,]?|话音(?:未|刚)落[，,]?)(?=[^。\\n])/g",
   "replaceString": "$1",
   "trimStrings": [],
   "placement": [
@@ -572,5 +582,41 @@ window.YUNQI_REGEX = [
   "substituteRegex": 1,
   "minDepth": null,
   "maxDepth": null
+ },
+ {
+  "id": "yq_lit_prose",
+  "scriptName": "云起·文学化·删评论套话",
+  "findRegex": "/(?:值得一提的是|值得注意的是|众所周知|不难发现|由此可见|综上所述|总而言之|从某种程度上来说|某种意义上来说)([，,。])?/g",
+  "replaceString": "",
+  "trimStrings": [],
+  "placement": [
+   2
+  ],
+  "disabled": false,
+  "markdownOnly": true,
+  "promptOnly": false,
+  "runOnEdit": false,
+  "substituteRegex": 1,
+  "minDepth": null,
+  "maxDepth": null,
+  "_custom": true
+ },
+ {
+  "id": "yq_lit_metaphor",
+  "scriptName": "云起·文学化·去空泛修辞",
+  "findRegex": "/(?<!情)(?<!忍俊)不禁|(?:，)?仿佛[^，。！？]{0,4}?(?:都|就)(?:凝固|静止|安静)(?:了|一般)?/g",
+  "replaceString": "",
+  "trimStrings": [],
+  "placement": [
+   2
+  ],
+  "disabled": false,
+  "markdownOnly": true,
+  "promptOnly": false,
+  "runOnEdit": false,
+  "substituteRegex": 1,
+  "minDepth": null,
+  "maxDepth": null,
+  "_custom": true
  }
 ];

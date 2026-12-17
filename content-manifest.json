@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "version": "7.8.0",
-  "generatedAt": "2026-12-16T12:14:15.975Z",
-  "count": 402,
+  "generatedAt": "2026-12-17T05:32:51.160Z",
+  "count": 403,
   "sources": [
     "https://ghproxy.net/https://raw.githubusercontent.com/AYun07/yunjing/main/",
     "https://raw.githubusercontent.com/AYun07/yunjing/main/",
@@ -94,8 +94,8 @@
       "size": 5119
     },
     "css/base-style.css": {
-      "sha256": "85c6445a4b0780f3e065a62a3e47484a77cd14e6c5bd8a2280deaab84a79b0ac",
-      "size": 179048
+      "sha256": "ab3a68ebbf08a88b43741c84535fc2d7ccfd0b4ae315e2e26c2e1db80289f4c8",
+      "size": 181073
     },
     "css/cover-intro.css": {
       "sha256": "9cbe1cb646c9130c34651e4e7eafebbe6fd056eae80c77e47b60b4610519850b",
@@ -226,8 +226,8 @@
       "size": 7058
     },
     "css/xiaoyun-buddy.css": {
-      "sha256": "b2cecadf52db46629aaf736c1ae2422da639ca9b5c391d898e441adb0fe7b8b9",
-      "size": 10813
+      "sha256": "89ee12d02a04890f969dfc6a32cdc45b0457de6c4506d2a2412881fd6cbce5ae",
+      "size": 11264
     },
     "css/yj-splash-anim.css": {
       "sha256": "1800b0ec6a514a22a2e1498e1b6e4dd52df8579fa7291452675e80b50aad95c1",
@@ -260,6 +260,10 @@
     "design/gdd/world-archive-terms.md": {
       "sha256": "22c1b9992d2071e70224d8b8d6c7283a23e14919736ecb6812dcd4c4a61b0be9",
       "size": 5477
+    },
+    "design/gdd/yunqi-preset-enhancement-notes.md": {
+      "sha256": "c5634946f44ff89ec7159c62c5caf02bc17a183056b8d3e4817e92620b02bc99",
+      "size": 13506
     },
     "design/world-content-audit.md": {
       "sha256": "c8364d4b58ac14e8c0879452e400b91089f841ca47820dffefd5270eb0ba9ff2",
@@ -354,7 +358,7 @@
       "size": 69686
     },
     "index.html": {
-      "sha256": "696ac275fb3585177d3cf4f2638ca33d12fad219233a191546fca925870991c9",
+      "sha256": "13d5fc4f902bae9213f128a41618d1c15db429df9e7149a34e548cf15f240d76",
       "size": 55771
     },
     "js/action-check.js": {
@@ -706,8 +710,8 @@
       "size": 20485
     },
     "js/config-modal.js": {
-      "sha256": "63900f96639104086dbb500bf4ef4030a32ad0437f7a9643be59d6fc9b807a2d",
-      "size": 210478
+      "sha256": "79985d01c6d940b447a940f29cf0cefd4dcdbf3af06f4e96793f0f4dd8c810b9",
+      "size": 212074
     },
     "js/connection-profiles.js": {
       "sha256": "2a9947955c5d9cdf5fda5424153634bea3815d7b3d8dbd816fdaa268625b1aff",
@@ -1058,8 +1062,8 @@
       "size": 17423
     },
     "js/preset-yunqi.js": {
-      "sha256": "f5e31b4c78dd6ede871c3990f71063f13e2468fa71c07f8ef12e19869c0f16bf",
-      "size": 102161
+      "sha256": "6d832742d5f0c100f7f7a4fec6502afbe8dac15eaa85668c063e29113aaa8d4b",
+      "size": 105413
     },
     "js/prompt-budget.js": {
       "sha256": "9d97d4c557929b1e39d661ece62ab23e309f10d8664df835716cf465eeea8e87",
@@ -1282,8 +1286,8 @@
       "size": 60834
     },
     "js/world-archive.js": {
-      "sha256": "51caf3c7cca8ec060dee11a124ec474b413a26cbd5579251871b38a4650d3cdb",
-      "size": 27606
+      "sha256": "4e809f90b9bd674f68428b8cac5a98cfdf5db23e26c1aedf0296a12aac47be1a",
+      "size": 27623
     },
     "js/world-book.js": {
       "sha256": "dc74787cfcfecd22b0fe009221804130c3f52a298471c3d883549748eca0a1ad",
@@ -1402,8 +1406,8 @@
       "size": 15751
     },
     "js/yunqi-regex-data.js": {
-      "sha256": "9efff4332935d9f06bb34b3c8b757f5c275be7cec1e92d884e9bed0cd63e1751",
-      "size": 15362
+      "sha256": "0453eb4b9d03de4c5dcb57925346610a933466c2a194b0769746145c4911b4ee",
+      "size": 17279
     },
     "js/yunqi-regex.js": {
       "sha256": "de96c085aa6e2c6f5bd5193fd5762583a05389854e5067061b468ec1557a98a2",
@@ -1518,8 +1522,8 @@
       "size": 8095
     },
     "settings.html": {
-      "sha256": "0d10c6feed63732308427e0de3d1d0d9dceddc82942d648a8e309cc9642b7889",
-      "size": 37782
+      "sha256": "bd986062a07d809f739b0816c17e2977b9c61d80b0ef84b2c14b8c0603c87212",
+      "size": 44592
     },
     "start-mac.command": {
       "sha256": "3bf2b2439b724caf4a968dcfe864d6606d8f6f01fa4cecec84c776c62964d917",
@@ -1542,12 +1546,12 @@
       "size": 61300
     },
     "studio.html": {
-      "sha256": "3ae14d368cf25631244c6e3c38dc215c44062c0a5432aadd6ed3a34e40c68e9d",
+      "sha256": "8d239d7c94f3bb74040fad058ef36a5c6ce12dbf0728b18ae5d14d2a3977b41c",
       "size": 95752
     },
     "sw.js": {
-      "sha256": "d3486df055c560d299c01439e879ad5a4281b988061949fa0ea969a9eafe371b",
-      "size": 33626
+      "sha256": "ca455c4893b0b9d09186a20a85c7c8582ea7a8a1e01101dc73bed691ab519296",
+      "size": 33782
     },
     "update-latest.json": {
       "sha256": "69b3979c6cd823ccc850b272726a8247ad6b6140ddaee9da54bbc0ccf3a6ec88",
@@ -1558,8 +1562,8 @@
       "size": 351039
     },
     "xiaoyun.html": {
-      "sha256": "fe800e8476b0e32a11f20267835acac3aa9cc3d2810d0e893708d6aaaf0534a5",
-      "size": 38861
+      "sha256": "373236a39f3d8da831cb59d0c2e609e3855c6fad5a89a19f0382a6f3814282d8",
+      "size": 38948
     },
     "yunjing-test/DEFECTS-v4.07.2.md": {
       "sha256": "2aab4f707e5a672ebc8667f26a2f0f69a78bc716d810184a7a92b7fe8ea92ffe",

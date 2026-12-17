@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>yq-seed</title></head>
+<body style="font:14px/1.6 monospace;background:#101019;color:#e8e4d8;padding:20px">
+<div>正在造一条「本机修改」（正则本机覆盖1条 + 预设逐条改写1处 + 预设开关覆盖1处 + 导入预设 + 导入正则），3 秒后跳回设置页…</div>
+<script>
+(function(){
+  // 与生产模块口径一致的 5 个本机存储键
+  localStorage.setItem('storyYunqiRegexOverrides', JSON.stringify({'云起·AI腔尾巴':false}));
+  localStorage.setItem('yunjingPresetEdits', JSON.stringify({'yq-identity':'【本机改写·测试用】'}));
+  localStorage.setItem('storyYunqiOverrides', JSON.stringify({'yq-stance':false}));
+  localStorage.setItem('yunjingPresetCustom', JSON.stringify({name:'测试导入预设',version:'x',prompts:[{identifier:'t1',name:'测试块',content:'这是一段超过五十个字符的占位预设内容，用于让导入存储在本机存在并让状态行显示玩家导入版。'.repeat(2),role:'system',enabled:true}],order:[{identifier:'t1',enabled:true}]}));
+  localStorage.setItem('yunjingRegexCustom', JSON.stringify({regex_scripts:[{id:'r1',scriptName:'测试正则',findRegex:'',replaceString:''}]}));
+  setTimeout(function(){ location.href='settings.html?goto=settings&dev=1'; }, 3000);
+})();
+</script>
+</body></html>
