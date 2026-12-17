@@ -328,7 +328,7 @@
             <div class="ver-diff">
                 <div><b>① 不再自动收起</b>：点条目 checkbox / 切开关改为局部刷新，分组展开态持久化到 <code>yunjing.mmGroupOpen</code>，刷新不丢、不再每次重点开。</div>
                 <div><b>② 可编辑条目</b>：✎ 编辑弹窗（本机副本，可一键还原默认）修复为不被全量重渲染淹没。</div>
-                <div><b>③ 增删移</b>：新增「＋ 新增条目」（自建本机块，标「自建」、可物理删）；内置条目「删除」= 停用/恢复（写 override，不物理删、可恢复）；▲▼ 位移 +「↩ 默认顺序」（存 <code>yunjing.mmBlockOrder</code> / <code>yunjing.mmCustomBlocks</code>）。</div>
+                <div><b>③ 增删移</b>：新增「＋ 新增条目」（自建本机块，标「自建」、可物理删、<code>yunjing.mmCustomBlocks</code>）；内置条目「删除」= 停用/恢复（写 override，不物理删、可恢复）；▲▼ 位移 +「↩ 默认顺序」（<code>yunjing.mmBlockOrder</code>）。自建条目经引擎 <code>buildOrdered</code> 真正拼进 system 提示词（宏照常展开、按统一排序、开关可关），不再是只在设置里看的摆设。</div>
                 <div><b>④ 深度显示</b>：每条注入层（injection_depth）在条目行直观显示「🔌 深度N」，yq-engine 的 listBlocks 同步吐出 depth 字段。</div>
                 <div><b>⑤ 内容 v3.2 文学化</b>：内置云起预设 88 块总字数 28061 → 24218（≤25000 达标），改写 28 块为「写X不写Y+一句示范+一行验收」体，关壳 3 条冗余块（yq-cache / yq-proto-mem / yq-notice），开块注入量 18272 → 13813 字。规则层 14 项审计全绿、空存储逐字回归守卫通过。</div>
             </div>
