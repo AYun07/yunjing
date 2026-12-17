@@ -139,3 +139,4 @@ test/registrar-out.txt
 test/registrar-sys.txt
 verify-slots.html
 tool/
+test/rg-out-*.txt
