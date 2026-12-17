@@ -409,7 +409,10 @@ body{margin:0;background:radial-gradient(circle at 50% -10%,#22243a,var(--bg) 60
     'storyYunqiOverrides',   // yunqi-engine OVERRIDE_KEY（逐条开关改写）
     'storyYunqiRegexOverrides', // yunqi-regex OV_KEY（正则逐条开关）
     'yunjingRegexCustom',    // regex-io 导入的整份正则
-    'yunjingRegexSrc'        // regex-io 来源信息
+    'yunjingRegexSrc',       // regex-io 来源信息
+    'yunjing.mmCustomBlocks',  // v7.8.6 本机自建条目层（＋新增条目）
+    'yunjing.mmBlockOrder',    // v7.8.6 条目统一排序（内置+自建）
+    'yunjing.mmGroupOpen'      // v7.8.6 分组展开态
   ];
   function jsonKeyCount(k){ try{ var v=localStorage.getItem(k); if(!v) return 0; var o=JSON.parse(v); return (o&&typeof o==='object')?Object.keys(o).length:0; }catch(e){ return 0; } }
   function yqPresetSource(){
@@ -434,13 +437,15 @@ body{margin:0;background:radial-gradient(circle at 50% -10%,#22243a,var(--bg) 60
     var ovN=jsonKeyCount('storyYunqiOverrides');
     var rxN=jsonKeyCount('storyYunqiRegexOverrides');
     var customN=jsonKeyCount('yunjingRegexCustom');
+    var blkN=jsonKeyCount('yunjing.mmCustomBlocks');
     st.innerHTML=
       '<span class="chip">当前预设 <b>'+(src==='custom'?'玩家导入版':'内置版')+'</b></span>'+
       '<span class="chip">逐条改写 <b>'+editN+'</b> 处</span>'+
       '<span class="chip">预设开关覆盖 <b>'+ovN+'</b> 处</span>'+
+      '<span class="chip">自建条目 <b>'+blkN+'</b> 条</span>'+
       '<span class="chip">正则本机覆盖 <b>'+rxN+'</b> 条</span>'+
       '<span class="chip">导入正则 <b>'+(customN?'有':'无')+'</b></span>';
-    var changed= (src==='custom'||editN||ovN||rxN||customN);
+    var changed= (src==='custom'||editN||ovN||blkN||rxN||customN);
     var tip=$('yqResetTip');
     if(tip) tip.textContent = changed ? '检测到本机修改，可一键还原' : '全部为出厂默认，无需还原';
   }

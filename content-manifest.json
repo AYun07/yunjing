@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "version": "7.8.6",
-  "generatedAt": "2026-12-17T12:48:20.810Z",
+  "generatedAt": "2026-12-17T13:05:54.729Z",
   "count": 426,
   "sources": [
     "https://ghproxy.net/https://raw.githubusercontent.com/AYun07/yunjing/main/",
@@ -26,8 +26,8 @@
       "size": 136060
     },
     "changelog/index.html": {
-      "sha256": "b328fc85c39c6c4f301a3aa9529ca2275b67d5bff839b481c961f9254cd6b7a1",
-      "size": 731742
+      "sha256": "4bcb80d4da5673cf2a363dfb665d51df8cbfe324fa8583b3cf8deb83c533d804",
+      "size": 733781
     },
     "changelog/research/multi-api-survey.md": {
       "sha256": "366311b2ac9c2731ff5016a2322c5b3b7a9fd1962574cc33ba140a5a293f3c73",
@@ -1494,8 +1494,8 @@
       "size": 20461
     },
     "js/yunqi-engine.js": {
-      "sha256": "30a447ecf962dae640816bc2ab587460ec99c2e63aca775b6925d95facbd277c",
-      "size": 15875
+      "sha256": "6938155847dd54f26fc8f4d5e91a7c59ca1665fe2f37d67d9b702c1204d676bc",
+      "size": 17870
     },
     "js/yunqi-regex-data.js": {
       "sha256": "0453eb4b9d03de4c5dcb57925346610a933466c2a194b0769746145c4911b4ee",
@@ -1614,8 +1614,8 @@
       "size": 8095
     },
     "settings.html": {
-      "sha256": "b98d197e28a408e31faecd5c2e5e9bc623b564b882c5865c124db5de938b8c88",
-      "size": 45403
+      "sha256": "fed7bbbbbba60b8f011e7a93531b3f160cd5b186c463c3679e1e610ef156b966",
+      "size": 45750
     },
     "start-mac.command": {
       "sha256": "3bf2b2439b724caf4a968dcfe864d6606d8f6f01fa4cecec84c776c62964d917",

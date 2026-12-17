@@ -34,12 +34,131 @@
   /** 块正文：有玩家改写就用改写版，否则用原版（默认版永远留着） */
   function contentOf(blk) {
     if (!blk) return '';
-    if (window.YunjingPresetIO && typeof window.YunjingPresetIO.editOf === 'function') {
+    if (!blk.custom && window.YunjingPresetIO && typeof window.YunjingPresetIO.editOf === 'function') {
       var e = null;
       try { e = window.YunjingPresetIO.editOf(blk.identifier); } catch (err) { e = null; }
       if (e != null) return e;
     }
     return blk.content;
+  }
+
+  /* ---------------- v7.8.6 本机自建条目层（yunjing.mmCustomBlocks / mmBlockOrder） ----------------
+     设置页「＋新增条目」造的本机块，此前只在 UI 展示，不进 system 提示词；
+     这里把它并入渲染链，真正注入模型（宏照常展开）。存储键与 config-modal 的
+     MM_LS 完全一致；无自建块 / 无排序时行为与出厂逐字一致（回归守卫仍全等）。 */
+  function mmStore() {
+    return (window.MoStore && typeof window.MoStore.getItem === 'function') ? window.MoStore : localStorage;
+  }
+  /** 读本机自建条目（返回合成块对象数组；无 / 损坏 → []） */
+  function loadCustoms() {
+    var out = [];
+    try {
+      var raw = mmStore().getItem('yunjing.mmCustomBlocks');
+      var o = raw ? JSON.parse(raw) : null;
+      if (!o || typeof o !== 'object') return out;
+      Object.keys(o).forEach(function (id) {
+        var c = o[id];
+        if (!c) return;
+        out.push({
+          identifier: c.id || id, id: c.id || id,
+          name: c.name || ('自建 ' + (c.id || id)),
+          content: c.content || '',
+          enabled: c.on !== false,
+          marker: false, role: c.role || 'system',
+          injection_depth: c.depth != null ? c.depth : 4,
+          custom: true
+        });
+      });
+    } catch (e) { return out; }
+    return out;
+  }
+  /** 读本机统一排序键（内置+自建）；无 → null（走出厂顺序 + 自建追加末尾） */
+  function blockOrderKey() {
+    try {
+      var raw = mmStore().getItem('yunjing.mmBlockOrder');
+      var o = raw ? JSON.parse(raw) : null;
+      return (o && Array.isArray(o) && o.length) ? o : null;
+    } catch (e) { return null; }
+  }
+  /** 统一排序：内置（按 mmBlockOrder 或出厂 order）+ 自建块；ov 为空对象即"无逐条开关覆盖" */
+  function buildOrdered(p, ov) {
+    var byId = {};
+    p.prompts.forEach(function (x) { byId[x.identifier] = x; });
+    var cust = {};
+    loadCustoms().forEach(function (c) { cust[c.id] = c; });
+    var orderKey = blockOrderKey();
+    var out = [];
+
+    if (orderKey) {
+      var placed = {};
+      orderKey.forEach(function (oid) {
+        var blk = byId[oid] || cust[oid];
+        if (!blk || placed[oid]) return;
+        placed[oid] = 1;
+        var on;
+        if (blk.custom) on = blk.enabled !== false;
+        else {
+          on = blk.enabled !== false;
+          if (ov[blk.name] !== undefined) on = !!ov[blk.name];
+          if (ov[blk.identifier] !== undefined) on = !!ov[blk.identifier];
+        }
+        out.push({ blk: blk, on: on });
+      });
+      p.prompts.forEach(function (blk) {
+        if (placed[blk.identifier]) return;
+        var on = blk.enabled !== false;
+        if (ov[blk.name] !== undefined) on = !!ov[blk.name];
+        if (ov[blk.identifier] !== undefined) on = !!ov[blk.identifier];
+        out.push({ blk: blk, on: on });
+      });
+      Object.keys(cust).forEach(function (cid) {
+        if (placed[cid]) return;
+        out.push({ blk: cust[cid], on: cust[cid].enabled !== false });
+      });
+      return out;
+    }
+
+    // 出厂顺序：p.order → 未入 order 的内置块 → 追加启用的自建块
+    var seen = {};
+    (p.order || []).forEach(function (o) {
+      var blk = byId[o.identifier];
+      if (!blk) return;
+      seen[blk.identifier] = true;
+      var on = o.enabled === false ? false : (blk.enabled === false ? false : true);
+      if (ov[blk.name] !== undefined) on = !!ov[blk.name];
+      if (ov[blk.identifier] !== undefined) on = !!ov[blk.identifier];
+      out.push({ blk: blk, on: on });
+    });
+    p.prompts.forEach(function (blk) {
+      if (seen[blk.identifier]) return;
+      seen[blk.identifier] = true;
+      var on = blk.enabled !== false;
+      if (ov[blk.name] !== undefined) on = !!ov[blk.name];
+      out.push({ blk: blk, on: on });
+    });
+    loadCustoms().forEach(function (c) {
+      out.push({ blk: c, on: c.enabled !== false });
+    });
+    return out;
+  }
+  /** 把 ordered（[{blk,on}]）渲染成 system 文本（宏展开 + 拼接 + 文风适配） */
+  function renderOrdered(ordered, ctx, vars, opt) {
+    var parts = [], included = [];
+    ordered.forEach(function (it) {
+      if (!it.on) return;
+      var r = expand(contentOf(it.blk), vars, ctx);
+      var txt = r.text;
+      if (it.blk.marker && (!txt || !txt.trim())) return;
+      if (!txt || !txt.trim()) return;
+      parts.push(txt.trim());
+      included.push(it.blk.name || it.blk.identifier);
+    });
+    var system = parts.join('\n\n');
+    if (opt.styleBlock && String(opt.styleBlock).trim()) {
+      system += '\n\n' + String(opt.styleBlock).trim();
+      included.push('［本世界文风适配］');
+    }
+    return { system: system, vars: vars, included: included, chars: system.length };
   }
 
   /* ---------------- 随机串/数字（对应 ST 的同名宏） ---------------- */
@@ -220,57 +339,11 @@
     opt = opt || {};
     var p = preset();
     if (!p) return { system: '', vars: {}, included: [], chars: 0 };
-
     var ctx = { char: opt.char || '角色', user: opt.user || '你' };
     var vars = {};
-    // 按 identifier 建索引
-    var byId = {};
-    for (var i = 0; i < p.prompts.length; i++) {
-      byId[p.prompts[i].identifier] = p.prompts[i];
-    }
-    // order 可能缺项（ST 里新增块不在 order 中时默认追加到末尾）——先按 order 走
-    var ordered = [];
-    var seen = {};
-    (p.order || []).forEach(function (o) {
-      var blk = byId[o.identifier];
-      if (!blk) return;
-      seen[o.identifier] = true;
-      // 块自身 enabled 与 order.enabled 都要为真
-      var on = o.enabled === false ? false : (blk.enabled === false ? false : true);
-      ordered.push({ blk: blk, on: on });
-    });
-    // 未出现在 order 里的块，按原顺序补在后（ST 行为）
-    p.prompts.forEach(function (blk) {
-      if (!seen[blk.identifier]) {
-        ordered.push({ blk: blk, on: blk.enabled !== false });
-      }
-    });
-
-    var parts = [];
-    var included = [];
-    ordered.forEach(function (it) {
-      if (!it.on) return;
-      var r = expand(contentOf(it.blk), vars, ctx);
-      var txt = r.text;
-      /* v3.55.5：marker 块（Lorebook/Chat History 占位符）展开后为空才跳过；
-         自定义预设的 marker 块里若有实文，一字不丢照常拼接 */
-      if (it.blk.marker && (!txt || !txt.trim())) return;
-      if (!txt || !txt.trim()) {
-        // 空块：若它写了变量（如清空块），也要执行——已在 expand 中执行，这里只是不拼接
-        return;
-      }
-      parts.push(txt.trim());
-      included.push(it.blk.name || it.blk.identifier);
-    });
-
-    var system = parts.join('\n\n');
-
-    if (opt.styleBlock && String(opt.styleBlock).trim()) {
-      system += '\n\n' + String(opt.styleBlock).trim();
-      included.push('［本世界文风适配］');
-    }
-
-    return { system: system, vars: vars, included: included, chars: system.length };
+    // 无逐条开关覆盖时走"出厂顺序 + 自建块追加末尾"（与旧逻辑逐字一致，回归守卫仍全等）
+    var ordered = buildOrdered(p, {});
+    return renderOrdered(ordered, ctx, vars, opt);
   }
 
   /* ---------------- 开关：整份预设启停 ---------------- */
@@ -305,51 +378,17 @@
     try { localStorage.removeItem(OVERRIDE_KEY); } catch(e){console.warn("[swallowed] yunqi-engine",e)}
   }
 
-  /** 在 render 之上叠加用户覆盖（按块名或 identifier 匹配） */
+  /** 在 render 之上叠加用户覆盖（按块名或 identifier 匹配；并并入本机自建块与统一排序） */
   function renderWithOverrides(opt) {
     var p = preset();
     if (!p) return { system: '', vars: {}, included: [], chars: 0 };
     var ov = getOverrides();
-    if (!Object.keys(ov).length) return render(opt);
-
-    // 临时改 order.enabled 太脏，改走"渲染时判断"
-    var ctx = { char: opt.char || '角色', user: opt.user || '你' };
+    if (!Object.keys(ov).length && !blockOrderKey() && !loadCustoms().length) return render(opt);
+    var ctx = { char: (opt && opt.char) || '角色', user: (opt && opt.user) || '你' };
     var vars = {};
-    var byId = {};
-    p.prompts.forEach(function (x) { byId[x.identifier] = x; });
-
-    var ordered = [], seen = {};
-    (p.order || []).forEach(function (o) {
-      var blk = byId[o.identifier];
-      if (!blk) return;
-      seen[o.identifier] = true;
-      var on = o.enabled === false ? false : (blk.enabled === false ? false : true);
-      if (ov[blk.name] !== undefined) on = !!ov[blk.name];
-      if (ov[blk.identifier] !== undefined) on = !!ov[blk.identifier];
-      ordered.push({ blk: blk, on: on });
-    });
-    p.prompts.forEach(function (blk) {
-      if (seen[blk.identifier]) return;
-      var on = blk.enabled !== false;
-      if (ov[blk.name] !== undefined) on = !!ov[blk.name];
-      ordered.push({ blk: blk, on: on });
-    });
-
-    var parts = [], included = [];
-    ordered.forEach(function (it) {
-      if (!it.on) return;
-      var r = expand(contentOf(it.blk), vars, ctx);
-      if (it.blk.marker && (!r.text || !r.text.trim())) return;
-      if (!r.text || !r.text.trim()) return;
-      parts.push(r.text.trim());
-      included.push(it.blk.name || it.blk.identifier);
-    });
-    var system = parts.join('\n\n');
-    if (opt && opt.styleBlock && String(opt.styleBlock).trim()) {
-      system += '\n\n' + String(opt.styleBlock).trim();
-      included.push('［本世界文风适配］');
-    }
-    return { system: system, vars: vars, included: included, chars: system.length };
+    // 逐条开关 + 统一排序 + 自建块 一体合成；ov 为空时等价于 render
+    var ordered = buildOrdered(p, ov);
+    return renderOrdered(ordered, ctx, vars, opt || {});
   }
 
   /** 列出所有块（供 UI 做开关面板） */
