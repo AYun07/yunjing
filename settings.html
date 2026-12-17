@@ -238,6 +238,17 @@ body{margin:0;background:radial-gradient(circle at 50% -10%,#22243a,var(--bg) 60
 <script src="js/ui-dialog.js?v=7.8.3"></script>
 <script src="js/cors-guard.js?v=7.8.3"></script>
 <script src="js/connection-profiles.js?v=7.8.3"></script>
+<!-- v7.8.4 修复：「云起预设 · 破限与文风」卡的逐条条目列表依赖 YunqiPreset/YunqiPresetBridge
+     两个全局（renderMMSection 的加载门），此前 settings.html 漏引整组 yunqi 脚本导致卡片展开无内容。
+     补齐 8 个文件，加载顺序与 studio.html 一致（数据→引擎→桥接→正则→导入导出→云同步），须早于 config-modal。 -->
+<script src="js/preset-yunqi.js?v=7.8.3"></script>
+<script src="js/preset-io.js?v=7.8.3"></script>
+<script src="js/regex-io.js?v=7.8.3"></script>
+<script src="js/yunqi-engine.js?v=7.8.3"></script>
+<script src="js/yunqi-bridge.js?v=7.8.3"></script>
+<script src="js/yunqi-regex-data.js?v=7.8.3"></script>
+<script src="js/yunqi-regex.js?v=7.8.3"></script>
+<script src="js/yunqi-sync.js?v=7.8.3"></script>
 <script src="js/config-modal.js?v=7.8.3"></script>
 <script src="js/slot-registry.js?v=7.8.3"></script>
 <script src="js/save-slots.js?v=7.8.3"></script>
