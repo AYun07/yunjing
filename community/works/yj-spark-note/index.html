@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>灵感速记 · 云境</title>
+<style>
+  :root {
+    --bg: #0d0e12;
+    --bg-2: #14161d;
+    --bg-3: #1b1e27;
+    --card: #1a1c24;
+    --card-2: #22242f;
+    --text: #e9e7e0;
+    --text-dim: #9a978f;
+    --text-faint: #6b6862;
+    --line: rgba(255,255,255,0.07);
+    --gold: #d4a94a;
+    --gold-soft: rgba(212,169,74,0.14);
+    --gold-line: rgba(212,169,74,0.4);
+    --shadow: 0 10px 30px rgba(0,0,0,0.45);
+    --radius: 16px;
+  }
+  html.light {
+    --bg: #f4f1ea;
+    --bg-2: #ffffff;
+    --bg-3: #faf8f3;
+    --card: #ffffff;
+    --card-2: #f7f5ef;
+    --text: #2a2823;
+    --text-dim: #6f6c63;
+    --text-faint: #9a968c;
+    --line: rgba(0,0,0,0.08);
+    --gold: #b08428;
+    --gold-soft: rgba(176,132,40,0.12);
+    --gold-line: rgba(176,132,40,0.4);
+    --shadow: 0 8px 24px rgba(120,100,40,0.12);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+    transition: background .4s ease, color .4s ease;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 24px 18px 60px;
+  }
+  /* 顶栏 */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand .mark {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--gold-soft), transparent);
+    border: 1px solid var(--gold-line);
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+  }
+  .brand h1 {
+    font-size: 19px;
+    margin: 0;
+    font-weight: 600;
+    letter-spacing: .5px;
+  }
+  .brand .sub {
+    font-size: 12px;
+    color: var(--text-faint);
+    letter-spacing: 1px;
+  }
+  .topbar .actions { display: flex; gap: 8px; }
+  .icon-btn {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--text-dim);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    font-size: 18px;
+    transition: all .2s ease;
+  }
+  .icon-btn:hover { color: var(--gold); border-color: var(--gold-line); transform: translateY(-1px); }
+
+  /* 输入区 */
+  .composer {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  .composer::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: .7;
+  }
+  .composer textarea {
+    width: 100%;
+    min-height: 64px;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 16px;
+    resize: vertical;
+    outline: none;
+    font-family: inherit;
+    line-height: 1.6;
+  }
+  .composer textarea::placeholder { color: var(--text-faint); }
+  .composer .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .tag-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--card-2);
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 14px;
+    transition: all .18s ease;
+    user-select: none;
+  }
+  .chip .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  .chip[data-t="人"] .dot { background: #e0675a; }
+  .chip[data-t="物"] .dot { background: #5a9fe0; }
+  .chip[data-t="景"] .dot { background: #5ac98a; }
+  .chip[data-t="情"] .dot { background: var(--gold); }
+  .chip.active {
+    background: var(--gold-soft);
+    border-color: var(--gold-line);
+    color: var(--gold);
+    box-shadow: 0 0 0 3px var(--gold-soft);
+  }
+  .composer .hint { font-size: 12px; color: var(--text-faint); margin: 10px 0 0; }
+  .btn-primary {
+    padding: 11px 22px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, var(--gold), #b8862f);
+    color: #1a1408;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s ease;
+    white-space: nowrap;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(212,169,74,0.3); }
+  .btn-primary:active { transform: translateY(0); }
+
+  /* 工具区 */
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+    align-items: center;
+  }
+  .search-box {
+    flex: 1;
+    min-width: 200px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+  .search-box span { color: var(--text-faint); font-size: 16px; }
+  .search-box input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    outline: none;
+    color: var(--text);
+    font-size: 15px;
+  }
+  .filter-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ftab {
+    padding: 9px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--text-dim);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all .18s ease;
+    position: relative;
+  }
+  .ftab .cnt {
+    font-size: 11px;
+    color: var(--text-faint);
+    margin-left: 5px;
+  }
+  .ftab.active {
+    background: var(--gold-soft);
+    border-color: var(--gold-line);
+    color: var(--gold);
+  }
+  .ftab.active .cnt { color: var(--gold); }
+
+  /* 列表 */
+  .list-title {
+    font-size: 13px;
+    color: var(--text-faint);
+    letter-spacing: 1px;
+    margin: 4px 2px 12px;
+    text-transform: uppercase;
+  }
+  .items { display: grid; gap: 12px; }
+  .item {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 15px 16px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    transition: all .2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .item:hover { border-color: var(--gold-line); transform: translateY(-1px); }
+  .item .tag-badge {
+    flex-shrink: 0;
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    font-weight: 600;
+    border: 1px solid var(--line);
+  }
+  .item[data-t="人"] .tag-badge { background: rgba(224,103,90,.14); color: #e0675a; border-color: rgba(224,103,90,.3); }
+  .item[data-t="物"] .tag-badge { background: rgba(90,159,224,.14); color: #5a9fe0; border-color: rgba(90,159,224,.3); }
+  .item[data-t="景"] .tag-badge { background: rgba(90,201,138,.14); color: #5ac98a; border-color: rgba(90,201,138,.3); }
+  .item[data-t="情"] .tag-badge { background: var(--gold-soft); color: var(--gold); border-color: var(--gold-line); }
+  .item .body { flex: 1; min-width: 0; }
+  .item .text { font-size: 15px; color: var(--text); word-break: break-word; }
+  .item .text mark { background: var(--gold-soft); color: var(--gold); border-radius: 3px; padding: 0 2px; }
+  .item .meta { display: flex; gap: 10px; align-items: center; margin-top: 8px; font-size: 12px; color: var(--text-faint); }
+  .item .meta .tname { font-weight: 500; }
+  .item .del {
+    flex-shrink: 0;
+    width: 32px; height: 32px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--text-faint);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    transition: all .18s ease;
+  }
+  .item .del:hover { color: #e0675a; border-color: rgba(224,103,90,.4); background: rgba(224,103,90,.08); }
+  .empty {
+    text-align: center;
+    padding: 50px 20px;
+    color: var(--text-faint);
+    font-size: 15px;
+  }
+  .empty .glyph { font-size: 40px; margin-bottom: 12px; opacity: .5; }
+
+  /* 结构化清单 / 导出 */
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+    display: none;
+  }
+  .panel.show { display: block; animation: slideIn .3s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+  .panel h2 {
+    font-size: 17px;
+    margin: 0 0 4px;
+    color: var(--gold);
+    font-weight: 600;
+  }
+  .panel .pdesc { font-size: 13px; color: var(--text-dim); margin-bottom: 16px; }
+  .struct-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .struct-list li {
+    background: var(--card-2);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--gold);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .struct-list li .st-head {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
+  }
+  .struct-list li .st-label { font-size: 13px; color: var(--gold); font-weight: 600; letter-spacing: .5px; }
+  .struct-list li .st-content { font-size: 14px; color: var(--text); }
+  .struct-list li .st-meta { font-size: 11px; color: var(--text-faint); margin-top: 6px; }
+  .panel .pactions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .btn-ghost {
+    padding: 10px 18px;
+    border-radius: 11px;
+    border: 1px solid var(--line);
+    background: var(--card-2);
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all .2s ease;
+  }
+  .btn-ghost:hover { border-color: var(--gold-line); color: var(--gold); }
+  .btn-ghost.primary {
+    background: linear-gradient(135deg, var(--gold), #b8862f);
+    color: #1a1408;
+    border: none;
+    font-weight: 600;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 28px; left: 50%;
+    transform: translateX(-50%) translateY(120px);
+    background: var(--card-2);
+    border: 1px solid var(--gold-line);
+    color: var(--gold);
+    padding: 11px 20px;
+    border-radius: 12px;
+    font-size: 14px;
+    box-shadow: var(--shadow);
+    transition: transform .35s cubic-bezier(.2,.8,.2,1);
+    z-index: 99;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* 移动端 */
+  @media (max-width: 560px) {
+    .wrap { padding: 16px 12px 50px; }
+    .brand h1 { font-size: 17px; }
+    .brand .sub { display: none; }
+    .composer .row { flex-direction: column; align-items: flex-start; }
+    .btn-primary { width: 100%; }
+    .toolbar { flex-direction: column; align-items: stretch; }
+    .search-box { min-width: 0; }
+    .filter-tabs { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
+    .ftab { white-space: nowrap; }
+    .item { flex-wrap: wrap; }
+    .item .del { margin-left: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark">✦</div>
+      <div>
+        <h1>灵感速记</h1>
+        <div class="sub">云境 · 碎片 · 意象 · 对白</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="icon-btn" id="themeBtn" title="切换深浅色">☾</button>
+      <button class="icon-btn" id="exportAllBtn" title="导出全部">⬇</button>
+    </div>
+  </div>
+
+  <div class="composer">
+    <textarea id="input" placeholder="此刻的碎片…一句话、一个意象、一句对白。"></textarea>
+    <div class="row">
+      <div class="tag-chips" id="tagChips">
+        <div class="chip" data-t="人"><span class="dot"></span>人</div>
+        <div class="chip" data-t="物"><span class="dot"></span>物</div>
+        <div class="chip" data-t="景"><span class="dot"></span>景</div>
+        <div class="chip" data-t="情"><span class="dot"></span>情</div>
+      </div>
+      <button class="btn-primary" id="addBtn">记下来 ✦</button>
+    </div>
+    <p class="hint">回车换行，Ctrl/⌘+Enter 或点「记下来」保存。选中一个标签后提交。</p>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-box">
+      <span>⌕</span>
+      <input id="search" placeholder="搜索内容、意象、对白…" autocomplete="off">
+    </div>
+    <div class="filter-tabs" id="filterTabs">
+      <button class="ftab active" data-f="全部">全部<span class="cnt"></span></button>
+      <button class="ftab" data-f="人">人<span class="cnt"></span></button>
+      <button class="ftab" data-f="物">物<span class="cnt"></span></button>
+      <button class="ftab" data-f="景">景<span class="cnt"></span></button>
+      <button class="ftab" data-f="情">情<span class="cnt"></span></button>
+    </div>
+  </div>
+
+  <div class="panel" id="structPanel">
+    <h2 id="structTitle">结构化设定清单</h2>
+    <p class="pdesc" id="structDesc"></p>
+    <ul class="struct-list" id="structList"></ul>
+    <div class="pactions">
+      <button class="btn-ghost" id="copyStructBtn">复制文本</button>
+      <button class="btn-ghost" id="closeStructBtn">关闭</button>
+    </div>
+  </div>
+
+  <div class="list-title" id="listTitle">灵感堆 · 全部</div>
+  <div class="items" id="items"></div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var STORAGE_KEY = "yunjing_spark_notes_v1";
+  var THEME_KEY = "yunjing_spark_theme";
+  var TAGS = ["人", "物", "景", "情"];
+
+  var state = {
+    items: [],
+    filter: "全部",
+    search: "",
+    activeTag: null,
+    structTag: null
+  };
+
+  // ---------- 存取 ----------
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      state.items = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(state.items)) state.items = [];
+    } catch (e) { state.items = []; }
+    // 首次给几条示例，便于体验
+    if (state.items.length === 0 && !localStorage.getItem(STORAGE_KEY)) {
+      state.items = [
+        { id: uid(), text: "她转身时，衣摆扫过那盏快要熄的灯。", tag: "情", time: Date.now() - 86400000 },
+        { id: uid(), text: "青苔、锈锁、半截石阶——旧宅的玄关。", tag: "景", time: Date.now() - 86400000 },
+        { id: uid(), text: "「别回头，我数到三。」", tag: "情", time: Date.now() - 3600000 }
+      ];
+      save();
+    }
+  }
+  function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items)); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  // ---------- 主题 ----------
+  var root = document.documentElement;
+  function applyTheme(t) {
+    if (t === "light") root.classList.add("light"); else root.classList.remove("light");
+    document.getElementById("themeBtn").textContent = t === "light" ? "☀" : "☾";
+  }
+  (function initTheme() {
+    var t = localStorage.getItem(THEME_KEY);
+    if (!t) {
+      t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    applyTheme(t);
+    localStorage.setItem(THEME_KEY, t);
+  })();
+
+  // ---------- DOM ----------
+  var $ = function (id) { return document.getElementById(id); };
+  var input = $("input"), addBtn = $("addBtn"), tagChips = $("tagChips");
+  var search = $("search"), filterTabs = $("filterTabs");
+  var itemsEl = $("items"), listTitle = $("listTitle");
+  var structPanel = $("structPanel"), structList = $("structList"), structTitle = $("structTitle"), structDesc = $("structDesc");
+  var toastEl = $("toast");
+
+  // 选中标签
+  function selectTag(t) {
+    state.activeTag = t;
+    Array.prototype.forEach.call(tagChips.children, function (c) {
+      c.classList.toggle("active", c.dataset.t === t);
+    });
+  }
+  Array.prototype.forEach.call(tagChips.querySelectorAll(".chip"), function (c) {
+    c.addEventListener("click", function () { selectTag(c.dataset.t); });
+  });
+
+  // 添加
+  function add() {
+    var text = input.value.replace(/\s+$/g, "");
+    if (!text.trim()) { toast("先写下点什么吧 ✦"); return; }
+    if (!state.activeTag) { toast("选一个标签（人/物/景/情）"); return; }
+    state.items.unshift({ id: uid(), text: text.trim(), tag: state.activeTag, time: Date.now() });
+    input.value = "";
+    save();
+    render();
+    toast("已记入「" + state.activeTag + "」堆");
+  }
+  addBtn.addEventListener("click", add);
+  input.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); add(); }
+  });
+
+  // 搜索 & 筛选
+  search.addEventListener("input", function () { state.search = this.value.trim(); render(); });
+  Array.prototype.forEach.call(filterTabs.querySelectorAll(".ftab"), function (t) {
+    t.addEventListener("click", function () {
+      state.filter = t.dataset.f;
+      Array.prototype.forEach.call(filterTabs.querySelectorAll(".ftab"), function (x) { x.classList.toggle("active", x === t); });
+      closeStruct();
+      render();
+    });
+  });
+
+  // 主题
+  $("themeBtn").addEventListener("click", function () {
+    var t = root.classList.contains("light") ? "dark" : "light";
+    applyTheme(t);
+    localStorage.setItem(THEME_KEY, t);
+  });
+
+  // 导出全部
+  $("exportAllBtn").addEventListener("click", function () {
+    exportText(state.items, "灵感速记_全部", false);
+  });
+
+  // ---------- 渲染 ----------
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  function timeFmt(ts) {
+    var d = new Date(ts), now = new Date();
+    var day = Math.floor((now - d) / 86400000);
+    var pad = function (n) { return n < 10 ? "0" + n : n; };
+    if (day === 0) return "今天 " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+    if (day === 1) return "昨天";
+    if (day < 7) return day + " 天前";
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+
+  function highlight(text, q) {
+    if (!q) return esc(text);
+    var safe = esc(text);
+    var re = new RegExp("(" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi");
+    return safe.replace(re, "<mark>$1</mark>");
+  }
+
+  function counts() {
+    var c = { "全部": state.items.length };
+    TAGS.forEach(function (t) { c[t] = 0; });
+    state.items.forEach(function (i) { c[i.tag] = (c[i.tag] || 0) + 1; });
+    return c;
+  }
+
+  function render() {
+    var c = counts();
+    Array.prototype.forEach.call(filterTabs.querySelectorAll(".ftab"), function (t) {
+      var span = t.querySelector(".cnt");
+      if (span) span.textContent = c[t.dataset.f];
+    });
+
+    listTitle.textContent = "灵感堆 · " + (state.filter === "全部" ? "全部" : state.filter);
+
+    var list = state.items.filter(function (i) {
+      if (state.filter !== "全部" && i.tag !== state.filter) return false;
+      if (state.search && i.text.toLowerCase().indexOf(state.search.toLowerCase()) === -1) return false;
+      return true;
+    });
+
+    // 结构化面板
+    if (state.structTag && state.structTag === state.filter && state.filter !== "全部") {
+      showStruct(state.structTag, list);
+    } else {
+      structPanel.classList.remove("show");
+    }
+
+    if (!list.length) {
+      itemsEl.innerHTML = '<div class="empty"><div class="glyph">✧</div>' +
+        (state.search ? "没有匹配的碎片。换个词试试。" : "这一堆还是空的，去上面记第一条吧。") +
+        '</div>';
+      return;
+    }
+
+    var html = "";
+    list.forEach(function (i) {
+      html += '<div class="item" data-t="' + i.tag + '" data-id="' + i.id + '">' +
+        '<div class="tag-badge">' + i.tag + '</div>' +
+        '<div class="body">' +
+          '<div class="text">' + highlight(i.text, state.search) + '</div>' +
+          '<div class="meta"><span class="tname">' + i.tag + '</span><span>·</span><span>' + timeFmt(i.time) + '</span></div>' +
+        '</div>' +
+        '<button class="del" data-del="' + i.id + '" title="删除">✕</button>' +
+      '</div>';
+    });
+    itemsEl.innerHTML = html;
+
+    Array.prototype.forEach.call(itemsEl.querySelectorAll("[data-del]"), function (b) {
+      b.addEventListener("click", function () {
+        var id = b.getAttribute("data-del");
+        state.items = state.items.filter(function (x) { return x.id !== id; });
+        save(); render(); toast("已删除");
+      });
+    });
+
+    // 单堆一键整理提示：若当前是某堆且有内容，显示「整理」入口
+    if (state.filter !== "全部" && list.length) {
+      ensureOrganizeBtn(state.filter, list);
+    } else {
+      var ob = document.getElementById("organizeBtn");
+      if (ob) ob.remove();
+    }
+  }
+
+  var organizeBtn;
+  function ensureOrganizeBtn(tag, list) {
+    if (!organizeBtn) {
+      organizeBtn = document.createElement("button");
+      organizeBtn.id = "organizeBtn";
+      organizeBtn.className = "btn-ghost primary";
+      organizeBtn.style.margin = "4px 2px 12px";
+      organizeBtn.style.display = "block";
+      organizeBtn.addEventListener("click", function () {
+        var items = state.items.filter(function (i) { return i.tag === tag; });
+        showStruct(tag, items);
+      });
+      $("listTitle").after(organizeBtn);
+    }
+    organizeBtn.textContent = "✦ 把「" + tag + "」堆整理成结构化设定清单（" + list.length + " 条）";
+    organizeBtn.style.display = "block";
+    organizeBtn.style.alignSelf = "flex-start";
+    // 保持列表标题与按钮在合适位置
+    var tl = $("listTitle");
+    if (tl.nextSibling !== organizeBtn) { tl.after(organizeBtn); }
+  }
+
+  // ---------- 结构化清单 ----------
+  function structContent(tag, text) {
+    // 根据标签生成不同维度的结构化字段
+    var lines = [];
+    lines.push("【" + tag + " · 设定条目】");
+    if (tag === "人") {
+      lines.push("· 角色名：（待命名）");
+      lines.push("· 外貌/气质：" + text);
+      lines.push("· 关系：__");
+      lines.push("· 动机/欲望：__");
+      lines.push("· 关键对白：「" + text + "」");
+      lines.push("· 弧线：__ → __");
+    } else if (tag === "物") {
+      lines.push("· 物件名：" + text);
+      lines.push("· 外观/材质：__");
+      lines.push("· 来历/归属：__");
+      lines.push("· 象征意义：__");
+      lines.push("· 在故事中的作用：__");
+    } else if (tag === "景") {
+      lines.push("· 场景名：" + text);
+      lines.push("· 时间/光线：__");
+      lines.push("· 空间布局：__");
+      lines.push("· 感官细节（视/听/触/嗅）：__");
+      lines.push("· 情绪基调：__");
+      lines.push("· 可发生的事件：__");
+    } else {
+      lines.push("· 情感核心：" + text);
+      lines.push("· 触发条件：__");
+      lines.push("· 表现方式（动作/语言/身体反应）：__");
+      lines.push("· 关联角色：__");
+      lines.push("· 强度/变化：__");
+      lines.push("· 收束/转化：__");
+    }
+    return lines;
+  }
+
+  function showStruct(tag, items) {
+    state.structTag = tag;
+    structTitle.textContent = "「" + tag + "」堆 · 结构化设定清单";
+    structDesc.textContent = "共 " + items.length + " 条碎片，已整理为可编辑的设定字段。";
+    var html = "";
+    items.forEach(function (i, idx) {
+      var lines = structContent(tag, i.text);
+      html += '<li>' +
+        '<div class="st-head"><span class="st-label">条目 ' + (idx + 1) + ' · ' + tag + '</span></div>' +
+        '<div class="st-content">' + lines.map(function (l) { return esc(l); }).join("<br>") + '</div>' +
+        '<div class="st-meta">原碎片：' + esc(i.text) + ' · ' + timeFmt(i.time) + '</div>' +
+      '</li>';
+    });
+    structList.innerHTML = html || '<li>（空）</li>';
+    structPanel.classList.add("show");
+    structPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    // 标记面板对应标签
+    Array.prototype.forEach.call(filterTabs.querySelectorAll(".ftab"), function (t) {
+      t.classList.toggle("active", t.dataset.f === tag);
+    });
+  }
+
+  function closeStruct() {
+    state.structTag = null;
+    structPanel.classList.remove("show");
+  }
+  $("closeStructBtn").addEventListener("click", closeStruct);
+  $("copyStructBtn").addEventListener("click", function () {
+    var txt = structTitle.textContent + "\n" +
+      Array.prototype.map.call(structList.querySelectorAll("li"), function (li) {
+        return li.querySelector(".st-content").textContent + "\n---";
+      }).join("\n");
+    copyText(txt);
+  });
+
+  // ---------- 导出 ----------
+  function exportText(items, name, withTag) {
+    if (!items.length) { toast("没有可导出的内容"); return; }
+    var lines = [name.toUpperCase(), "共 " + items.length + " 条 · 导出时间 " + new Date().toLocaleString("zh-CN"), ""];
+    items.forEach(function (i) {
+      lines.push((withTag ? "【" + i.tag + "】" : "- ") + i.text);
+      lines.push("");
+    });
+    downloadFile(name + ".txt", lines.join("\n"), "text/plain;charset=utf-8");
+    toast("已导出 " + items.length + " 条");
+  }
+  function downloadFile(name, content, mime) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+  function copyText(txt) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { toast("已复制到剪贴板"); }, function () { fallbackCopy(txt); });
+    } else { fallbackCopy(txt); }
+  }
+  function fallbackCopy(txt) {
+    var ta = document.createElement("textarea");
+    ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast("已复制到剪贴板"); } catch (e) { toast("复制失败，请手动选择"); }
+    document.body.removeChild(ta);
+  }
+
+  // ---------- Toast ----------
+  var toastTimer;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2200);
+  }
+
+  // ---------- 启动 ----------
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
