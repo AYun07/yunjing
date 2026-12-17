@@ -35,7 +35,7 @@ const INCLUDE_EXT = new Set([
 // 热更清单也不得再列出它们（否则客户端去 CDN 拉这些路径会 404）。
 const EXCLUDE_DIRS = [
   'node_modules', '.git', '_bak', 'shots', 'dist', 'build',
-  'client', 'scripts', 'tools', 'test', 'tests', 'docs-src',
+  'client', 'scripts', 'tools', 'tool', 'test', 'tests', 'docs-src',
   '.codebuddy', '__pycache__', 'vendor',
   'versions', 'qa-visual-report', '_reports', '_legacy-screenshots',
   // v7.7.1 DLC 化：扩展包与构建源不进内容清单（清单是客户端热更新用的，
@@ -45,7 +45,7 @@ const EXCLUDE_DIRS = [
 // 排除的单个文件（构建清单本身、私密文件、备份）
 const EXCLUDE_FILES = new Set([
   'content-manifest.json', 'package-lock.json', 'pnpm-lock.yaml',
-  '.env', '.env.local', '*.log'
+  '.env', '.env.local', '*.log', 'verify-slots.html'
 ]);
 
 function isExcluded(rel) {

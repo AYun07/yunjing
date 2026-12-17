@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>云境 · API档位配置(本地测试页, 不入包)</title>
+<style>
+  body{background:#12141d;color:#e8e4d8;font:14px/1.7 system-ui,sans-serif;padding:20px 24px;max-width:820px;margin:0 auto}
+  h1{font-size:18px;color:#e0a84c}
+  .ok{color:#7fd88a}.bad{color:#ff7a7a}
+  table{border-collapse:collapse;width:100%;margin:10px 0}
+  td,th{border:1px solid rgba(200,190,150,.25);padding:6px 10px;text-align:left;font-size:13px}
+  th{color:#c9a86a;background:#1c2030}
+  code{background:#1c2030;padding:1px 6px;border-radius:4px;font-size:12px}
+  .note{font-size:12px;color:#8a867a}
+</style>
+</head>
+<body>
+<h1>云境 API 档位配置（本地测试页 · 仅 127.0.0.1 · 不进包）</h1>
+<p class="note">key 从 URL 参数读入 → 走 ModelSlots 官方代码路径写入 localStorage → 完成后立即清 URL。本文件不含任何 key。</p>
+<div id="out">运行中…</div>
+<script>
+(function () {
+  var out = document.getElementById('out');
+  function log(html, cls) { var d = document.createElement('div'); if (cls) d.className = cls; d.innerHTML = html; out.appendChild(d); }
+  var Q = new URLSearchParams(location.search);
+  var kOR = Q.get('k_or'), kNV = Q.get('k_nv'), kAG = Q.get('k_ag'), kSF = Q.get('k_sf');
+  var missing = [];
+  if (!kOR) missing.push('k_or'); if (!kNV) missing.push('k_nv'); if (!kAG) missing.push('k_ag'); if (!kSF) missing.push('k_sf');
+  if (missing.length) { log('✗ 缺参数: ' + missing.join(', ') + ' —— 带全参数重开本页', 'bad'); return; }
+
+  // 载入 app 官方档位引擎(与设置页同一份代码路径)
+  var s = document.createElement('script');
+  s.src = '../js/model-slots.js';
+  s.onload = function () {
+    try {
+      var M = window.ModelSlots;
+      if (!M) { log('✗ ModelSlots 未加载', 'bad'); return; }
+
+      /* ---- 主笔 5 档: 同key多模型(OpenRouter×3免费) + 不同key不同模型(NVIDIA/Agnes) ---- */
+      var slots = [
+        { name: 'OR·GLM-5.3(免费)',        provider: 'openrouter',   endpoint: 'https://openrouter.ai/api/v1',            model: 'z-ai/glm-5.3:free',            key: kOR, ctx: 32768 },
+        { name: 'OR·Gemma-4-26B(免费)',     provider: 'openrouter',   endpoint: 'https://openrouter.ai/api/v1',            model: 'google/gemma-4-26b-a4b-it:free', key: kOR, ctx: 32768 },
+        { name: 'OR·Nemotron-Lightning(免费)', provider: 'openrouter', endpoint: 'https://openrouter.ai/api/v1',            model: 'nvidia/nemotron-3.5-lightning:free', key: kOR, ctx: 32768 },
+        { name: 'NVIDIA·GLM-5.3-flash',     provider: 'custom-openai', endpoint: 'https://integrate.api.nvidia.com/v1',    model: 'z-ai/glm-5.3-flash',          key: kNV, ctx: 32768 },
+        { name: 'Agnes·3.0-flash(免费)',     provider: 'agnes',        endpoint: 'https://apihub.agnes-ai.com/v1',          model: 'agnes-3.0-flash',             key: kAG, ctx: 32768 }
+      ];
+      // 清掉旧的无key测试档(deepseek-chat 无key档), 保持档位库干净
+      try { (JSON.parse(localStorage.getItem('yunjing.modelSlots') || '[]')).forEach(function (x) { if (/deepseek/.test((x.name||'')+(x.cfg&&x.cfg.model||''))) M.remove(x.id); }); } catch (e) {}
+
+      var created = [];
+      slots.forEach(function (sl) {
+        // 与 UI「存当前为新档」完全一致的路径: 先写 storyApiConfig, 再 saveCurrent 快照入档
+        localStorage.setItem('storyApiConfig', JSON.stringify({
+          endpoint: sl.endpoint, apiKey: sl.key, model: sl.model,
+          provider: sl.provider, contextWindow: sl.ctx, baseModelMode: 'auto'
+        }));
+        var hit = M.saveCurrent(sl.name);
+        if (hit) created.push(M.label(hit));
+      });
+      // 激活第一档
+      var all = M.list();
+      if (all.length) M.activate(all[0].id);
+
+      log('主笔档位 ' + created.length + ' 个已存:', created.length ? '' : 'bad');
+      log('<table><tr><th>#</th><th>档名</th><th>模型 @ 域名</th></tr>' +
+        all.map(function (x, i) { return '<tr><td>' + (i + 1) + '</td><td>' + x.name + '</td><td>' + M.label(x) + '</td></tr>'; }).join('') +
+        '</table>');
+      var act = JSON.parse(localStorage.getItem('storyApiConfig') || '{}');
+      log('当前激活档生效配置: <code>' + (act.model || '?') + '</code> @ <code>' + (act.endpoint || '?') + '</code>' +
+        ' · key长度 ' + String(act.apiKey || '').length + ' (不回显明文)' + (act.model ? '' : ' ✗'), act.model ? 'ok' : 'bad');
+
+      /* ---- SiliconFlow key 只进 向量+重排 (KBVector storyKBVectorCfg), 不进主笔 ---- */
+      var vc = {
+        enabled: true, baseUrl: 'https://api.siliconflow.cn/v1',
+        embedModel: 'BAAI/bge-m3', rerankModel: 'BAAI/bge-reranker-v2-m3',
+        apiKey: kSF, mode: 'hybrid', candidates: 20, rerankPool: 16, timeout: 8000
+      };
+      localStorage.setItem('storyKBVectorCfg', JSON.stringify(vc));
+      log('向量检索(仅 SiliconFlow): <code>BAAI/bge-m3</code> + 重排 <code>BAAI/bge-reranker-v2-m3</code>, enabled=' + vc.enabled +
+        ', key长度 ' + vc.apiKey.length + ' (不回显明文)', 'ok');
+
+      /* ---- 确认主笔5档里没有误用 SiliconFlow key ---- */
+      var sfLeak = all.some(function (x) { return (x.cfg && x.cfg.apiKey) === kSF; });
+      log(sfLeak ? '✗ 主笔档误含 SiliconFlow key!' : '✓ 主笔 5 档均未使用 SiliconFlow key(它只进向量)', sfLeak ? 'bad' : 'ok');
+
+      log('✅ 配置完成。回 settings.html 下拉可见全部档位; 向量卡应显示「已就绪」。', 'ok');
+    } catch (e) {
+      log('✗ 配置出错: ' + e.message, 'bad');
+    }
+    /* 清掉 URL 里的 key(不留痕迹) */
+    try { history.replaceState(null, '', 'test/setup-api.html'); } catch (e) {}
+  };
+  s.onerror = function () { log('✗ model-slots.js 加载失败', 'bad'); };
+  document.body.appendChild(s);
+})();
+</script>
+</body>
+</html>

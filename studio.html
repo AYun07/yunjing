@@ -426,7 +426,7 @@
           if (pend) return pend;
           pend = new Promise(function (res) {
             var s = document.createElement('script');
-            s.src = 'js/preset-yunqi.js?v=7.8.0';
+            s.src = 'js/preset-yunqi.js?v=7.8.3';
             s.onload = function () { res(); };
             s.onerror = function () { pend = null; res(); }; // 失败放行，走内置降级
             document.head.appendChild(s);
@@ -445,7 +445,7 @@
     <script type="text/yj-lazy" data-src="js/yunqi-engine.js?v=7.8.0" data-yj-group="batch"></script>
     <script type="text/yj-lazy" data-src="js/yunqi-bridge.js?v=7.8.0" data-yj-group="batch"></script>
     <!-- v3.55.5 云起正则（云境原创）：数据 + 引擎（协议块转卡片 / 去 AI 味 / 上下文裁剪） -->
-    <script type="text/yj-lazy" data-src="js/yunqi-regex-data.js?v=7.8.0" data-yj-group="batch"></script>
+    <script type="text/yj-lazy" data-src="js/yunqi-regex-data.js?v=7.8.3" data-yj-group="batch"></script>
     <script type="text/yj-lazy" data-src="js/yunqi-regex.js?v=7.8.0" data-yj-group="batch"></script>
     <!-- v3.55.10 云起预设云端同步：从 GitHub 拉最新版，预设更新不用再导入 -->
     <script type="text/yj-lazy" data-src="js/yunqi-sync.js?v=7.8.0" data-yj-group="batch"></script>

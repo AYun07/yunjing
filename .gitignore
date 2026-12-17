@@ -127,3 +127,9 @@ client/capacitor-app/_pruned-baseline/
 dist/
 # 发布签名密钥(不进版本库)
 client/capacitor-app/yunjing-release.keystore
+
+# 云境测试产物(本地工作副本, 不入分发面)
+test/plugins/
+test/yunqi-lit-out-*.txt
+verify-slots.html
+tool/
