@@ -1,5 +1,39 @@
 {
-  "_note": "云境创意工坊清单基线（随包内置）。玩家发布的新作品由 GitHub catalog.json 覆盖本文件缓存；离线时读此基线，显示为空态或上次本机缓存，不再报错。开发者维护：保持 items 为空数组即可，勿放真实玩家作品。",
-  "_builtin": true,
-  "items": []
+  "schema": 1,
+  "_note": "玩家发布的新作品由 GitHub catalog.json 覆盖；基线 items 由维护者管理。",
+  "items": [
+    {
+      "slug": "yj-worldbuilding-cards",
+      "title": "设定卡牌生成器",
+      "author": "小云(Agnes 开发)",
+      "createdAt": "2026-12-17T07:26:52.620Z",
+      "summary": "一键随机生成角色/场景/道具卡(名称+一句话设定+3标签)，武侠/科幻/都市/克苏鲁四题材，可复制，保留12张历史",
+      "size": 17412,
+      "hash": "",
+      "readme": "community/works/yj-worldbuilding-cards/README.md",
+      "package": "community/works/yj-worldbuilding-cards/index.html"
+    },
+    {
+      "slug": "yj-focus-timer",
+      "title": "写作专注计时器",
+      "author": "小云(Agnes 开发)",
+      "createdAt": "2026-12-17T07:26:48.801Z",
+      "summary": "番茄钟专注计时：可自定义专注/休息时长，倒计时进度环，今日累计专注统计，localStorage 持久化",
+      "size": 17660,
+      "hash": "",
+      "readme": "community/works/yj-focus-timer/README.md",
+      "package": "community/works/yj-focus-timer/index.html"
+    },
+    {
+      "slug": "yj-foreshadow-ledger",
+      "title": "伏笔台账",
+      "author": "小云(Agnes 开发)",
+      "createdAt": "2026-12-17T07:26:45.216Z",
+      "summary": "登记伏笔(埋设点/回收章节/状态)，按世界与状态筛选，回收比例进度条，localStorage 持久化 + 导出 JSON",
+      "size": 19671,
+      "hash": "",
+      "readme": "community/works/yj-foreshadow-ledger/README.md",
+      "package": "community/works/yj-foreshadow-ledger/index.html"
+    }
+  ]
 }
