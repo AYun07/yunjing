@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>写作专注计时器</title>
+<style>
+  :root{
+    --bg:#0d1117;
+    --bg-soft:#161b22;
+    --card:#1b222c;
+    --card-2:#12161d;
+    --text:#e6edf3;
+    --text-dim:#8b949e;
+    --line:rgba(255,255,255,.08);
+    --focus:#58a6ff;
+    --rest:#3fb950;
+    --accent:#f0883e;
+    --shadow:0 10px 40px rgba(0,0,0,.5);
+    --ring-track:rgba(255,255,255,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #1c2733 0%, var(--bg) 55%) fixed;
+    color:var(--text);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    padding:24px 14px 48px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{
+    width:100%;
+    max-width:440px;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+  }
+  .card{
+    background:linear-gradient(180deg,var(--card),var(--card-2));
+    border:1px solid var(--line);
+    border-radius:20px;
+    box-shadow:var(--shadow);
+    padding:22px;
+  }
+  .head{
+    display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;
+  }
+  .title{font-size:16px;font-weight:700;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--focus);box-shadow:0 0 10px var(--focus)}
+  .mode-badge{
+    font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;
+    background:rgba(88,166,255,.14);color:var(--focus);border:1px solid rgba(88,166,255,.3);
+  }
+  .mode-badge.rest{background:rgba(63,185,80,.14);color:var(--rest);border-color:rgba(63,185,80,.3)}
+
+  .ring-wrap{position:relative;width:240px;height:240px;margin:8px auto 4px}
+  .ring-wrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .ring-bg{fill:none;stroke:var(--ring-track);stroke-width:12}
+  .ring-fg{fill:none;stroke:var(--focus);stroke-width:12;stroke-linecap:round;
+    transition:stroke-dashoffset .25s linear, stroke .3s ease}
+  .ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  .time{font-size:52px;font-weight:800;letter-spacing:1px;font-variant-numeric:tabular-nums;line-height:1}
+  .time.rest{color:var(--rest)}
+  .label{font-size:13px;color:var(--text-dim);letter-spacing:2px}
+
+  .stats{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px
+  }
+  .stat{
+    background:rgba(255,255,255,.03);border:1px solid var(--line);
+    border-radius:14px;padding:12px 8px;text-align:center
+  }
+  .stat .n{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+  .stat .k{font-size:11px;color:var(--text-dim);margin-top:2px;letter-spacing:.5px}
+  .stat.hl .n{color:var(--focus)}
+
+  .controls{display:flex;gap:10px;margin-top:18px}
+  .btn{
+    flex:1;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);
+    border-radius:14px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;
+    transition:transform .12s ease, background .2s, border-color .2s;
+    display:flex;align-items:center;justify-content:center;gap:6px;user-select:none
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:linear-gradient(180deg,#2d7fd8,#1f6feb);border-color:#1f6feb;color:#fff;flex:1.4}
+  .btn.primary.rest{background:linear-gradient(180deg,#2ea043,#238636);border-color:#238636}
+  .btn svg{width:16px;height:16px}
+
+  .config{margin-top:6px}
+  .config h3{font-size:13px;color:var(--text-dim);margin:0 0 12px;font-weight:600;letter-spacing:.5px}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:12px;color:var(--text-dim);display:flex;justify-content:space-between;align-items:center}
+  .field .val{color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:999px;
+    background:rgba(255,255,255,.1);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;
+    border-radius:50%;background:var(--focus);cursor:pointer;box-shadow:0 0 8px rgba(88,166,255,.5);border:2px solid #0d1117}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border:none;border-radius:50%;background:var(--focus);cursor:pointer}
+
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding:12px 14px;
+    background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px}
+  .toggle-row span{font-size:13px;color:var(--text-dim)}
+  .switch{position:relative;width:44px;height:24px}
+  .switch input{opacity:0;width:0;height:0}
+  .slider{position:absolute;inset:0;background:rgba(255,255,255,.12);border-radius:999px;transition:.25s;cursor:pointer}
+  .slider:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.25s}
+  .switch input:checked + .slider{background:var(--focus)}
+  .switch input:checked + .slider:before{transform:translateX(20px)}
+
+  .tip{font-size:12px;color:var(--text-dim);text-align:center;margin-top:14px;opacity:.8}
+
+  #toast{
+    position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-120px);
+    background:linear-gradient(180deg,#1f6feb,#1152c3);color:#fff;padding:12px 20px;border-radius:14px;
+    font-size:14px;font-weight:600;box-shadow:0 8px 30px rgba(31,111,235,.5);z-index:50;
+    transition:transform .4s cubic-bezier(.2,.9,.3,1);white-space:nowrap
+  }
+  #toast.show{transform:translateX(-50%) translateY(0)}
+  #toast.rest{background:linear-gradient(180deg,#2ea043,#238636);box-shadow:0 8px 30px rgba(46,160,67,.5)}
+
+  @media (max-width:420px){
+    .ring-wrap{width:200px;height:200px}
+    .time{font-size:44px}
+    .card{padding:18px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="head">
+      <div class="title"><span class="dot" id="dot"></span>写作专注</div>
+      <div class="mode-badge" id="modeBadge">专注</div>
+    </div>
+
+    <div class="ring-wrap">
+      <svg viewBox="0 0 240 240">
+        <circle class="ring-bg" cx="120" cy="120" r="104"></circle>
+        <circle class="ring-fg" id="ringFg" cx="120" cy="120" r="104"></circle>
+      </svg>
+      <div class="ring-center">
+        <div class="time" id="time">25:00</div>
+        <div class="label" id="ringLabel">FOCUS</div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="n" id="statFocus">00:00</div><div class="k">今日专注</div></div>
+      <div class="stat hl"><div class="n" id="statRounds">0</div><div class="k">完成轮次</div></div>
+      <div class="stat"><div class="n" id="statStreak">0</div><div class="k">连续天数</div></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn primary" id="btnStart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+        开始
+      </button>
+      <button class="btn" id="btnReset">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.7 9.7 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        重置
+      </button>
+    </div>
+    <div class="tip">专注结束后将自动轻提示，并进入休息计时。</div>
+  </div>
+
+  <div class="card config">
+    <h3>时长设置</h3>
+    <div class="fields">
+      <div class="field">
+        <label>专注时长 <span class="val" id="focusVal">25</span></label>
+        <input type="range" id="focusRange" min="5" max="90" step="5" value="25" />
+      </div>
+      <div class="field">
+        <label>休息时长 <span class="val" id="restVal">5</span></label>
+        <input type="range" id="restRange" min="1" max="30" step="1" value="5" />
+      </div>
+    </div>
+    <div class="toggle-row">
+      <span>专注结束声音提示</span>
+      <label class="switch">
+        <input type="checkbox" id="soundToggle" checked />
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="toggle-row">
+      <span>专注结束自动进入休息</span>
+      <label class="switch">
+        <input type="checkbox" id="autoToggle" checked />
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="tip">修改时长将在下一次开始计时时生效；今日累计专注时长自动保存。</div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var KEY_STATE = "wfw_state_v1";
+  var KEY_DAY   = "wfw_day_v1";
+
+  var CIRC = 2 * Math.PI * 104;
+  document.getElementById("ringFg").style.strokeDasharray = CIRC;
+
+  var el = {
+    time: document.getElementById("time"),
+    ringFg: document.getElementById("ringFg"),
+    ringLabel: document.getElementById("ringLabel"),
+    modeBadge: document.getElementById("modeBadge"),
+    dot: document.getElementById("dot"),
+    btnStart: document.getElementById("btnStart"),
+    btnReset: document.getElementById("btnReset"),
+    focusRange: document.getElementById("focusRange"),
+    restRange: document.getElementById("restRange"),
+    focusVal: document.getElementById("focusVal"),
+    restVal: document.getElementById("restVal"),
+    soundToggle: document.getElementById("soundToggle"),
+    autoToggle: document.getElementById("autoToggle"),
+    statFocus: document.getElementById("statFocus"),
+    statRounds: document.getElementById("statRounds"),
+    statStreak: document.getElementById("statStreak"),
+    toast: document.getElementById("toast")
+  };
+
+  // 状态
+  var state = {
+    mode: "focus",       // focus | rest
+    running: false,
+    focusMin: 25,
+    restMin: 5,
+    total: 25*60,        // 当前轮总秒
+    remaining: 25*60,    // 剩余秒
+    lastTick: null,
+    focusSecondsToday: 0,
+    roundsToday: 0,
+    lastDate: null,
+    streak: 0
+  };
+
+  function load(){
+    try{
+      var s = JSON.parse(localStorage.getItem(KEY_STATE));
+      if(s){
+        state.focusMin = s.focusMin || 25;
+        state.restMin  = s.restMin || 5;
+        state.soundOn  = s.soundOn !== false;
+        state.autoOn   = s.autoOn !== false;
+      }
+    }catch(e){}
+    try{
+      var d = JSON.parse(localStorage.getItem(KEY_DAY));
+      if(d && d.date === todayStr()){
+        state.focusSecondsToday = d.focusSecondsToday || 0;
+        state.roundsToday = d.roundsToday || 0;
+        state.streak = d.streak || 0;
+        state.lastDate = d.lastFocusDate;
+      }
+    }catch(e){}
+
+    el.focusRange.value = state.focusMin;
+    el.restRange.value  = state.restMin;
+    el.soundToggle.checked = state.soundOn;
+    el.autoToggle.checked  = state.autoOn;
+
+    state.total = state.remaining = state.focusMin * 60;
+  }
+
+  function todayStr(){
+    var now = new Date();
+    return now.getFullYear()+"-"+(now.getMonth()+1)+"-"+now.getDate();
+  }
+
+  function save(){
+    try{
+      localStorage.setItem(KEY_STATE, JSON.stringify({
+        focusMin: state.focusMin, restMin: state.restMin,
+        soundOn: state.soundOn, autoOn: state.autoOn
+      }));
+    }catch(e){}
+  }
+
+  function saveDay(){
+    try{
+      var rec = JSON.parse(localStorage.getItem(KEY_DAY)) || {};
+      rec.date = todayStr();
+      rec.focusSecondsToday = state.focusSecondsToday;
+      rec.roundsToday = state.roundsToday;
+      rec.streak = state.streak;
+      rec.lastFocusDate = state.lastDate;
+      localStorage.setItem(KEY_DAY, JSON.stringify(rec));
+    }catch(e){}
+  }
+
+  function resetDayOnNewDay(){
+    var t = todayStr();
+    var last = null;
+    try{ last = (JSON.parse(localStorage.getItem(KEY_DAY))||{}).date; }catch(e){}
+    if(last && last !== t){
+      // 判断是否连续
+      var l = new Date(last);
+      var c = new Date(t);
+      var diff = Math.round((c - l)/86400000);
+      if(diff === 1 && state.roundsToday >= 1) state.streak = (state.streak||0) + 1;
+      else state.streak = 1;
+      state.focusSecondsToday = 0;
+      state.roundsToday = 0;
+      state.lastDate = null;
+      saveDay();
+    }
+  }
+
+  function fmt(sec){
+    sec = Math.max(0, Math.round(sec));
+    var m = Math.floor(sec/60), s = sec%60;
+    return (m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+  }
+
+  function render(){
+    el.time.textContent = fmt(state.remaining);
+    var pct = state.total > 0 ? (state.total - state.remaining)/state.total : 0;
+    var offset = CIRC * (1 - Math.min(1, Math.max(0,pct)));
+    el.ringFg.style.strokeDashoffset = offset;
+
+    var isFocus = state.mode === "focus";
+    var color = isFocus ? "var(--focus)" : "var(--rest)";
+    el.ringFg.style.stroke = color;
+    el.dot.style.background = color;
+    el.dot.style.boxShadow = "0 0 10px "+color;
+    el.ringLabel.textContent = isFocus ? "FOCUS" : "REST";
+    el.ringLabel.style.color = color;
+    el.time.classList.toggle("rest", !isFocus);
+    el.modeBadge.textContent = isFocus ? "专注" : "休息";
+    el.modeBadge.classList.toggle("rest", !isFocus);
+
+    var primary = el.btnStart;
+    primary.classList.toggle("rest", !isFocus);
+    if(state.running){
+      primary.firstChild && (primary.childNodes[0] ? "" : "");
+      primary.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg> 暂停';
+    } else {
+      primary.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg> ' + (state.remaining < state.total ? "继续" : "开始");
+    }
+
+    el.statFocus.textContent = fmt(state.focusSecondsToday);
+    el.statRounds.textContent = state.roundsToday;
+    el.statStreak.textContent = state.streak || 0;
+  }
+
+  var ticker = null;
+  function startLoop(){
+    stopLoop();
+    state.lastTick = Date.now();
+    ticker = setInterval(function(){
+      var now = Date.now();
+      var delta = (now - state.lastTick)/1000;
+      state.lastTick = now;
+      if(state.mode === "focus" && state.running){
+        state.focusSecondsToday += delta;
+      }
+      state.remaining = Math.max(0, state.remaining - delta);
+      render();
+      if(state.remaining <= 0){
+        onRoundEnd();
+      }
+    }, 200);
+  }
+  function stopLoop(){ if(ticker){clearInterval(ticker); ticker=null;} }
+
+  function beep(){
+    try{
+      var ctx = window.__ac || new (window.AudioContext||window.webkitAudioContext)();
+      window.__ac = ctx;
+      var t = ctx.currentTime;
+      [523.25, 659.25, 783.99].forEach(function(f,i){
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.value = f;
+        o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(0.0001, t+i*0.12);
+        g.gain.exponentialRampToValueAtTime(0.18, t+i*0.12+0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t+i*0.12+0.28);
+        o.start(t+i*0.12); o.stop(t+i*0.12+0.3);
+      });
+    }catch(e){}
+  }
+
+  function showToast(msg, isRest){
+    el.toast.textContent = msg;
+    el.toast.classList.toggle("rest", !!isRest);
+    el.toast.classList.add("show");
+    setTimeout(function(){ el.toast.classList.remove("show"); }, 2600);
+  }
+
+  function onRoundEnd(){
+    stopLoop();
+    if(state.mode === "focus"){
+      state.roundsToday++;
+      state.lastDate = todayStr();
+      saveDay();
+      if(state.soundOn) beep();
+      showToast("专注完成！该休息一下啦 ☕", true);
+      state.mode = "rest";
+      state.total = state.remaining = state.restMin*60;
+      if(state.autoOn){
+        state.running = true;
+        startLoop();
+      } else {
+        state.running = false;
+      }
+    } else {
+      if(state.soundOn) beep();
+      showToast("休息结束，继续专注 💪", false);
+      state.mode = "focus";
+      state.total = state.remaining = state.focusMin*60;
+      state.running = state.autoOn;
+      if(state.autoOn) startLoop();
+    }
+    render();
+  }
+
+  function onToggleStart(){
+    resetDayOnNewDay();
+    if(state.running){
+      stopLoop();
+      state.running = false;
+    } else {
+      state.running = true;
+      startLoop();
+    }
+    render();
+  }
+
+  function onReset(){
+    stopLoop();
+    state.running = false;
+    state.mode = "focus";
+    state.total = state.remaining = state.focusMin*60;
+    render();
+  }
+
+  el.btnStart.addEventListener("click", onToggleStart);
+  el.btnReset.addEventListener("click", onReset);
+
+  el.focusRange.addEventListener("input", function(){
+    state.focusMin = parseInt(this.value,10);
+    el.focusVal.textContent = state.focusMin;
+    if(!state.running && state.mode==="focus" && state.remaining===state.total){
+      state.total = state.remaining = state.focusMin*60;
+    }
+    save(); render();
+  });
+  el.restRange.addEventListener("input", function(){
+    state.restMin = parseInt(this.value,10);
+    el.restVal.textContent = state.restMin;
+    save();
+  });
+
+  el.soundToggle.addEventListener("change", function(){ state.soundOn = this.checked; save(); });
+  el.autoToggle.addEventListener("change", function(){ state.autoOn = this.checked; save(); });
+
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden){ /* 保持计时，靠 delta 补偿 */ }
+  });
+
+  // 初始化
+  load();
+  resetDayOnNewDay();
+  render();
+
+  // 键盘
+  document.addEventListener("keydown", function(e){
+    if(e.code==="Space" || e.key==="k"){
+      if(document.activeElement && document.activeElement.tagName==="INPUT") return;
+      e.preventDefault(); onToggleStart();
+    }
+    if(e.code==="KeyR"){ onReset(); }
+  });
+})();
+</script>
+</body>
+</html>
