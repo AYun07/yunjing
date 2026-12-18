@@ -138,3 +138,21 @@ v6.3.14 全量楼层快照 E2E 首轮 9 FAIL：回档后 storyState 字段全差
 - Source: e2e_visual_review
 - Related Files: test/v6314-browser-check.mjs, story-framework.js, js/floor-state.js
 - Tags: E2E, 快照, 回档, 时序, off-by-one
+
+---
+
+## LRN-20261218-007 · 5 轮实测「全绿」的口径边界 + 打包链路三个坑
+
+### Context
+v7.8.7 报「5/5 全绿」后，用户追问「正文质量真达文学要求吗 / 填表变量真无遗漏吗」——两个问题都不在「全绿」口径内（全绿=协议结构：字数/标签成对/无泄漏/选项可点）。
+
+### Details
+① 补审两层后抓实 3 个真缺陷：解析器未闭合块行过滤只认「键: 值」，`+物品 x1` 无冒号行被吞（P0，玩家面板永久缺件）；登记官对 status 持有栏新物品只登增减不登首现；yq_stage_dir 只认全角，半角 `(Thinking：…)`/`(echo:…)` 元思考漏进玩家正文。② 测试链路保真：登记官必须喂「状态快照+本轮指令」（对齐 variable-ai.js buildMessages），否则「同一人物多套档案」是测试假象；快照需逐轮 VAP.parse 累积，R2 空输出时解析器保留原状态（已验证）。③ 打包三坑：robocopy /MIR 镜像根站时漏排 release-staging（388M 旧包混进 www，APK 险些 505M）——镜像后必须 du 核对；gh release upload 直连传 209M 便携版耗时 28 分钟且中途反复 408（GitHub uploads 对大文件通道不稳），--clobber 幂等可安全重试；小文件用多参数一次批量传比 for 循环快得多。④ key 安全基线：全仓 sk-/nvapi-/sk-or- 前缀穷扫 0 命中，厂商预设只含公开 endpoint，包内无 key——「密钥永远不进包」这条 README 边界每次发版前重扫一次即可验证。
+
+### Suggested Action
+① 任何「N/N 全绿」结论必须标注口径（协议结构 / 文学质量 / 填表无遗漏 三层分开报），不混报；② 发版清单加一条「robocopy 镜像后 du -sh 核对目标目录体积与上版基线」；③ 大包上传预留 30 分钟且预期中途 408，失败即 --clobber 重试，勿换通道折腾；④ quality-audit.mjs 保留进仓，发版前对最新 rg-out 跑一遍。
+
+### Metadata
+- Source: user_feedback
+- Related Files: js/variable-parser.js, js/variable-ai.js, js/preset-yunqi.js, js/yunqi-regex-data.js, test/newgame-5round-test.mjs, test/quality-audit.mjs
+- Tags: 口径, 实测, 解析器, 登记官, 打包, GitHub上传
