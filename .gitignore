@@ -140,3 +140,6 @@ test/registrar-sys.txt
 verify-slots.html
 tool/
 test/rg-out-*.txt
+
+# 发布暂存(仅本地上传用, 不入仓)
+release-staging/
