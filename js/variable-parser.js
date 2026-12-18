@@ -148,7 +148,10 @@ const VariableInstructionParser = {
       for (const ln of lines) {
         const t = ln.trim();
         if (!t) { if (kept.length) kept.push(""); continue; }
-        if (/^.{1,20}[:：=]/.test(t) || /^>>/.test(t)) { kept.push(ln); continue; }
+        // v7.8.7 补：+/- 协议的「物品/伏笔」行不带冒号（+生锈铜钱 x1、-已回收伏笔名、+伏笔（埋设）），
+        // 此前 v3.68.0 的"键: 值"行过滤只认冒号/>>，未闭合块里这类行会被截断规则误杀（实测 R4 +物品行丢失）。
+        // 限长 40 且不含冒号，正文行不可能以 +/- 起头，不会误吞对白。
+        if (/^.{1,20}[:：=]/.test(t) || /^>>/.test(t) || /^[+-][^:：\n]{1,40}$/.test(t)) { kept.push(ln); continue; }
         break;
       }
       const rest = kept.join("\n").trim();

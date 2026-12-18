@@ -656,8 +656,8 @@ window.YUNQI_REGEX = [
  },
  {
   "id": "yq_stage_dir",
-  "scriptName": "云起·舞台指示清理(显示)",
-  "findRegex": "/（\\s*(?:echo|旁白|舞台指示|音效)[：:][^）\\n]{0,40}）/gi",
+  "scriptName": "云起·舞台指示/元思考清理(显示)",
+  "findRegex": "/[(（]\\s*(?:echo|旁白|舞台指示|音效|思考|Thinking|Thought|Reasoning|思考过程|作者提示)[^\\u4e00-\\u9fa5a-zA-Z\\n]{0,2}[:：][^)）\\n]{0,200}(?:[)）]|(?=\\n|$))/gi",
   "replaceString": "",
   "trimStrings": [],
   "placement": [

@@ -278,9 +278,9 @@
             .tag-filter { font-size: 10.5px; padding: 4px 11px; }
         }
     </style>
-    <link rel="stylesheet" href="../css/yunjing-theme.css?v=7.8.7">
-  <link rel="stylesheet" href="../css/desktop-shell.css?v=7.8.7">
-  <script src="../js/desktop-shell.js?v=7.8.7"></script>
+    <link rel="stylesheet" href="../css/yunjing-theme.css?v=7.8.8">
+  <link rel="stylesheet" href="../css/desktop-shell.css?v=7.8.8">
+  <script src="../js/desktop-shell.js?v=7.8.8"></script>
 </head>
 
 <body class="page-changelog">
@@ -317,11 +317,25 @@
         <div class="log-empty" id="logEmpty">此标签下暂无版本记录</div>
 
         <!-- ==================== 版本条目（新→旧） ==================== -->
+            <article class="log-entry" data-tags="版本 体验 稳定 数据" style="--entry-hue:#46a39a;">
+            <div class="entry-head">
+                <span class="entry-ver">v7.8.8</span>
+                <span class="entry-date">2026-12-18</span>
+                <span class="entry-badge new">当前版本</span>
+            </div>
+            <h3 class="entry-title">文学质量收口 · 第二层审计：变量填表 P0 修复 + 登记官持有栏必登 + 元思考半角兜底 + API key 安全审计</h3>
+            <p class="entry-lead">对 v7.8.7 的 5/5 全绿结论做两层补审（文学质量量化 + 变量填表逐条遗漏 diff），抓实 3 个真缺陷并根治：解析器未闭合块吞物品行（P0）、登记官对主笔持有栏新物品漏登（玩家道具面板永久缺失）、作者元思考半角括号形态漏进玩家正文。全仓 API key 穷尽审计确认：包内 0 字面 key，玩家拿到的任何构建都不含开发者密钥。</p>
+            <div class="ver-diff">
+                <div><b>① 解析器 P0（variable-parser.js）</b>：未闭合块行过滤此前只认「键: 值」形态，登记官被推理 token 截断时最后一行 <code>+物品 x1</code>/<code>-已回收伏笔</code> 这类不带冒号的协议行被整体丢掉——玩家面板道具栏/伏笔栏永久缺件。现补 +/- 物品伏笔行识别，未闭合块实测正常落库。</div>
+                <div><b>② 登记官持有栏必登（variable-ai.js）</b>：主笔 <code>&lt;status&gt;</code> 持有栏本轮新出现的物品，登记官此前只登"增减"不登"首现"，开局携带物（灯笼/腰刀类）漏登后玩家道具面板永久缺失。新增铁律段：持有栏每个未入快照的新物品必须 <code>+物品名 x1</code>；预设 yq-proto-status 持有栏同步卫生规则（伤势/状态写「状态」栏，不进持有）。</div>
+                <div><b>③ 显示层半角元思考兜底（yunqi-regex-data.js）</b>：yq_stage_dir 原只认全角 <code>（echo：…）</code>，模型实测大量吐半角 <code>(Thinking：…需让玩家决定…)</code>/<code>(echo: …)</code> 作者元思考漏进玩家正文。现全角/半角通吃（含未闭合形态），误伤面 0（对白括注/数值括注/普通英文括号全保留）。</div>
+                <div><b>④ 审计工具链 + key 安全</b>：新增 <code>test/quality-audit.mjs</code>（app antibagu 原词库文学量化 + 正文↔登记官三方 diff）；5 轮实测登记官链路对齐真实 app（喂状态快照 + 本轮指令，修复"同一人物多套档案"测试假象）。全仓穷尽扫描（源码/构建产物/文档，sk-/nvapi-/sk-or- 全前缀）：<b>0 个真实 key</b>——玩家配置的大模型 API 全部走玩家本机 localStorage，开发者测试 key 仅存于命令行环境变量（脚本不落盘），任何打包产物均不含。</div>
+            </div>
+        </article>
             <article class="log-entry" data-tags="版本 体验 设定 稳定" style="--entry-hue:#7a6fd9;">
             <div class="entry-head">
                 <span class="entry-ver">v7.8.7</span>
                 <span class="entry-date">2026-12-18</span>
-                <span class="entry-badge new">当前版本</span>
             </div>
             <h3 class="entry-title">云境文学质量收口：5 轮真实对话实测驱动 · 预设 v3.3→v3.5 + 协议矛盾根治 + 显示层标签兜底</h3>
             <p class="entry-lead">用新档武侠局 5 轮真实对话（主笔 Agnes 3.0-flash + 变量AI NVIDIA 登记官，对齐玩家真实档位配置）反复实测，把"长对话后期协议块漂移/泄漏"逐一定位到真根因并收口：预设内容再迭代两轮、ai-message-builder 协议自相矛盾根治、显示层新增标签残骸兜底正则。最终 5/5 轮质量标准全绿。</p>
@@ -1537,7 +1551,7 @@
                 <span class="entry-date">2026-11-06</span>
             </div>
             <h3 class="entry-title">版本同源根因修复 · 静态文案与缓存参数不再漏网</h3>
-            <p class="entry-text">静态残留清零：index.html 页脚徽标 v3.93.0、studio.html 顶栏徽标 v3.87.0、QUICKSTART.txt 标题、changelog 页 CSS ?v=7.8.7 全部纳入同源，JS 未执行时也不会显示旧号 防复发：release.mjs 新增四条同源替换规则，以后每次发版自动同步，不再靠人工记得改这几处 全量同源：170 处 ?v= 参数、YJ_VER / SW_VER / 页面标题 / 版本徽标 / README / VERSIONS / changelog 统一到 3.96.1 本版只收口版本同源缺陷，不含功能改动；v3.96.0 的地图焕新与资料库布满成果原样保留</p>
+            <p class="entry-text">静态残留清零：index.html 页脚徽标 v3.93.0、studio.html 顶栏徽标 v3.87.0、QUICKSTART.txt 标题、changelog 页 CSS ?v=7.8.8 全部纳入同源，JS 未执行时也不会显示旧号 防复发：release.mjs 新增四条同源替换规则，以后每次发版自动同步，不再靠人工记得改这几处 全量同源：170 处 ?v= 参数、YJ_VER / SW_VER / 页面标题 / 版本徽标 / README / VERSIONS / changelog 统一到 3.96.1 本版只收口版本同源缺陷，不含功能改动；v3.96.0 的地图焕新与资料库布满成果原样保留</p>
                     <p class="ver-diff"><b>相比 v3.96.0 的变化</b>：版本同源根因修复 · 静态文案与缓存参数不再漏网；静态残留清零：index.html 页脚徽标 v3.93.0、studio.html 顶栏徽标 v3.87.0、QUICKSTART.txt… · <a href="https://github.com/AYun07/yunjing/compare/v3.96.0...v3.96.1" target="_blank" rel="noopener">看代码差异 ↗</a></p>
         </article>
         <article class="log-entry" data-tags="版本 地图 资料库 优化 体验" style="--entry-hue:#4f8fb8;">

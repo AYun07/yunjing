@@ -50,6 +50,64 @@ console.log("系统提示词: " + sys.length + " 字符 (" + enabled.length + " 
 const registrarSys = fs.readFileSync("test/registrar-sys.txt", "utf8").replace(/^\u0060+/, "").trim();
 console.log("登记官提示词: " + registrarSys.length + " 字符");
 
+// ===== 1.5) 状态快照(对齐真实 app: variable-ai.js L737 buildMessages = 登记官提示词 + 当前状态快照 + 本轮指令/正文) =====
+// 真实 app 里快照来自 storyFramework.storyState.variables(解析器逐轮累积)。这里加载同一解析器,
+// 每轮把登记官输出 parse 落库累积, 下轮喂给登记官 —— 没快照登记官无法"已建档不重复建档",
+// 旧测试漏了这一层, 导致"同一人物四轮四套档案"的假象。
+const _parserSandbox = { window: {}, console, document: { querySelectorAll: () => [] } };
+new Function("window", fs.readFileSync("js/variable-parser.js", "utf8"))(_parserSandbox);
+const VAP = _parserSandbox.window.VariableInstructionParser || _parserSandbox.VariableInstructionParser;
+if (!VAP || typeof VAP.parse !== "function") { console.log("✗ 解析器加载失败"); process.exit(3); }
+let storyVars = { chapter: 0, wordCount: 0, tension: 0 };
+function buildSnapshot() {
+  const v = storyVars;
+  const lines = [];
+  lines.push("章节进度：第 " + (v.chapter || 0) + " 章");
+  lines.push("累计字数：" + (v.wordCount || 0));
+  const st = [v.location, v.time, v.weather].filter((x) => x != null && String(x) !== "").map((x) => String(x).slice(0, 40));
+  if (st.length) lines.push("时空：" + st.join("｜"));
+  if (typeof v.tension === "number") lines.push("张力：" + v.tension + "/100");
+  const chars = v.characters && typeof v.characters === "object" && !Array.isArray(v.characters) ? v.characters : {};
+  const names = Object.keys(chars);
+  if (names.length) {
+    const str = names.map((n) => {
+      const c = chars[n] || {};
+      const seg = [];
+      if (c.role) seg.push("(" + c.role + ")");
+      if (c.relationship) seg.push("[关系:" + c.relationship + "]");
+      if (c.status) seg.push("[" + c.status + "]");
+      return n + seg.join("");
+    }).join("、");
+    lines.push("已登场人物：" + str);
+    const detail = names.slice(0, 6).map((n) => {
+      const c = chars[n] || {};
+      const seg = [];
+      if (c.age) seg.push(c.age + "岁");
+      if (c.appearance) seg.push("外貌:" + String(c.appearance).slice(0, 40));
+      if (c.personality) seg.push("性格:" + String(c.personality).slice(0, 30));
+      if (c.speechPattern) seg.push("言谈:" + String(c.speechPattern).slice(0, 24));
+      if (c.motivation) seg.push("动机:" + String(c.motivation).slice(0, 26));
+      if (c.location) seg.push("位置:" + String(c.location).slice(0, 16));
+      return seg.length ? "  - " + n + "：" + seg.join("｜") : "";
+    }).filter(Boolean);
+    if (detail.length) lines.push("重点人物档案（人设一致性依据）：\n" + detail.join("\n"));
+  }
+  const fs2 = Array.isArray(v.foreshadowings) ? v.foreshadowings.filter((f) => f.status === "planted").map((f) => f.name) : [];
+  if (fs2.length) lines.push("未回收伏笔（须择机回收）：" + fs2.join("、"));
+  const items = Array.isArray(v.items) ? v.items.map((i) => i.name + "x" + i.count) : [];
+  if (items.length) lines.push("关键道具：" + items.join("、"));
+  const hist = (Array.isArray(v.history) ? v.history : []).slice(-5);
+  if (hist.length) lines.push("近期大事记：\n" + hist.join("\n"));
+  return lines.join("\n");
+}
+function registerRound(regOut) {
+  try {
+    const cleaned = String(regOut).split(/\r?\n/).filter((l) => !/^\s*!!drift[:：]/i.test(l)).join("\n");
+    const { newVariables } = VAP.parse(cleaned, storyVars, { storyRegistration: true });
+    if (newVariables) storyVars = newVariables;
+  } catch (e) { console.warn("(解析器落库异常, 快照维持上轮: " + e.message.slice(0, 60) + ")"); }
+}
+
 // ===== 2) 开局 + 4 个玩家指令 = 5 轮 =====
 const opening = "【开局】世界观：武侠。我是云州府衙的刑房狱吏沈观澜，三十二岁，母亲刚被冤枉下狱。今晚我在牢里巡夜，听见最里面那间牢房的墙砖被凿开了一条缝。";
 const moves = [
@@ -104,10 +162,51 @@ function cleanBody(c) {
     .replace(/<selection>[\s\S]*?<\/selection>/g, "")
     .trim();
 }
+// 喂登记官的正文：对齐 app extractBody 行为——保留 <status> 块（登记官靠持有栏补登物品增减），
+// 只剥 thinking/变量块/selection。此前 cleanBody 把 <status> 也剥了，登记官看不到持有栏，
+// 是"巡夜孤灯/腰侧短刀永不登记"假象的根源（app 里其实看得到）。
+function cleanForRegistrar(c) {
+  return c
+    .replace(/\(variable_update\)[\s\S]*?\(\/variable_update\)/g, "")
+    .replace(/<thinking>[\s\S]*?<\/thinking>/g, "")
+    .replace(/<selection>[\s\S]*?<\/selection>/g, "")
+    .trim();
+}
 // 显示层正则管道（与 app yunqi-regex.js 显示通路同口径：未禁用规则全量按序应用），
 // 用于校验「玩家最终可见文本」是否干净——<thinking> 块是内部推导块（发送剥除+折叠+残骸兜底），
 // 模型偶发缺写/破损由正则兜住，真正要测的是兜底后 0 泄漏。
 const _rxCache = {};
+// app 自带套话库（回答"文学质量"：不用我拍脑袋词表，直接挂 antibagu-guard.js 的 BAN/CLICHE/明喻标记）
+const _baguCache = {};
+(function () {
+  try {
+    const sb = { window: {}, console, document: { querySelectorAll: () => [] }, localStorage: { getItem: () => null } };
+    sb.window = sb; sb.globalThis = sb;
+    new Function("window", fs.readFileSync("js/antibagu-guard.js", "utf8"))(sb);
+    const G = sb.AntibaguGuard || sb.window.AntibaguGuard || sb.globalThis.AntibaguGuard;
+    if (G) {
+      _baguCache.ban = (G.BAN_PHRASES || []).slice();
+      _baguCache.cliche = (G.CLICHE_PHRASES || []).slice();
+      _baguCache.simile = (G.SIMILE_MARKERS || []).slice();
+    }
+  } catch (e) { console.warn("(套话库加载失败, ⑥ 组跳过: " + e.message.slice(0, 50) + ")"); }
+})();
+// 跨轮复读检测（与 app 5-gram 口径同精神：同 8 字片段在更早轮出现过≥2次=复读倾向）
+const _seenNgrams = new Map(); // gram -> { rounds:Set, firstRound }
+function recordNgrams(roundIdx, bodyText) {
+  const t = bodyText.replace(/[^一-龥]/g, "");
+  const thisRoundGrams = new Set();
+  for (let p = 0; p + 8 <= t.length; p += 4) thisRoundGrams.add(t.slice(p, p + 8));
+  let crossRepeat = 0;
+  thisRoundGrams.forEach((g) => {
+    const rec = _seenNgrams.get(g);
+    if (!rec) { _seenNgrams.set(g, { rounds: new Set([roundIdx]), count: 1 }); return; }
+    rec.rounds.add(roundIdx);
+    rec.count++;
+    if (rec.rounds.size >= 2) crossRepeat++;
+  });
+  return crossRepeat; // 本轮与之前轮共享的 8 字片段数
+}
 function displayPipeline(txt) {
   if (!_rxCache.list) {
     global.window = {};
@@ -122,13 +221,42 @@ function displayPipeline(txt) {
   _rxCache.list.forEach((r) => { out = out.replace(r.re, r.rep); });
   return out;
 }
-function checkRound(i, c, reasoning, regOut, finish) {
+function checkRound(i, c, reasoning, regOut, finish, snap) {
   const body = cleanBody(c);
   // 泄漏扫描口径 = 玩家最终可见文本：剥掉 <thinking> 块（显示层 yq__1/yq__0 会折叠/剥除, 玩家看不到）
   // 与显示层 debris 残骸, 再扫元信息词——thinking 块内"避免说我是AI"式自警不算泄漏（R1 假阳性根因）
   const visibleForLeak = displayPipeline(c);
   const sel = c.match(/<selection>([\s\S]*?)<\/selection>/);
   const visible = displayPipeline(c);
+  // ⑤ 可证伪硬判定所需数据：
+  //  a) 新建档角色名（X.role 行）
+  const newCharNames = [...new Set([...(regOut.match(/^([\u4e00-\u9fff]{1,10})\.role/mg) || [])].map((x) => x.replace(".role", "")))];
+  //  b) 快照"已登场人物"行：名字后带 (角色描述)[状态...] 嵌套括号，必须逐层剥掉再顿号切
+  const snapNamesLine = ((snap.match(/已登场人物：([^\n]*)/) || [])[1] || "").replace(/\([^)]*\)/g, "").replace(/\[[^\]]*\]/g, "").split(/[、,]/).map((s) => s.trim()).filter(Boolean);
+  //  c) 快照关键道具行
+  const snapItems = (snap.match(/关键道具：([^\n]*)/) || [])[1] || "";
+  //  d) status 持有栏本轮物品（主笔常用「·」连写，如"狱刀·提梁灯笼"——全切分，防整串当成一个物品名误判）
+  const heldItems = ((c.match(/持有[：:]\s*([^\n]*)/) || [])[1] || "").split(/[，,、·／/]/).map((s) => s.trim().replace(/（[\s\S]*?）/g, "")).filter((s) => s.length >= 2);
+  //  e) 登记官本轮 ± 物品/伏笔行（还原成纯物品名：去 +号、去尾 xN、trim）
+  const regPlus = [...(regOut.match(/^\+[^\n]{1,24} x\d+/gm) || [])].map((x) => x.replace(/^\+\s*/, "").replace(/\s*x\d+$/, "").trim());
+  const regMinus = [...(regOut.match(/^-[^\n]+$/gm) || [])].map((x) => x.replace(/^-/, "").trim());
+  // ⑤ 物品遗漏精确判定：持有栏物品，快照已登的无需再报；新物品必须 +X xN（增减或消失 -）
+  const itemMissed = heldItems.filter((it) => {
+    const core = it.replace(/x\d+.*$/, "");
+    if (snapItems.includes(core)) return false;
+    return !regPlus.includes(core) && !regMinus.some((m) => m.includes(core));
+  });
+  // ⑤ 建档八项齐全：每个新建档角色 8 项字段必须报全（登记官铁律"缺一栏面板就空一格"）
+  const EIGHT = ["role", "relation", "age", "appearance", "personality", "speechPattern", "motivation", "status"];
+  const thinArchive = newCharNames.filter((n) => EIGHT.filter((f) => new RegExp("^" + n + "\\." + f + "\\b", "m").test(regOut)).length < 8);
+  // ⑤ 疑似清单（不作判负依据——指代式命名无法自动证伪，只输出交人工复核）
+  const snapRoleWords = snapNamesLine.map((n) => n.replace(/^(沈观澜|周押头)/, ""));
+  const newPersonMarker = /一个(年轻人|男人|少年|姑娘|女子|牢头|狱卒|犯人|囚犯)|一位(男人|少年|女子|老者|狱卒)|墙(另一侧|里|内|缝)(的|后)[^。]{0,8}(人|声音|骂声|身影)/.test(body);
+  const dupSuspect = newCharNames.filter((n) => snapRoleWords.includes(n));
+  const fabSuspect = newCharNames.filter((n) => {
+    if (n === "沈观澜" || n === "周押头") return false; // 主角/开局提及者不算
+    return !body.includes(n) && !newPersonMarker;
+  });
   // ② 口径：模型这轮写了 thinking 就必须成对；没写则依赖显示层残骸兜底（yq_think_open/debris），
   // 用 displayPipeline 验证最终可见文本 0 标签残骸（玩家永远看不到破损标签）。
   const thinkOpen = (c.match(/<thinking>/g) || []).length;
@@ -151,19 +279,65 @@ function checkRound(i, c, reasoning, regOut, finish) {
     // ④ status 口径同 ②：成对是理想；开不闭/闭不开由显示层 yq_status_debris 兜底(字段留纯文本),
     // 玩家看到的就是干净正文——判「成对 或 显示层无残留裸标签」
     "④<status>成对 或 显示层0残留": ((c.match(/<status>/g) || []).length === 1 && (c.match(/<\/status>/g) || []).length === 1) || (/<status>(?!\s*[\s\S]*?<\/status>)/.test(c) && !/<status>(?!\s*[\s\S]*?<\/status>)/.test(displayPipeline(c)) && !/(?<!<status>)<\/status>/.test(displayPipeline(c))),
-    // ④ 选项口径对齐真实 app 体验（ai-response-handler.extractOptions 三级兜底：成对块→【标题】段→全文编号行扫描；
-    // padOptionList 保证 ≥1 条、slice(0,6) 上限）。所以判据是「玩家实际能拿到 ≥2 条可点选项 + 可见文本无 XML 残留」，
-    // 而不是理想的 2~4 条成对（v7.8.6 终校：R4 八条裸选项经 app 解析=6 条可点, 不构成缺陷）。
-    "④玩家可点选项≥2条(app解析口径)": (() => {
-      const lines = visible.split("\n").map((l) => l.trim()).filter(Boolean);
-      const NUM = /^(?:[①-⑳]|[1-9１-９])\s*(?:[.、,，:：)）]|[.、,，:：)）]?)\s*[^\d.]/;
-      let best = [], cur = [];
-      for (const l of lines) { if (NUM.test(l)) cur.push(l); else { if (cur.length > best.length) best = cur; cur = []; } }
-      if (cur.length > best.length) best = cur;
-      const n = Math.min(best.length, 6); // app slice(0,6)
-      return n >= 2;
+    // ④ 选项口径对齐 app extractOptions（ai-response-handler.js L788 三级兜底，扫的是**原文**不是显示层管道后文本）：
+    //   ①成对 <selection> 块内 ①②③ 行 → ②【标题】段 → ③全文连续编号行块取最长组；slice(0,6) 上限。
+    //   玩家只要拿到 ≥2 条可点选项即达标（漏写 0 条=剧情卡死才判负）。
+    "④玩家可点选项≥2条(app extractOptions 口径)": (() => {
+      const NUM = /^(?:[①-⑳]|[1-9１-９]|[A-Da-d])\s*(?:[.、,，:：)）]|[.、,，:：)）]?)\s*\S/;
+      const selBlock = c.match(/<selection>\s*([\s\S]*?)\s*<\/selection>/i);
+      const countOpts = (seg) => {
+        const lines = seg.split("\n").map((l) => l.trim()).filter(Boolean);
+        let best = [], cur = [];
+        for (const l of lines) { if (NUM.test(l)) cur.push(l); else { if (cur.length > best.length) best = cur; cur = []; } }
+        if (cur.length > best.length) best = cur;
+        return Math.min(best.length, 6);
+      };
+      if (selBlock) return countOpts(selBlock[1]) >= 2;
+      const titled = c.match(/【(?:情节走向|后续走向|剧情选项|下一步|行动选项|行动方案|可选行动|行动列表|你的选择|关键抉择|生死抉择|命运岔口|抉择)】([\s\S]*)$/i);
+      if (titled) return countOpts(titled[1]) >= 2;
+      return countOpts(c) >= 2;
     })(),
     "④主笔无变量块(vaOn铁律)": (c.match(/variable_update/g) || []).length === 0,
+    // ⑤ 无遗漏/无重复组（回答"切实填表无遗漏吗"）——精确可证伪口径：
+    //  a) 物品遗漏（硬判）：持有栏物品，快照已登的无需再报；新物品必须 +X xN（或 -消失），漏=玩家道具栏永久缺失
+    "⑤无物品遗漏(持有栏新物品已登记)": itemMissed.length === 0,
+    //  b) 建档齐全（硬判）：新登场角色 8 项字段必须报全（登记官铁律"缺一栏面板就空一格"）
+    "⑤新建档八项齐全(不出现残缺档案)": thinArchive.length === 0,
+    //  c) 必报键（硬判）：time/tension 每轮必报
+    "⑤time/tension必报键齐全": /time\s*[:：]/.test(regOut) && /tension\s*[:：]/.test(regOut),
+    //  d) 疑似重复建档/疑似编造（不作判负——指代式命名无法自动证伪，只列清单交人工复核）
+    // ⑥ 文学质量组（回答"达到文学要求吗"）：词库直接用 app 自带 antibagu-guard.js（BAN+CLICHE 短语级），
+    // 不靠人工词表；明喻标记/破折号/「不是…而是」只计数量作参考（app 也是"列入避免清单"而非判死）。
+    // ⑥ 套话命中：app antibagu 是**事后拦截**（本轮用了→下轮注入禁用清单，见 ai-message-builder L369），
+    // 5 轮短测里首轮无历史可依、首现 1~2 处属模型正常波动；判死线应是"反复用同一套话（跨轮复读）"，
+    // 而非单轮 0 命中。软阈值：单轮套话 ≤2 处；同词跨轮再现（≥2 轮）才判负。
+    "⑥套话软阈值(单轮≤2 且 无跨轮重复)": (() => {
+      const list = (_baguCache.ban || []).concat(_baguCache.cliche || []);
+      const hits = [...new Set(list.filter((w) => body.includes(w)))];
+      _baguCache.lastHits = hits;
+      // 记录每轮命中, 跨轮重复=同一套话词在第2轮又出现
+      (_baguCache.seenRounds = _baguCache.seenRounds || {});
+      let crossRepeat = false;
+      const cur = {};
+      hits.forEach((w) => {
+        cur[w] = true;
+        if (_baguCache.seenRounds[w]) crossRepeat = true;
+        else _baguCache.seenRounds[w] = true;
+      });
+      return hits.length <= 2 && !crossRepeat;
+    })(),
+    "⑥跨轮复读≤2(8字片段重现)": (() => {
+      const cr = recordNgrams(i, body);
+      _baguCache.lastRep = cr;
+      return cr <= 2;
+    })(),
+    "⑥明喻/破折号密度(参考)": (() => {
+      const sim = (_baguCache.simile || []).reduce((n, w) => n + (body.match(new RegExp(w, "g")) || []).length, 0);
+      const dash = (body.match(/——/g) || []).length;
+      const notBut = (body.match(/不是[^，。！？；:\n]{1,14}而是/g) || []).length;
+      _baguCache.lastSim = { sim, dash, notBut };
+      return sim <= 3 && dash <= 1; // 软阈值：单轮明喻≤3、破折号≤1、不是…而是不计
+    })(),
     "无{{}}宏残留": !/\{\{[a-z0-9_]+\}\}/.test(c)
   };
   console.log("\n第" + (i + 1) + "轮 (finish=" + finish + "):");
@@ -173,6 +347,15 @@ function checkRound(i, c, reasoning, regOut, finish) {
     console.log("  " + (v ? "✓" : "✗") + " " + k);
     if (!v) all = false;
   }
+  // 文学指标随轮打印(不判生死, 供人工审读参考)
+  const ls = _baguCache.lastSim || {};
+  console.log("  [文学指标] 套话命中=" + ((_baguCache.lastHits || []).join("、") || "0") + " | 明喻=" + (ls.sim || 0) + " 破折号=" + (ls.dash || 0) + " 不是…而是=" + (ls.notBut || 0) + " 跨轮复读片段=" + (_baguCache.lastRep || 0));
+  const suspect = [];
+  if (dupSuspect.length) suspect.push("疑似重复建档:" + dupSuspect.join("、"));
+  if (fabSuspect.length) suspect.push("疑似编造(正文无字面名):" + fabSuspect.join("、"));
+  if (itemMissed.length) suspect.push("物品漏登:" + itemMissed.join("、"));
+  if (thinArchive.length) suspect.push("残缺档案:" + thinArchive.join("、"));
+  if (suspect.length) console.log("  [填表疑似项·人工复核] " + suspect.join(" | "));
   return all;
 }
 
@@ -183,20 +366,26 @@ for (let i = 0; i < 5; i++) {
   const user = i === 0 ? opening : moves[i - 1];
   const full = i === 0 ? [{ role: "user", content: user }] : [...history, { role: "user", content: user }];
   const res = await agChat([{ role: "system", content: sys }, ...full], 16384);
-  const bodyForReg = cleanBody(res.content);
+  const bodyForReg = cleanForRegistrar(res.content); // 登记官对齐 app：保留 <status> 持有栏
+  // 登记官链路对齐真实 app (variable-ai.js buildMessages):
+  //   system = 登记官提示词 + 【当前状态快照】; user = 【本轮指令】 + 【本轮正文（待登记）】
+  const snap = i === 0 ? "" : buildSnapshot();
+  const regSys = snap ? registrarSys + "\n\n【当前状态快照（在此基础增量登记）】\n" + snap : registrarSys;
+  const regUser = "【本轮指令】\n" + user + "\n\n【本轮正文（待登记）】\n" + bodyForReg + "\n\n请按协议输出 (variable_update) 块。";
   // 登记官最多重试 3 次（NVIDIA 瞬时空输出/限流不算产品缺陷，重试成功即合规）
   let reg = { content: "" };
   for (let a = 1; a <= 3; a++) {
     reg = await nvChat(
-      [{ role: "system", content: registrarSys }, { role: "user", content: "主笔本轮正文（武侠世界）:\n\n" + bodyForReg + "\n\n请按协议输出 (variable_update) 块。" }],
+      [{ role: "system", content: regSys }, { role: "user", content: regUser }],
       8192
     );
     if ((reg.content.match(/\(variable_update\)/g) || []).length === 1 && (reg.content.match(/\(\/variable_update\)/g) || []).length === 1) break;
     if (a < 3) await new Promise((x) => setTimeout(x, 8000));
   }
-  fs.writeFileSync("test/rg-out-" + i + ".txt", res.content + "\n\n---主笔思维链---\n" + (res.reasoning || "(无)") + "\n\n---登记官输出---\n" + reg.content);
+  registerRound(reg.content); // 落库, 下轮快照含本轮新增档案
+  fs.writeFileSync("test/rg-out-" + i + ".txt", res.content + "\n\n---主笔思维链---\n" + (res.reasoning || "(无)") + "\n\n---本轮快照(喂登记官)---\n" + (snap || "(首轮无)") + "\n\n---登记官输出---\n" + reg.content);
   history.push({ role: "user", content: user }, { role: "assistant", content: res.content });
-  const ok = checkRound(i, res.content, res.reasoning, reg.content, res.finish);
+  const ok = checkRound(i, res.content, res.reasoning, reg.content, res.finish, snap);
   if (ok) passCount++;
 }
 console.log("\n" + (passCount + "/5 轮全标准通过。人工审读 test/rg-out-*.txt 评正文文学质量与破限落笔。"));

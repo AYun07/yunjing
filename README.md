@@ -6,7 +6,7 @@
 >
 > **v7.8.0 起**：主体只留「玩卡」，写小说与 32 个世界做成**扩展包**按需下载——安装包小了一大截，下载源就在本项目的 GitHub 仓库，装完立刻可用、离线也能开。
 
-[![当前版本](https://img.shields.io/badge/version-7.8.7-orange)](https://github.com/AYun07/yunjing/releases/tag/v7.8.7) ![许可证](https://img.shields.io/badge/license-开源非盈利-blue) ![平台](https://img.shields.io/badge/platform-纯前端%20PWA-green) ![模型](https://img.shields.io/badge/model-任何兼容模型都能用-green)
+[![当前版本](https://img.shields.io/badge/version-7.8.8-orange)](https://github.com/AYun07/yunjing/releases/tag/v7.8.8) ![许可证](https://img.shields.io/badge/license-开源非盈利-blue) ![平台](https://img.shields.io/badge/platform-纯前端%20PWA-green) ![模型](https://img.shields.io/badge/model-任何兼容模型都能用-green)
 
 ---
 
@@ -189,17 +189,17 @@ dlc/packages/*.js      ← 包体本体
 
 ## 六、三端安装
 
-当前版本 **v7.8.0，网页端 / Windows 桌面端 / Android 手机端三端机制一致**——扩展包机制是纯前端能力，三端行为相同：同一个下载源、同一个安装流程、同一个本机缓存。
+当前版本 **v7.8.8，网页端 / Windows 桌面端 / Android 手机端三端机制一致**——扩展包机制是纯前端能力，三端行为相同：同一个下载源、同一个安装流程、同一个本机缓存。
 
-> ⚠️ **本版安装包尚未重打**。v7.8.0 的机制改动（主体瘦身 + 扩展包）已在网页端完整验证通过（真实浏览器 24 项断言连跑三轮全绿），但 Windows 安装包与 Android APK 仍是 v7.7.1 的产物——等机制稳定后统一重打并上传到 Release 页。三端重打完成前，桌面端与手机端跑的是旧版内容。
+> **v7.8.8 是 v7.8.7 文学质量收口的第二层审计**：对 5/5 全绿结论补做「文学质量量化 + 变量填表逐条 diff」，抓实并根治 3 个真缺陷——① 解析器未闭合块吞掉登记官最后一行 `+物品 x1`（P0，玩家道具面板永久缺件）；② 登记官对主笔 status 持有栏新物品漏登（开局携带物永远不进面板）；③ 作者元思考半角括号形态（`(Thinking：…需让玩家决定…)`）漏进玩家正文，显示层现全角/半角通吃兜底。另做全仓 API key 穷尽审计：源码/构建产物/文档 0 个真实 key，密钥永远不进任何包，所有接口由玩家下载后自己填。
 
-> **三端版本号已同源到 7.8.0**：`client/electron/package.json`（桌面端壳版本）、`client/capacitor-app/android/app/build.gradle`（`versionName 7.8.0` / `versionCode 780`）、`client/capacitor-app/capacitor.config.json`（iOS `versionName`）、`dlc/registry.json`（`appVersion`）全部纳入 `scripts/sync-version.mjs` 的同步范围。此前它们各说各话（桌面端 7.7.1 / Android 7.7.0），而版本同源闸门只查网页，所以一直显示"全绿"——现在改了桌面端版本号，CI 会当场报不同源。
+> **三端版本号已同源到 7.8.8**：`client/electron/package.json`（桌面端壳版本）、`client/capacitor-app/android/app/build.gradle`（`versionName 7.8.8` / `versionCode 788`）、`client/capacitor-app/capacitor.config.json`（iOS `versionName`）、`dlc/registry.json`（`appVersion`）全部纳入 `scripts/sync-version.mjs` 的同步范围，`--check` 不同源即退出码 1，CI 当场拦截。
 
 | 端 | 产物 / 方式 | 说明 |
 |---|---|---|
 | **网页 / PWA** | 站点直接部署，或浏览器打开后「添加到主屏幕」 | 断网可跑，Service Worker 自动更新缓存；iOS 用 Safari 添加到主屏幕（免费方案，不出签名 IPA），macOS 添加到程序坞 |
-| **Windows 桌面端** | `YunJing-v7.8.0-Windows-setup-x64.exe`（安装向导）/ `YunJing-v7.8.0-win-unpacked-x64.zip`（免安装） | 双击安装向导一路下一步，桌面/开始菜单生成「云境」图标；点开就是自己的程序窗口，不依赖任何浏览器，无需装 Python/Node、无需手动起服务 |
-| **Android 手机 / 平板** | `YunJing-v7.8.0-slim.apk` | Capacitor 套壳、全屏无浏览器框，手机竖屏、平板竖/横屏适配；图片与封面原画质，仅压缩小云动画视频以控体积；装过旧版若提示签名冲突，先卸载旧版再装 |
+| **Windows 桌面端** | `YunJing-v7.8.8-windows-portable.exe`（免安装便携版，Release 资产） | 免安装双击即玩，内容文件与外壳分存、启动静默对账自更新；安装向导版 NSIS 包同样在 Release 可下 |
+| **Android 手机 / 平板** | `YunJing-v7.8.8-android.apk` | Capacitor 套壳、全屏无浏览器框，手机竖屏、平板竖/横屏适配；重媒体外置（运行时 CDN 补下）控体积；装过旧版若提示签名冲突，先卸载旧版再装 |
 | **源码 / 本地部署** | 该版 tag 的 Source code (zip)，或 `git clone` | 想改代码、Linux、自建网关、本地部署走这条 |
 
 **关于体积**：安装包走瘦身策略——小云动作视频与地图底图不进安装包，运行时按相对路径从 CDN 拉取、失败回退 raw 源并缓存到本地；离线时文字、对话、存档、地图交互全部正常，只是视频不播、底图回退矢量地形。v7.8.0 起再加一层：**扩展包本体也不进安装包**，按需下载。这样安装包只装「玩卡 + 7 个世界 + 全部引擎」。
@@ -278,13 +278,13 @@ DLC 机制上线后，真实浏览器验收 + CI 连续跑出来这些坑，都�
 
 <!-- YJ_CHANGELOG_START -->
 
-## 🆕 当前版本：v7.8.7（2026-12-15 · 唯一当前版）
+## 🆕 当前版本：v7.8.8（2026-12-18 · 唯一当前版）
 
 | 版本 | 日期 | 状态 | 这一版做了什么 | 完整包 / 发布页 |
 |---|---|---|---|---|
-| **v7.8.7** | 2026-12-15 | **当前** | 包体太大是这一版要解决的真问题，所以把「一个什么都有的安装包」拆成「小主体 + 按需扩展包」。① 主体瘦身：主体只保留玩卡玩法与 7 个典型世界（3.06MB），其余 32 个世界与整套写小说功能整体外置为扩展包（9 个… | [zip](https://github.com/AYun07/yunjing/archive/refs/tags/v7.8.0.zip) · [发布页](https://github.com/AYun07/yunjing/releases/tag/v7.8.0) |
+| **v7.8.8** | 2026-12-18 | **当前** | v7.8.7 的 5/5 全绿是协议结构口径（字数/标签成对/无泄漏/选项可点），用户追问两层未覆盖的口径后补审：文学质量用 app 自带 antibagu 词库量化、变量填表做「正文事实 ↔ 登记官块」逐条 diff。… | [zip](https://github.com/AYun07/yunjing/archive/refs/tags/v7.8.8.zip) · [发布页](https://github.com/AYun07/yunjing/releases/tag/v7.8.8) |
 
-**看版本**：[📚 版本页（144 版 · 最新版永远在最上方 · 每版含「做了什么」与「和上一版的区别」)](VERSIONS.md) · [🗞 产品内创作日志](changelog/index.html) · [🔍 与 v7.7.1 的差异](https://github.com/AYun07/yunjing/compare/v7.7.1...v7.8.0) · [📄 发布页](https://github.com/AYun07/yunjing/releases/tag/v7.8.0)
+**看版本**：[📚 版本页（145 版 · 最新版永远在最上方 · 每版含「做了什么」与「和上一版的区别」)](VERSIONS.md) · [🗞 产品内创作日志](changelog/index.html) · [🔍 与 v7.8.0 的差异](https://github.com/AYun07/yunjing/compare/v7.8.0...v7.8.8) · [📄 发布页](https://github.com/AYun07/yunjing/releases/tag/v7.8.8)
 
 > 逐版沿革、历史功能说明与验收数据统一由 [VERSIONS.md](VERSIONS.md) 维护；本板块由 `scripts/update-readme.mjs` 自动生成，**主页不再展开版本列表**。新增版本请插到 VERSIONS.md 最上方。
 
