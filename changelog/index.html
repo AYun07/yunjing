@@ -278,9 +278,9 @@
             .tag-filter { font-size: 10.5px; padding: 4px 11px; }
         }
     </style>
-    <link rel="stylesheet" href="../css/yunjing-theme.css?v=7.8.6">
-  <link rel="stylesheet" href="../css/desktop-shell.css?v=7.8.6">
-  <script src="../js/desktop-shell.js?v=7.8.6"></script>
+    <link rel="stylesheet" href="../css/yunjing-theme.css?v=7.8.7">
+  <link rel="stylesheet" href="../css/desktop-shell.css?v=7.8.7">
+  <script src="../js/desktop-shell.js?v=7.8.7"></script>
 </head>
 
 <body class="page-changelog">
@@ -317,11 +317,25 @@
         <div class="log-empty" id="logEmpty">此标签下暂无版本记录</div>
 
         <!-- ==================== 版本条目（新→旧） ==================== -->
+            <article class="log-entry" data-tags="版本 体验 设定 稳定" style="--entry-hue:#7a6fd9;">
+            <div class="entry-head">
+                <span class="entry-ver">v7.8.7</span>
+                <span class="entry-date">2026-12-18</span>
+                <span class="entry-badge new">当前版本</span>
+            </div>
+            <h3 class="entry-title">云境文学质量收口：5 轮真实对话实测驱动 · 预设 v3.3→v3.5 + 协议矛盾根治 + 显示层标签兜底</h3>
+            <p class="entry-lead">用新档武侠局 5 轮真实对话（主笔 Agnes 3.0-flash + 变量AI NVIDIA 登记官，对齐玩家真实档位配置）反复实测，把"长对话后期协议块漂移/泄漏"逐一定位到真根因并收口：预设内容再迭代两轮、ai-message-builder 协议自相矛盾根治、显示层新增标签残骸兜底正则。最终 5/5 轮质量标准全绿。</p>
+            <div class="ver-diff">
+                <div><b>① 协议自相矛盾根治</b>：<code>ai-message-builder.js</code> 的 vaOn「变量登记说明」原来写着"只写小说、不写状态"却又要求写 <code>&lt;status&gt;</code> 块，模型在"写不写协议块"间摇摆（实测整轮丢失）。现已澄清"数据登记归独立系统 ≠ 显示块可省"；4.3「禁止思考过程」与预设 <code>&lt;thinking&gt;</code> 硬约束打架的矛盾也一并消除（豁免结构化推演块）；新增 4.5 每轮结构补位行（末条 system，高注意力位）。</div>
+                <div><b>② 预设 v3.5 内容迭代</b>：yq-yunxin-core / yq-clean 加"禁自吐 persona 卡与开发商名"（根治第 5 轮整段 <code>&lt;persona&gt;</code> 自我描述卡泄漏）；yq-think 强化"续写轮最易丢"起头铁律；yq-pure 前置生成起点铁律；yq-proto-status 显式成对骨架模板；yq-proto-sel 强化"漏写=剧情卡死"+标签纪律。88 块总字数 24912（≤25000 达标），开块注入 14507 字。</div>
+                <div><b>③ 显示层兜底正则 +4</b>：yunqi-regex-data.js 35→39 条——<code>yq_leak_persona</code>（persona 卡/自我身份泄漏清理）、<code>yq_stage_dir</code>（舞台指示残骸）、<code>yq_think_debris</code>（&lt;thinking&gt; 标签残骸）、<code>yq_status_debris / yq_sel_debris</code>（status/selection 孤儿标签）；模型偶发漏闭标签时，玩家可见正文 0 裸 XML，选项字段以纯文本保留（键名照常被「状态栏美化」加粗）。</div>
+                <div><b>④ 质量验收口径</b>：新增 <code>test/newgame-5round-test.mjs</code> 5 轮实测脚本（主笔+登记官双通路，判据逐条对齐 app 真实容错：解析器可解析未闭合块 / 显示层 0 残留 / 玩家可点选项 ≥2），并附全套回归（语法 / 空存储逐字守卫 / 规则层 14 项审计 / 核心回归 34 项）。实测 5/5 轮 10 项标准全绿，正文文学质量（白描克制、感官具体、NPC 有质地、无八股复读、人称锁定）人工逐轮审读确认。</div>
+            </div>
+        </article>
             <article class="log-entry" data-tags="版本 体验 设定 稳定" style="--entry-hue:#5b8fd9;">
             <div class="entry-head">
                 <span class="entry-ver">v7.8.6</span>
                 <span class="entry-date">2026-12-17</span>
-                <span class="entry-badge new">当前版本</span>
             </div>
             <h3 class="entry-title">云起预设逐条条目全交互：不收起 + 增删改 + 位移 + 深度显示 + 内容 v3.2 文学化</h3>
             <p class="entry-lead">针对玩家反馈的五个痛点一次性收口：逐条开关不再一碰就自动收起、条目可编辑可新建可删除可上下位移、注入深度可见，并同步把内置云起预设内容迭代到 v3.2 文学化版。</p>
@@ -1523,7 +1537,7 @@
                 <span class="entry-date">2026-11-06</span>
             </div>
             <h3 class="entry-title">版本同源根因修复 · 静态文案与缓存参数不再漏网</h3>
-            <p class="entry-text">静态残留清零：index.html 页脚徽标 v3.93.0、studio.html 顶栏徽标 v3.87.0、QUICKSTART.txt 标题、changelog 页 CSS ?v=7.8.6 全部纳入同源，JS 未执行时也不会显示旧号 防复发：release.mjs 新增四条同源替换规则，以后每次发版自动同步，不再靠人工记得改这几处 全量同源：170 处 ?v= 参数、YJ_VER / SW_VER / 页面标题 / 版本徽标 / README / VERSIONS / changelog 统一到 3.96.1 本版只收口版本同源缺陷，不含功能改动；v3.96.0 的地图焕新与资料库布满成果原样保留</p>
+            <p class="entry-text">静态残留清零：index.html 页脚徽标 v3.93.0、studio.html 顶栏徽标 v3.87.0、QUICKSTART.txt 标题、changelog 页 CSS ?v=7.8.7 全部纳入同源，JS 未执行时也不会显示旧号 防复发：release.mjs 新增四条同源替换规则，以后每次发版自动同步，不再靠人工记得改这几处 全量同源：170 处 ?v= 参数、YJ_VER / SW_VER / 页面标题 / 版本徽标 / README / VERSIONS / changelog 统一到 3.96.1 本版只收口版本同源缺陷，不含功能改动；v3.96.0 的地图焕新与资料库布满成果原样保留</p>
                     <p class="ver-diff"><b>相比 v3.96.0 的变化</b>：版本同源根因修复 · 静态文案与缓存参数不再漏网；静态残留清零：index.html 页脚徽标 v3.93.0、studio.html 顶栏徽标 v3.87.0、QUICKSTART.txt… · <a href="https://github.com/AYun07/yunjing/compare/v3.96.0...v3.96.1" target="_blank" rel="noopener">看代码差异 ↗</a></p>
         </article>
         <article class="log-entry" data-tags="版本 地图 资料库 优化 体验" style="--entry-hue:#4f8fb8;">

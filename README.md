@@ -6,7 +6,7 @@
 >
 > **v7.8.0 起**：主体只留「玩卡」，写小说与 32 个世界做成**扩展包**按需下载——安装包小了一大截，下载源就在本项目的 GitHub 仓库，装完立刻可用、离线也能开。
 
-[![当前版本](https://img.shields.io/badge/version-7.8.6-orange)](https://github.com/AYun07/yunjing/releases/tag/v7.8.6) ![许可证](https://img.shields.io/badge/license-开源非盈利-blue) ![平台](https://img.shields.io/badge/platform-纯前端%20PWA-green) ![模型](https://img.shields.io/badge/model-任何兼容模型都能用-green)
+[![当前版本](https://img.shields.io/badge/version-7.8.7-orange)](https://github.com/AYun07/yunjing/releases/tag/v7.8.7) ![许可证](https://img.shields.io/badge/license-开源非盈利-blue) ![平台](https://img.shields.io/badge/platform-纯前端%20PWA-green) ![模型](https://img.shields.io/badge/model-任何兼容模型都能用-green)
 
 ---
 
@@ -278,11 +278,11 @@ DLC 机制上线后，真实浏览器验收 + CI 连续跑出来这些坑，都�
 
 <!-- YJ_CHANGELOG_START -->
 
-## 🆕 当前版本：v7.8.6（2026-12-15 · 唯一当前版）
+## 🆕 当前版本：v7.8.7（2026-12-15 · 唯一当前版）
 
 | 版本 | 日期 | 状态 | 这一版做了什么 | 完整包 / 发布页 |
 |---|---|---|---|---|
-| **v7.8.6** | 2026-12-15 | **当前** | 包体太大是这一版要解决的真问题，所以把「一个什么都有的安装包」拆成「小主体 + 按需扩展包」。① 主体瘦身：主体只保留玩卡玩法与 7 个典型世界（3.06MB），其余 32 个世界与整套写小说功能整体外置为扩展包（9 个… | [zip](https://github.com/AYun07/yunjing/archive/refs/tags/v7.8.0.zip) · [发布页](https://github.com/AYun07/yunjing/releases/tag/v7.8.0) |
+| **v7.8.7** | 2026-12-15 | **当前** | 包体太大是这一版要解决的真问题，所以把「一个什么都有的安装包」拆成「小主体 + 按需扩展包」。① 主体瘦身：主体只保留玩卡玩法与 7 个典型世界（3.06MB），其余 32 个世界与整套写小说功能整体外置为扩展包（9 个… | [zip](https://github.com/AYun07/yunjing/archive/refs/tags/v7.8.0.zip) · [发布页](https://github.com/AYun07/yunjing/releases/tag/v7.8.0) |
 
 **看版本**：[📚 版本页（144 版 · 最新版永远在最上方 · 每版含「做了什么」与「和上一版的区别」)](VERSIONS.md) · [🗞 产品内创作日志](changelog/index.html) · [🔍 与 v7.7.1 的差异](https://github.com/AYun07/yunjing/compare/v7.7.1...v7.8.0) · [📄 发布页](https://github.com/AYun07/yunjing/releases/tag/v7.8.0)
 

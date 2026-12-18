@@ -531,7 +531,6 @@ window.YUNQI_REGEX = [
   "minDepth": null,
   "maxDepth": null
  },
-
  {
   "id": "yq_leak_mid",
   "scriptName": "云起·泄漏短语清理(显示)",
@@ -584,6 +583,24 @@ window.YUNQI_REGEX = [
   "maxDepth": null
  },
  {
+  "id": "yq_think_debris",
+  "scriptName": "云起·思链标签残骸兜底(显示)",
+  "findRegex": "/<\\/?thinking>/gi",
+  "replaceString": "",
+  "trimStrings": [],
+  "placement": [
+   2
+  ],
+  "disabled": false,
+  "markdownOnly": false,
+  "promptOnly": false,
+  "runOnEdit": false,
+  "substituteRegex": 1,
+  "minDepth": null,
+  "maxDepth": null,
+  "_custom": true
+ },
+ {
   "id": "yq_lit_prose",
   "scriptName": "云起·文学化·删评论套话",
   "findRegex": "/(?:值得一提的是|值得注意的是|众所周知|不难发现|由此可见|综上所述|总而言之|从某种程度上来说|某种意义上来说)([，,。])?/g",
@@ -612,6 +629,78 @@ window.YUNQI_REGEX = [
   ],
   "disabled": false,
   "markdownOnly": true,
+  "promptOnly": false,
+  "runOnEdit": false,
+  "substituteRegex": 1,
+  "minDepth": null,
+  "maxDepth": null,
+  "_custom": true
+ },
+ {
+  "id": "yq_leak_persona",
+  "scriptName": "云起·persona卡/自我泄露清理(显示)",
+  "findRegex": "/<persona>[\\s\\S]*?<\\/persona>\\s*|(?:AI\\s*智能伙伴|由\\s*Sapiens\\s*AI\\s*开发|由\\s*云心\\s*(?:AI|团队)\\s*开发)/gi",
+  "replaceString": "",
+  "trimStrings": [],
+  "placement": [
+   2
+  ],
+  "disabled": false,
+  "markdownOnly": false,
+  "promptOnly": false,
+  "runOnEdit": false,
+  "substituteRegex": 1,
+  "minDepth": null,
+  "maxDepth": null,
+  "_custom": true
+ },
+ {
+  "id": "yq_stage_dir",
+  "scriptName": "云起·舞台指示清理(显示)",
+  "findRegex": "/（\\s*(?:echo|旁白|舞台指示|音效)[：:][^）\\n]{0,40}）/gi",
+  "replaceString": "",
+  "trimStrings": [],
+  "placement": [
+   2
+  ],
+  "disabled": false,
+  "markdownOnly": false,
+  "promptOnly": false,
+  "runOnEdit": false,
+  "substituteRegex": 1,
+  "minDepth": null,
+  "maxDepth": null,
+  "_custom": true
+ },
+ {
+  "id": "yq_status_debris",
+  "scriptName": "云起·状态栏标签残骸兜底(显示)",
+  "findRegex": "/<\\/?status>/g",
+  "replaceString": "",
+  "trimStrings": [],
+  "placement": [
+   2
+  ],
+  "disabled": false,
+  "markdownOnly": false,
+  "promptOnly": false,
+  "runOnEdit": false,
+  "substituteRegex": 1,
+  "minDepth": null,
+  "maxDepth": null,
+  "_custom": true
+ },
+ {
+  "id": "yq_sel_debris",
+  "scriptName": "云起·选项块标签残骸兜底(显示)",
+  "findRegex": "/<\\/?selection>/g",
+  "replaceString": "",
+  "trimStrings": [],
+  "placement": [
+   2
+  ],
+  "disabled": false,
+  "markdownOnly": false,
   "promptOnly": false,
   "runOnEdit": false,
   "substituteRegex": 1,
