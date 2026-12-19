@@ -76,12 +76,11 @@ try {
   ok('jsDelivr 读到远端 JSON', JSON.parse(txt).versions && JSON.parse(txt).versions.length > 0);
 } catch (e) { ok('jsDelivr 读到远端 JSON', false, e.message); }
 
-// 5. 镜像真实下载前若干字节（从元数据取真实首选镜像 URL，验证国内可直连下载 Release 大包）
+// 5. 镜像真实下载前若干字节（对齐客户端 downloadZipMulti：逐个候选回退，单镜像抖动不判死）
 console.log('=== 5. 国内镜像真实下载 ===');
-const testUrl = unpacked.downloadUrls[0];
-try {
-  const buf = await new Promise((resolve, reject) => {
-    const req = https.get(testUrl, { headers: { 'User-Agent': 'yunjing-test/1.0', Range: 'bytes=0-2047' }, timeout: 30000 }, res => {
+async function fetchFirstBytes(url) {
+  return new Promise((resolve, reject) => {
+    const req = https.get(url, { headers: { 'User-Agent': 'yunjing-test/1.0', Range: 'bytes=0-2047' }, timeout: 30000 }, res => {
       if (res.statusCode !== 200 && res.statusCode !== 206) { res.resume(); return reject(new Error('HTTP_' + res.statusCode)); }
       const chunks = []; let n = 0;
       res.on('data', c => { chunks.push(c); n += c.length; if (n >= 2048) req.destroy(); });
@@ -91,10 +90,14 @@ try {
     req.on('timeout', () => req.destroy(new Error('TIMEOUT')));
     req.on('error', e => { if (e.message !== 'socket hang up') reject(e); });
   });
-  ok('ghproxy 直连下到数据', buf.length > 0, buf.length + ' bytes');
-  // ZIP 头应是 PK\x03\x04
-  ok('下载内容是有效ZIP头', buf[0] === 0x50 && buf[1] === 0x4b, buf.slice(0, 4).toString('hex'));
-} catch (e) { ok('ghproxy 直连下到数据', false, e.message); }
+}
+let dlBuf = null, dlErrs = [];
+for (const url of unpacked.downloadUrls) {
+  try { dlBuf = await fetchFirstBytes(url); break; }
+  catch (e) { dlErrs.push((e && e.message) || String(e)); }
+}
+ok('国内镜像候选下到数据', !!dlBuf && dlBuf.length > 0, dlBuf ? dlBuf.length + ' bytes' : dlErrs.join(' | '));
+ok('下载内容是有效ZIP头', !!dlBuf && dlBuf[0] === 0x50 && dlBuf[1] === 0x4b, dlBuf ? dlBuf.slice(0, 4).toString('hex') : 'n/a');
 
 console.log('\n' + (fail === 0 ? `✅ ${pass} 项全通过` : `❌ ${pass} 通过 / ${fail} 失败`));
 process.exit(fail === 0 ? 0 : 1);
