@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "version": "7.8.7",
-  "generatedAt": "2026-12-18T06:42:33.430Z",
-  "count": 426,
+  "version": "7.8.8",
+  "generatedAt": "2026-12-19T07:58:11.851Z",
+  "count": 432,
   "sources": [
     "https://ghproxy.net/https://raw.githubusercontent.com/AYun07/yunjing/main/",
     "https://raw.githubusercontent.com/AYun07/yunjing/main/",
@@ -26,8 +26,8 @@
       "size": 136060
     },
     "changelog/index.html": {
-      "sha256": "ff66165b68a2f3d4ce033e698a0fb7d7f6bef399c5ad5b592432bd4862807489",
-      "size": 733950
+      "sha256": "713c447d770e9a6cc29dcc5a7fdf2baa57e9bb82d6c71017f50cffd2a40b7850",
+      "size": 739865
     },
     "changelog/research/multi-api-survey.md": {
       "sha256": "366311b2ac9c2731ff5016a2322c5b3b7a9fd1962574cc33ba140a5a293f3c73",
@@ -366,7 +366,7 @@
       "size": 4717
     },
     "dlc/registry.json": {
-      "sha256": "c56d8469442d269ef50b1fa19464d540ba9a090690c6b39476c39e4fadfabe78",
+      "sha256": "b9c83f41e6d9a4915a23807a88e9dac4e37f04b86fec970a17cd621c8f34deda",
       "size": 12834
     },
     "docs/api-removal-plan.md": {
@@ -450,7 +450,7 @@
       "size": 69686
     },
     "index.html": {
-      "sha256": "62ee035dcaf998290f8a71f2b4f6828e14d17c125342cef26c11f6da129eade6",
+      "sha256": "c95b12eda1c4d42598c33aa07a88d288512f15161c81ea3fd55b750674228983",
       "size": 55771
     },
     "js/action-check.js": {
@@ -830,7 +830,7 @@
       "size": 13500
     },
     "js/cover-portal.js": {
-      "sha256": "7a0d1b6469fe85dca7d6383ee614bc036294e0d2afcb57cd94ef6e1d60e2f4f7",
+      "sha256": "3084ce463991022034e38bfc71e4e9c6b1fe0b0c60505d235cdea55ea4662063",
       "size": 19968
     },
     "js/dep-wait.js": {
@@ -882,7 +882,7 @@
       "size": 11150
     },
     "js/first-run-guide.js": {
-      "sha256": "2bb7e9d1137b0e5ce4036efae05444d7d542fa3a2d95c7cf1a3aa72d5fe5cf98",
+      "sha256": "0f5296464181eea38fd2d7a8d71d11056bbeb0c1e19cc10e030e50f533b973f2",
       "size": 5962
     },
     "js/floor-state.js": {
@@ -926,7 +926,7 @@
       "size": 137780
     },
     "js/inspiration-dice.js": {
-      "sha256": "9f17e29670a5c3b2a0e8af05943a66493225edfa7582ad57c3715f362a45b126",
+      "sha256": "a5245823cae242208aff690e7d84a6bd3d77930fc15298990e98eec854b915a5",
       "size": 14408
     },
     "js/inspiration-engine.js": {
@@ -1014,7 +1014,7 @@
       "size": 88623
     },
     "js/lazy-boot.js": {
-      "sha256": "d84edb93427c5d8f4769d5e146285c8e1dfde91441c94abb86010e392dac8be2",
+      "sha256": "e3f874bfb37ef74a8db0c18d135d6f68f2097d1edcba8914453d8ec7f0d59213",
       "size": 12655
     },
     "js/left-rail.js": {
@@ -1034,7 +1034,7 @@
       "size": 4250
     },
     "js/lunar-stamp.js": {
-      "sha256": "8a80a84343d702b8caa000197a925bf445954e0eba4566d7c390f03b3a0f2e77",
+      "sha256": "9d9ea78f90ba4a277a2cd25ec2ebbc567ead2ed26c97857de374823003300d33",
       "size": 16158
     },
     "js/memory-layers.js": {
@@ -1042,11 +1042,11 @@
       "size": 18058
     },
     "js/mo-assistant.js": {
-      "sha256": "f5ce680b0bd2628e066ff71ad39cdb546fcf2219b1e22628760d6aaa9e2abba1",
+      "sha256": "96fb6efb4589a911f6d2e3426dcb8faa28736f95c3a4feee5812510c35f485b1",
       "size": 51411
     },
     "js/mo-chibi.js": {
-      "sha256": "16b8ad75175023f19252bce97f94774858ee3a328084381deb8bb1703d23fe8a",
+      "sha256": "82c0bca27727a0fdbc2280d9bfd4a2e1624ffc37f8190152497fba57bf8c9901",
       "size": 47684
     },
     "js/mo-devtools.js": {
@@ -1110,7 +1110,7 @@
       "size": 31997
     },
     "js/number-scrubber.js": {
-      "sha256": "b152499311ee38087a069f62dce463be354961dbb666219a397951bdfd49c182",
+      "sha256": "579f0327c933a82369ffb5017d072e3904704662e213c8764294a92903f35713",
       "size": 11878
     },
     "js/opening-entry.js": {
@@ -1154,8 +1154,8 @@
       "size": 17423
     },
     "js/preset-yunqi.js": {
-      "sha256": "87771434cadc502b7cea527984c09c1f35721c35ff1c8b81a92013b4c763bf97",
-      "size": 97385
+      "sha256": "175ee9c73dce7fb45d21371bf5e796a7a873a0d8323053e35c0f22d5fe32802a",
+      "size": 97460
     },
     "js/prompt-budget.js": {
       "sha256": "9d97d4c557929b1e39d661ece62ab23e309f10d8664df835716cf465eeea8e87",
@@ -1214,7 +1214,7 @@
       "size": 9241
     },
     "js/relationship-graph.js": {
-      "sha256": "c3806c217aac00cb38c9f6a74f13b9bef3b8a662e462067f3d6bedc1c762b486",
+      "sha256": "7e0081958353cc908e6dfb7ce2eb8f2bf6897aa6baa5082ab22fab8558ecc99f",
       "size": 12817
     },
     "js/resume-portal.js": {
@@ -1222,7 +1222,7 @@
       "size": 7546
     },
     "js/rpg-core.js": {
-      "sha256": "5cc1f828ee1aa62cba7512d4fa784db4d48ddec7eead5e784d57a5282c1c80a7",
+      "sha256": "e5fa2075f9e3382db0d6ffaa1fbdc864d259fa9ff997a0b672acce8d10781a50",
       "size": 159644
     },
     "js/rpg-quests.js": {
@@ -1354,12 +1354,12 @@
       "size": 75407
     },
     "js/variable-ai.js": {
-      "sha256": "d6bc50fe80facece3d49a66cafd0bf67aba451c07cc736338afef77b345a11ce",
-      "size": 52844
+      "sha256": "863aaf2eef0e1c71fdcbd8db5a8262a23116c0fbf81cb65116261ba87ae0b5f5",
+      "size": 53456
     },
     "js/variable-parser.js": {
-      "sha256": "e103e48283ed64f09c10cd1eea56803a138fa80f189fda3f5288f5e4a2cc2dc5",
-      "size": 42880
+      "sha256": "8f8cd6ab1d102e1a8bf9fc44ef9b569d90c982a40e0e63773bd578386ce321f1",
+      "size": 43302
     },
     "js/vault.js": {
       "sha256": "d7c3f80616a2af5215bc5353b7294e01263d8b2e898c4c3f18f646ebcb4e7263",
@@ -1498,8 +1498,8 @@
       "size": 17870
     },
     "js/yunqi-regex-data.js": {
-      "sha256": "c8ce990392bb5c16fa5f7d9d9a48097805ad39fa18324868a3181483660fee9c",
-      "size": 19319
+      "sha256": "dd703d4badd4c7c2419aab954dd4da24ced34e4990495ce7ef625d71f6f94d3e",
+      "size": 19443
     },
     "js/yunqi-regex.js": {
       "sha256": "de96c085aa6e2c6f5bd5193fd5762583a05389854e5067061b468ec1557a98a2",
@@ -1538,11 +1538,11 @@
       "size": 1016
     },
     "map-preview.html": {
-      "sha256": "962dc64533bf6fcaab9c8a561308f4d2f79614957cda60411dd0a634ada90721",
+      "sha256": "a4ca8e1a44ddaa553177ec08d0fbc8e668616f5a392557c15f3af517968ef88b",
       "size": 3545
     },
     "map-verified.html": {
-      "sha256": "e994c62e51fe076b512edc6c7f161f18bbf4ae9f3c7f905d1c6f4f5956dc1109",
+      "sha256": "2a451e97cda67b8dd0db9d8197187e2b33283312cacb266961adc5c08ce784d2",
       "size": 2232
     },
     "mobile-server.ps1": {
@@ -1550,11 +1550,11 @@
       "size": 3546
     },
     "opening.html": {
-      "sha256": "c1dda7ee7182da5aca3d4e35bb181ece7c94387d86d4b48028f5fed12e6d310a",
+      "sha256": "d0ef8329e35a87249c363d3a7fa7e7a66f7d7c9fde7f391b2d9cfa27107be9dd",
       "size": 11564
     },
     "package.json": {
-      "sha256": "c811a529b085b7ff8095272c3afeb19277b84674915fbfecfc08e2e6c31dceda",
+      "sha256": "03e1e6aa2a4c76ba752a869c078dbb20c95053ae689ab07e3d584e44444323ad",
       "size": 2115
     },
     "plugin/yunjing-skill/install.sh": {
@@ -1586,16 +1586,40 @@
       "size": 5801
     },
     "QUICKSTART.txt": {
-      "sha256": "0b6a4503a3b9b7496f361cdb6af2f9f72f5579bbfe49d0dc99539c6b4e76a07a",
+      "sha256": "beedb190232bd17883845879a0872152f0e9cdd2cf9ccc382e8cf056a7f9c8e1",
       "size": 19467
     },
     "README.md": {
-      "sha256": "88b16ff76aeeeb3edd9269d46a3077eeb00e2f33da5554f3fb44e003b1644fa5",
-      "size": 25369
+      "sha256": "c8de5b31d13f2828f5f898744778276f2370cc13d4c4706d3b2c1e57e9281be6",
+      "size": 25396
     },
     "release-notes.json": {
       "sha256": "f32accf26425608ab005ae80d9f6e7818a77a49ddd81fc7723cac6bf252d2a13",
       "size": 33552
+    },
+    "release-staging/canon-05.js": {
+      "sha256": "561fa65602c6314906b80d3dbbffc07b5dbd3c49a8d8a171590c3881dffd657e",
+      "size": 582105
+    },
+    "release-staging/canon-06.js": {
+      "sha256": "d8746c8d392625d52d715efd62307f4ca5f875a7bb6e3577901e5ee54b2ce870",
+      "size": 1035363
+    },
+    "release-staging/canon-07.js": {
+      "sha256": "4713dca9982e1e0c4873baef5129b2fd9f4bbf4fa33526a273291823f6a888ba",
+      "size": 482855
+    },
+    "release-staging/free-01.js": {
+      "sha256": "7bad5cb95a4ad02605a4e7cdf900c5791359ddc02f7b51a3c1de2ebd94557660",
+      "size": 396953
+    },
+    "release-staging/registry.json": {
+      "sha256": "b9c83f41e6d9a4915a23807a88e9dac4e37f04b86fec970a17cd621c8f34deda",
+      "size": 12834
+    },
+    "release-staging/writing-suite.js": {
+      "sha256": "7b125e161374c02b55dbfed9eccf6369715e2df3a13b9ead45826b62f47c30a7",
+      "size": 154522
     },
     "releases/yunqi-latest.json": {
       "sha256": "a124c9cbbb3e12a9738f243e83e912f7378834dd29a79ccd5fe07fde362f234d",
@@ -1610,11 +1634,11 @@
       "size": 1214
     },
     "selftest.html": {
-      "sha256": "c3b266edac115f604e1bbd23c56fbaf7ee58c5999d63eecc960f9c817de17309",
+      "sha256": "81205142f38b499c7a44ba16284a336134ab796a59c37dd75daae396dc13aeb2",
       "size": 8095
     },
     "settings.html": {
-      "sha256": "d613ddbcf3d80fd80fe409f9a809642aec1650e98cea73e6ebbf9b3256b0e442",
+      "sha256": "d10aff35040e374e90bb0be9836814e9dc77130c79c857569f45228f9b68b9a6",
       "size": 45750
     },
     "start-mac.command": {
@@ -1638,23 +1662,23 @@
       "size": 61300
     },
     "studio.html": {
-      "sha256": "541ff68c8e7f6e9c446b48c348a266ab9f3f34f2b0f8d668df52e4005b5accbc",
+      "sha256": "8d248dfed0bb538ee048f1c32d9bef39d8d20d279f35c3738dbbbb2ef0651ea3",
       "size": 95752
     },
     "sw.js": {
-      "sha256": "b6218a4c24c379ca3e737a20a089a976a61c48362c0e4a12408f06e92d9a4ac5",
+      "sha256": "726040a512f374524e27a9d5fefe94e815bbd29123e6295c0d059b9d6f3505cc",
       "size": 33782
     },
     "update-latest.json": {
-      "sha256": "69b3979c6cd823ccc850b272726a8247ad6b6140ddaee9da54bbc0ccf3a6ec88",
-      "size": 1892
+      "sha256": "e733fb9f1e56d111dae06f9dce06b460367bb3ff823b9cee44e40978add8e876",
+      "size": 1852
     },
     "VERSIONS.md": {
-      "sha256": "2ae6f2388f9e84cfa46cb5fc4e6e86f4682aa319e41f8b135e3a13249263f56e",
-      "size": 351039
+      "sha256": "a265ffbd673f68495c0ac561f9f999f03f7f15ec3df8c89b90bb65dbecb0d521",
+      "size": 353658
     },
     "xiaoyun.html": {
-      "sha256": "83cc5618849bc68ef2eab9d2e2e8f064df11459fcd00bae859a71a7cdc2eaec9",
+      "sha256": "8cad6633464e969413cfc8430c30aa895f7e7de80d3cce99f99c9e599856f3f7",
       "size": 38948
     },
     "yunjing-test/DEFECTS-v4.07.2.md": {
@@ -1690,7 +1714,7 @@
       "size": 5103
     },
     "世界地图一览图-原著对照.html": {
-      "sha256": "c1dd046cd4e28fbe0453c17a869c41ee37fce49da30dcbef6555643209c3bf14",
+      "sha256": "a0df4a62972367c74bbcd297b8afd2cf8df859776bc58c80fe51bb10341a58ff",
       "size": 1621608
     },
     "云境-v7.0.5-缺陷清单逐条验收报告.html": {
@@ -1706,7 +1730,7 @@
       "size": 5119
     },
     "品牌资产总览.html": {
-      "sha256": "98ff2dfe2e80b53b0899750f949369b548943747128010bff4dfbf62c4cb11b9",
+      "sha256": "8c1363486c6294f9516cc45bf8378b75c60e0fda5e4f3338e2bb491f8dae3ef0",
       "size": 5906
     },
     "手机端启动.html": {

@@ -27,7 +27,12 @@ def main():
           model:!!document.getElementById('cfg_endpoint'), font:!!document.getElementById('fontBtn'),
           theme:!!document.getElementById('themeBtn'), secs:document.querySelectorAll('section.sec').length})""")
         check("设置页-无创作区", r["noCreate"], r)
-        check("设置页-模型/字体/主题齐备", r["model"] and r["font"] and r["theme"], r)
+        # v7.8.x 产品决策：主题工坊已彻底移除（settings.html 有明确注释），
+        # 阅读外观固定跟随世界，本页不再有 themeBtn。原断言「模型/字体/主题齐备」
+        # 要求 themeBtn 存在，与产品现状冲突，是历史过时测试（从 v7.8.0 起恒红）。
+        # 改为：模型与字体入口仍在 + 主题按钮确实已移除（确认移除生效，不是漏删）。
+        check("设置页-模型/字体齐备", r["model"] and r["font"], r)
+        check("设置页-主题工坊已移除(v7.8.x)", not r["theme"], r)
         check("设置页-至少4分区", r["secs"] >= 4, r)
         check("设置页-0报错", not errs, errs)
         # 模型保存生效
