@@ -91,7 +91,15 @@ def main():
         check("S1 无透明女孩层(已弃用)", len(pg.query_selector_all(".ci-girl-layer,.ci-girl-video"))==0)
 
         # ② 标题停留（~2500ms，处于 2200-3500ms 停留期）：大字完全可见、有字距(电影感)、封面仍未推进
-        pg.wait_for_timeout(1200)
+        # 时序加固：原用固定 wait 1200ms 采样，CI 慢机器上动画尚未走到完全显现（实测 op=0.57）
+        # 造成偶发红。改为等待条件达成（对齐 S3 的 wait_for_function 思路），慢机器多等即可。
+        try:
+            pg.wait_for_function(
+                "()=>{const e=document.querySelector('.ci-titlecard');"
+                "return e && parseFloat(getComputedStyle(e).opacity)>0.9;}",
+                timeout=3000)
+        except Exception:
+            pass
         check("S2 大字完全显现", op(pg,".ci-titlecard")>0.9, op(pg,".ci-titlecard"))
         tr = pg.eval_on_selector(".ci-titlecard","el=>getComputedStyle(el).letterSpacing")
         check("S2 大字拉开字距(电影片头质感)", tr not in ("normal","0px"), tr)
