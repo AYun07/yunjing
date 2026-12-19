@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "version": "7.8.8",
-  "generatedAt": "2026-12-19T07:58:11.851Z",
+  "generatedAt": "2026-12-19T08:53:19.673Z",
   "count": 432,
   "sources": [
     "https://ghproxy.net/https://raw.githubusercontent.com/AYun07/yunjing/main/",
@@ -1590,8 +1590,8 @@
       "size": 19467
     },
     "README.md": {
-      "sha256": "c8de5b31d13f2828f5f898744778276f2370cc13d4c4706d3b2c1e57e9281be6",
-      "size": 25396
+      "sha256": "8be80fcb29fce52840c9b74f38c9b0fc5acfbc5846691efb4561674f26ddae55",
+      "size": 25876
     },
     "release-notes.json": {
       "sha256": "f32accf26425608ab005ae80d9f6e7818a77a49ddd81fc7723cac6bf252d2a13",

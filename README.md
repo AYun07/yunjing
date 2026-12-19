@@ -17,7 +17,7 @@
 - [三、扩展包怎么用](#三扩展包怎么用)
 - [四、云境能做什么](#四云境能做什么)
 - [五、快速开始](#五快速开始)
-- [六、三端安装](#六三端安装)
+- [六、五种下载安装使用方式](#六五种下载安装使用方式)
 - [七、边界，丑话说在前面](#七边界丑话说在前面)
 - [八、项目文件树](#八项目文件树)
 - [九、版本与技术决定](#九版本与技术决定)
@@ -187,20 +187,23 @@ dlc/packages/*.js      ← 包体本体
 
 ---
 
-## 六、三端安装
+## 六、五种下载安装使用方式
 
-当前版本 **v7.8.8，网页端 / Windows 桌面端 / Android 手机端三端机制一致**——扩展包机制是纯前端能力，三端行为相同：同一个下载源、同一个安装流程、同一个本机缓存。
+当前版本 **v7.8.8**。云境只有五种下载安装使用方式：**源码包、PC 端、安卓端、iOS 端、网页端**。没有第六种——扩展包不是第六种安装方式，而是在这五种方式里统一按需加载的内容（见第二章）。
 
 > **v7.8.8 是 v7.8.7 文学质量收口的第二层审计**：对 5/5 全绿结论补做「文学质量量化 + 变量填表逐条 diff」，抓实并根治 3 个真缺陷——① 解析器未闭合块吞掉登记官最后一行 `+物品 x1`（P0，玩家道具面板永久缺件）；② 登记官对主笔 status 持有栏新物品漏登（开局携带物永远不进面板）；③ 作者元思考半角括号形态（`(Thinking：…需让玩家决定…)`）漏进玩家正文，显示层现全角/半角通吃兜底。另做全仓 API key 穷尽审计：源码/构建产物/文档 0 个真实 key，密钥永远不进任何包，所有接口由玩家下载后自己填。
 
-> **三端版本号已同源到 7.8.8**：`client/electron/package.json`（桌面端壳版本）、`client/capacitor-app/android/app/build.gradle`（`versionName 7.8.8` / `versionCode 788`）、`client/capacitor-app/capacitor.config.json`（iOS `versionName`）、`dlc/registry.json`（`appVersion`）全部纳入 `scripts/sync-version.mjs` 的同步范围，`--check` 不同源即退出码 1，CI 当场拦截。
+> **五个端的版本号已同源到 7.8.8**：`studio.html`（网页/iOS/源码共用）、`client/electron/package.json`（PC 端壳）、`client/capacitor-app/android/app/build.gradle`（安卓端）、`client/capacitor-app/capacitor.config.json`（iOS）、`dlc/registry.json`（扩展包索引）全部纳入 `scripts/sync-version.mjs` 的同步范围，`--check` 不同源即退出码 1，CI 当场拦截。
 
-| 端 | 产物 / 方式 | 说明 |
-|---|---|---|
-| **网页 / PWA** | 站点直接部署，或浏览器打开后「添加到主屏幕」 | 断网可跑，Service Worker 自动更新缓存；iOS 用 Safari 添加到主屏幕（免费方案，不出签名 IPA），macOS 添加到程序坞 |
-| **Windows 桌面端** | `YunJing-v7.8.8-windows-portable.exe`（免安装便携版，Release 资产） | 免安装双击即玩，内容文件与外壳分存、启动静默对账自更新；安装向导版 NSIS 包同样在 Release 可下 |
-| **Android 手机 / 平板** | `YunJing-v7.8.8-android.apk` | Capacitor 套壳、全屏无浏览器框，手机竖屏、平板竖/横屏适配；重媒体外置（运行时 CDN 补下）控体积；装过旧版若提示签名冲突，先卸载旧版再装 |
-| **源码 / 本地部署** | 该版 tag 的 Source code (zip)，或 `git clone` | 想改代码、Linux、自建网关、本地部署走这条 |
+| # | 方式 | 产物 / 入口 | 说明 |
+|---|---|---|---|
+| 1 | **源码包** | 该版 tag 的 Source code (zip)，或 `git clone` | 想改代码、Linux、自建服务器、本地部署走这条；下载后按 [QUICKSTART.txt](QUICKSTART.txt) 启动 |
+| 2 | **PC 端（Windows）** | `YunJing-v7.8.8-windows-portable.exe`（免安装双击即玩）或 `YunJing-v7.8.8-Windows-setup-x64.exe`（安装向导） | Release 资产下载；内容文件与外壳分存、启动静默对账自更新 |
+| 3 | **安卓端** | `YunJing-v7.8.8-android.apk` | Capacitor 套壳、全屏无浏览器框，手机竖屏、平板竖/横屏适配；签名冲突先卸载旧版再装 |
+| 4 | **iOS 端** | Safari 打开网页 →「分享」→「添加到主屏幕」 | 免费方案，全屏像 App、断网可跑；不出签名 IPA（需付年费），故走 PWA |
+| 5 | **网页端** | 站点直接打开，或浏览器「添加到主屏幕」 | 零安装、断网可跑，Service Worker 自动更新缓存；macOS 可添加到程序坞 |
+
+> 五种方式用的都是同一套内容、同一个下载源、同一份本机存档——扩展包在五种方式里都能按需下载安装，行为一致。桌面端提供免安装便携版与安装向导两个文件，是 PC 端这一种方式的两种载体，不是两种安装方式。
 
 **关于体积**：安装包走瘦身策略——小云动作视频与地图底图不进安装包，运行时按相对路径从 CDN 拉取、失败回退 raw 源并缓存到本地；离线时文字、对话、存档、地图交互全部正常，只是视频不播、底图回退矢量地形。v7.8.0 起再加一层：**扩展包本体也不进安装包**，按需下载。这样安装包只装「玩卡 + 7 个世界 + 全部引擎」。
 
