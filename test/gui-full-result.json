@@ -1,0 +1,118 @@
+{
+  "version": "7.6.7",
+  "total": 12,
+  "pass": 8,
+  "fail": 4,
+  "pageErrors": 0,
+  "dialogs": 0,
+  "results": [
+    {
+      "cat": "封面入口",
+      "name": "四入口逐一进入",
+      "ok": true,
+      "detail": "4/4 入口可点: ◆ 踏云 开启新篇 / ◆ 续梦 再续前尘 / ◆ 观星 天地设置 / ◆ 造物 万象工坊"
+    },
+    {
+      "cat": "创作室·向导态",
+      "name": "按钮全量点击",
+      "ok": false,
+      "detail": "枚举 28 个(含窗口键0)，真实命中 25，有可见反馈 12，命中失败 3，退出 0"
+    },
+    {
+      "cat": "创作室·向导态",
+      "name": "输入框全量键盘输入",
+      "ok": true,
+      "detail": "枚举 17 个，成功 17，失败 0"
+    },
+    {
+      "cat": "创作室·游玩态",
+      "name": "按钮全量点击",
+      "ok": false,
+      "detail": "枚举 43 个(含窗口键0)，真实命中 21，有可见反馈 12，命中失败 22，退出 0"
+    },
+    {
+      "cat": "性格芯片",
+      "name": "72芯片逐个点击",
+      "ok": false,
+      "detail": "可见 72 枚，点击 0，点亮 0，样例 仁厚/侠义/忠诚/清正/乐观"
+    },
+    {
+      "cat": "资料面板",
+      "name": "12 Tab逐一打开比对",
+      "ok": false,
+      "detail": "打开 0/12，有内容 0"
+    },
+    {
+      "cat": "设置页",
+      "name": "按钮全量点击",
+      "ok": true,
+      "detail": "枚举 7 个(含窗口键3)，真实命中 3，有可见反馈 2，命中失败 1，退出 0"
+    },
+    {
+      "cat": "设置页",
+      "name": "输入框全量键盘输入",
+      "ok": true,
+      "detail": "枚举 13 个，成功 12，失败 1"
+    },
+    {
+      "cat": "小云页",
+      "name": "按钮全量点击",
+      "ok": true,
+      "detail": "枚举 11 个(含窗口键3)，真实命中 6，有可见反馈 3，命中失败 2，退出 0"
+    },
+    {
+      "cat": "小云页",
+      "name": "输入框全量键盘输入",
+      "ok": true,
+      "detail": "枚举 1 个，成功 1，失败 0"
+    },
+    {
+      "cat": "自检页",
+      "name": "运行全部检查",
+      "ok": true,
+      "detail": "自检结果已渲染"
+    },
+    {
+      "cat": "世界资料",
+      "name": "20界逐一进入比对",
+      "ok": true,
+      "detail": "20/20 界有内容，异常: 无"
+    }
+  ],
+  "pageErrorSamples": [],
+  "dialogSamples": [],
+  "detail": {
+    "studioWiz": {
+      "total": 28,
+      "hit": 25,
+      "resp": 12,
+      "noHit": 3,
+      "dead": 0,
+      "skipped": 0
+    },
+    "studioPlay": {
+      "total": 43,
+      "hit": 21,
+      "resp": 12,
+      "noHit": 22,
+      "dead": 0,
+      "skipped": 0
+    },
+    "setBtns": {
+      "total": 7,
+      "hit": 3,
+      "resp": 2,
+      "noHit": 1,
+      "dead": 0,
+      "skipped": 3
+    },
+    "xyBtns": {
+      "total": 11,
+      "hit": 6,
+      "resp": 3,
+      "noHit": 2,
+      "dead": 0,
+      "skipped": 3
+    }
+  }
+}

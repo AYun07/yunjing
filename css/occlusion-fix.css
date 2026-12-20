@@ -1,0 +1,143 @@
+/* ============================================================
+   云境 · 主界面遮挡修复  v6.9.0
+   实测（Chrome 1440/1280/900 三视口）发现三处遮挡：
+   1) 底部世界状态条 .wr-hud（fixed,z50）盖住输入行/发送键
+   2) 右下角小云立绘盖住正文选项与发送键
+   3) 顶部"未配置模型"提示条占一行
+   本文件只做视觉层修正，不改任何功能逻辑。
+   ============================================================ */
+
+/* 1) 给正文区底部留出世界状态条的空间，输入行不再被盖住。
+   wr-hud 高度实测约 34~40px，留 52px 余量。 */
+body.has-left-rail #chatArea { padding-bottom: 54px; }
+body.has-left-rail #chatArea .input-row { position: relative; z-index: 60; }
+
+/* 世界状态条本身降到输入行之下，不再抢点击 */
+.wr-hud { z-index: 40; }
+
+/* 2) 小云立绘：缩小 + 半透明 + 穿透点击，只有 hover 时才恢复不透明与可点，
+   这样它不再挡住正文/选项/发送键，但仍是一个可见、可点开的 AI 管家入口。 */
+#xyBuddy .xy-orb {
+    width: 72px;
+    height: 92px;
+    opacity: .62;
+    transition: opacity .2s, transform .3s;
+}
+#xyBuddy:hover .xy-orb,
+#xyBuddy .xy-orb:hover { opacity: 1; }
+/* v7.0.0 组1-T01/T02：容器恢复 auto，保证立绘拖拽与面板按钮事件委托可用。
+   容器自身不绘制任何背景，透明空白区不拦截正文点击（只有立绘是常驻命中区）。
+   v7.3.1：面板 .xy-panel 不再无条件 auto——它默认 opacity:0，无条件 auto 会
+   变成 330×349 的隐形点击黑洞（玩家反馈「小云身上巨大看不到边框挡按钮」）。
+   面板仅在 .on 真正展开时接收点击（见下方规则与 xiaoyun-buddy.css）。 */
+#xyBuddy { pointer-events: auto; }
+#xyBuddy .xy-orb { pointer-events: auto; }
+@media (min-width: 901px) {
+    /* 宽屏：立绘右移贴边，进一步远离正文中间 */
+    #xyBuddy { right: 10px; bottom: 46px; }
+}
+@media (max-width: 900px) {
+    /* v7.0.0 组1-T02：窄屏立绘热区放大到 >=44x44 并提高可见度，保证触摸可稳定按住拖动。
+       面板在小屏另有 scale(.68) 缩放，故按反推加大到 72x92（缩放后仍 >=44）；
+       仍贴右缘、避开输入行中央。 */
+    #xyBuddy { right: 6px; bottom: 44px; }
+    #xyBuddy .xy-orb { width: 72px; height: 92px; opacity: .85; }
+}
+
+/* 3) 顶部"未配置模型"提示条：压低存在感，一行内且可单行省略，
+   不要因为换行把正文往下顶。 */
+#apiHintBar, .api-hint-bar, [class*="apiHint"] {
+    max-height: 40px;
+    overflow: hidden;
+}
+#apiHintBar .ah-body, .api-hint-bar .ah-body {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 4) 世界时钟胶囊（world-clock.js，fixed z9000 left:12px top:60px）：
+   v7.0.3 实测（1366×900，桌面端自绘标题栏把顶栏下移到 y≈89）：时钟落在 (12,60)，
+   正好压在顶栏左侧「返回」按钮上边缘，导致返回点不到。
+   修法：一律把时钟向右移，离开左上角返回按钮区；有左栏时移到左栏右缘之外。 */
+/* v7.3.1：初始避让定位。拖拽时 world-clock 会用 inline !important 覆盖本规则
+   （见 makeDraggable 的 opt.forceImportant），从而支持左右移动。 */
+#worldClockPill { left: 96px !important; }
+body.has-left-rail #worldClockPill { left: 192px !important; }
+.left-rail { position: relative; z-index: 55; }
+#leftRail .lr-head { position: relative; z-index: 5; }
+
+/* ============================================================
+   v7.0.1 输入可达性加固（问题8/9/13/16）
+   用户反馈「小云对话框无法输入 / 主对话框无法输入 / 部分选项无法点击 /
+   边缘区域被遮挡」。实测输入事件绑定完好，元凶是遮挡层残留：
+   ① 小云面板需盖过自绘标题栏/氛围层，否则输入框被吞点击；
+   ② 输入行必须处在所有 fixed 装饰之上，保证 elementFromPoint 命中输入框本身；
+   ③ 状态抽屉 .open 残留会让 .input-area 永久 visibility:hidden，加兜底恢复。
+   ============================================================ */
+/* ① 小云层级抬到标题栏(9500)与氛围层(9400)之上，输入框可点可输入。
+   v7.3.1 修复「小云身上巨大隐形边框遮挡按钮」：旧版无条件给 .xy-panel 设
+   pointer-events:auto，而面板默认 opacity:0 visibility:visible（330×349），
+   形成一块看不见却吞点击的透明板，盖住其下按钮。改为仅 .on（真正展开）时接收点击；
+   去掉 :hover 规则（hover 不改 opacity，只会让透明面板继续吞点击）。 */
+#xyBuddy { z-index: 9600 !important; }
+#xyBuddy .xy-panel.on { pointer-events: auto; }
+/* 立绘透明空白区穿透，只有立绘本身接收点击，不吞正文 */
+#xyBuddy .xy-orb { pointer-events: auto; }
+
+/* ② 输入行提到所有 fixed 装饰之上，保证命中输入框本体 */
+#chatArea .input-area, .input-area { position: relative; z-index: 70; }
+#userInput, #sendBtn { position: relative; z-index: 71; }
+
+/* ③ v7.4.0：无条件保证输入区可见可交互。
+   旧规则 body:not(:has(#statusPanel.open)) 只在抽屉未开时恢复——一旦状态抽屉 .open
+   因跨断点/旋转/异步残留，:has 命中就让 .input-area 永久 visibility:hidden，
+   表现为「对话框有时无法输入」。抽屉自身有遮罩层，无需靠隐藏输入区避让，故改为无条件恢复。 */
+body .input-area { visibility: visible !important; pointer-events: auto !important; }
+#userInput, #sendBtn { visibility: visible !important; pointer-events: auto !important; }
+
+/* ④ 边缘：四边统一安全区，fixed 元素不再贴死边缘遮住内容 */
+.wr-hud { bottom: calc(8px + env(safe-area-inset-bottom, 0px)); right: calc(8px + env(safe-area-inset-right, 0px)); left: calc(8px + env(safe-area-inset-left, 0px)); }
+/* v7.6.5：原 top:60px 压在顶部标题文字上挡字，下移到标题栏下方 */
+#worldClockPill { top: calc(82px + env(safe-area-inset-top, 0px)); }
+
+/* ============================================================
+   状态栏可读性（v7.3.0 调整）
+   旧版双层重投影 0.92/0.7 会让细字发糊（玩家反馈阴影过重看不清），
+   改为单层轻投影，靠底色对比保证可读；并接入独立缩放 --status-scale，
+   默认跟随正文 --font-scale，可在设置里单独调状态栏字号。
+   ============================================================ */
+#yjStatusSection,
+#yjStatusSection .yj-st-k,
+#yjStatusSection .yj-st-v,
+#yjStatusSection .yj-st-gname,
+#yjStatusSection .section-title,
+#yjStatusSection .yj-st-cog,
+#yjStatusSection .yj-st-flags {
+  text-shadow: 0 1px 2px rgba(0,0,0,.38);
+  font-size: calc(13px * var(--status-scale, var(--font-scale, 1)));
+}
+#yjStatusSection .yj-st-k { font-size: calc(11px * var(--status-scale, var(--font-scale, 1))); }
+#yjStatusSection .yj-st-v { font-size: calc(13px * var(--status-scale, var(--font-scale, 1))); }
+#yjStatusSection .section-title { font-size: calc(14px * var(--status-scale, var(--font-scale, 1))); }
+#yjStatusSection .yj-st-v { color: #fff6dc !important; font-weight: 600; }
+#yjStatusSection .yj-st-k { color: #e9dfc4 !important; }
+/* 未套皮肤时给状态栏整体一层暗底，防止浅主题下浅字融入背景 */
+#yjStatusSection:not([data-status-skin]) {
+  background-color: rgba(18,16,28,.55) !important;
+  border-radius: 9px;
+}
+
+/* ============================================================
+   v7.7.0 右栏「◈ 完整状态栏」标题单行化
+   实测（1440/1280 视口，右栏 277px 宽）：section-title 默认 white-space:normal，
+   「◈ 完整状态栏」文字 + 「⚙ 设置」按钮在窄栏里被撑成 2 行（titleH≈40px），
+   观感像标题竖排/截断。改为 flex 横排：文字与设置按钮同行，标题 nowrap。
+   只调布局，不动 8 套皮肤对 .section-title 的 color/font/border 覆盖。 */
+#yjStatusSection .section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+#yjStatusSection .section-title .yj-st-cog { flex: none; margin-left: auto; }

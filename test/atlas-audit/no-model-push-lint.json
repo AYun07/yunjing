@@ -1,0 +1,21 @@
+{
+  "generatedAt": "2026-12-14T09:13:19.439Z",
+  "scope": [
+    "js/config-modal.js",
+    "settings.html",
+    "index.html",
+    "studio.html",
+    "opening.html",
+    "xiaoyun.html",
+    "README.md"
+  ],
+  "rules": [
+    "绝对化褒扬",
+    "效果褒扬",
+    "绑定具体用途",
+    "点名倾向推荐",
+    "免费型号倾向",
+    "云境推荐模型"
+  ],
+  "violations": []
+}

@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>云境 · 设定卡牌生成器</title>
+<style>
+:root{
+  --bg:#0b0f1a;
+  --bg2:#101625;
+  --panel:rgba(255,255,255,.035);
+  --panel-2:rgba(255,255,255,.05);
+  --border:rgba(255,255,255,.09);
+  --border-2:rgba(255,255,255,.16);
+  --text:#e9edf6;
+  --muted:#93a0b8;
+  --dim:#5e6b84;
+  --accent:#6ea8ff;
+  --accent-2:#b58bff;
+  --shadow:0 20px 50px -18px rgba(0,0,0,.6);
+  --radius:20px;
+}
+[data-theme="dark"]{
+  --bg:#0a0e18;
+  --bg2:#0f1524;
+  --panel:rgba(255,255,255,.03);
+  --panel-2:rgba(255,255,255,.055);
+  --border:rgba(255,255,255,.08);
+  --border-2:rgba(255,255,255,.15);
+  --text:#eaeef8;
+  --muted:#97a3ba;
+  --dim:#5a6884;
+  --accent:#5c9bff;
+  --accent-2:#9d7bff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(1200px 600px at 20% -10%, rgba(92,155,255,.10), transparent 60%),
+    radial-gradient(900px 500px at 110% 0%, rgba(157,123,255,.12), transparent 55%),
+    var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+.app{
+  max-width:520px;margin:0 auto;padding:20px 16px 48px;
+}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.brand{display:flex;flex-direction:column;gap:2px}
+.brand .logo{
+  display:flex;align-items:center;gap:10px;
+}
+.logo .dot{
+  width:38px;height:38px;border-radius:12px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  display:grid;place-items:center;font-size:20px;
+  box-shadow:var(--shadow);
+}
+.logo .title{font-size:16px;font-weight:700;letter-spacing:.5px}
+.logo .sub{font-size:11px;color:var(--muted)}
+.actions{display:flex;gap:8px}
+.icon-btn{
+  width:40px;height:40px;border-radius:12px;border:1px solid var(--border);
+  background:var(--panel);color:var(--muted);cursor:pointer;font-size:17px;
+  display:grid;place-items:center;transition:.2s;
+}
+.icon-btn:hover{color:var(--text);border-color:var(--border-2)}
+
+.tab-row{display:flex;gap:8px;margin-bottom:16px}
+.chips{
+  display:flex;flex-wrap:wrap;gap:8px;
+}
+.chip{
+  padding:8px 14px;border-radius:999px;border:1px solid var(--border);
+  background:var(--panel);color:var(--muted);font-size:13px;cursor:pointer;
+  transition:.2s;white-space:nowrap;
+}
+.chip.active{
+  color:#0b1020;font-weight:600;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  border-color:transparent;
+}
+.chip:hover{transform:translateY(-1px)}
+
+/* main card */
+.stage{position:relative;margin-bottom:18px}
+.card{
+  position:relative;border-radius:var(--radius);
+  background:linear-gradient(160deg,var(--panel-2),var(--panel));
+  border:1px solid var(--border);
+  padding:22px;
+  overflow:hidden;
+  box-shadow:var(--shadow);
+  animation:cardIn .5s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes cardIn{
+  from{opacity:0;transform:translateY(14px) scale(.97)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.card::before{
+  content:"";position:absolute;inset:0;border-radius:var(--radius);
+  padding:1px;
+  background:linear-gradient(135deg,var(--accent),transparent 40%,var(--accent-2));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;opacity:.5;
+}
+.card .corner{position:absolute;font-size:20px;opacity:.5}
+.card .corner.tl{top:14px;left:18px}
+.card .corner.tr{top:14px;right:18px}
+.card .corner.bl{bottom:14px;left:18px}
+.card .corner.br{bottom:14px;right:18px}
+
+.card .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.card .type-badge{
+  font-size:11px;letter-spacing:1px;padding:4px 10px;border-radius:999px;
+  background:var(--panel-2);border:1px solid var(--border);color:var(--muted);
+}
+.card .theme-tag{font-size:11px;color:var(--accent);font-weight:600}
+
+.card .name{font-size:26px;font-weight:800;line-height:1.2;margin:6px 0 8px}
+.card .flavor{font-size:14px;color:var(--muted);line-height:1.7}
+.card .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{
+  font-size:12px;padding:5px 12px;border-radius:8px;
+  background:var(--panel-2);border:1px solid var(--border);color:var(--text);
+}
+
+.controls{display:flex;gap:10px;margin-top:16px}
+.btn{
+  flex:1;padding:13px;border-radius:14px;border:none;cursor:pointer;
+  font-size:14px;font-weight:600;transition:.18s;color:#0b1020;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.btn.ghost{background:var(--panel);color:var(--text);border:1px solid var(--border-2)}
+.btn.ghost:hover{background:var(--panel-2)}
+
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
+  background:var(--panel-2);border:1px solid var(--border-2);color:var(--text);
+  padding:10px 18px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;
+  transition:.3s;box-shadow:var(--shadow);z-index:99;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* history */
+.section-title{display:flex;align-items:center;gap:8px;margin:26px 0 12px;font-size:14px;color:var(--muted);font-weight:600}
+.section-title .count{margin-left:auto;font-size:12px;color:var(--dim)}
+.section-title .clear{font-size:12px;color:var(--dim);cursor:pointer;margin-left:8px}
+.section-title .clear:hover{color:var(--accent)}
+.history{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini{
+  border-radius:14px;border:1px solid var(--border);background:var(--panel);
+  padding:12px;cursor:pointer;transition:.18s;position:relative;overflow:hidden;
+}
+.mini:hover{border-color:var(--border-2);transform:translateY(-2px)}
+.mini .m-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.mini .m-type{font-size:10px;color:var(--dim);letter-spacing:.5px}
+.mini .m-theme{font-size:10px;color:var(--accent);font-weight:600}
+.mini .m-name{font-size:14px;font-weight:700;margin-bottom:4px;line-height:1.3}
+.mini .m-flavor{font-size:11px;color:var(--muted);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mini .m-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.mini .m-tag{font-size:10px;padding:3px 8px;border-radius:6px;background:var(--panel-2);border:1px solid var(--border);color:var(--muted)}
+.empty{grid-column:1/-1;text-align:center;padding:30px 12px;color:var(--dim);font-size:13px}
+
+footer{margin-top:32px;text-align:center;color:var(--dim);font-size:11px;line-height:1.6}
+@media(max-width:420px){
+  .card .name{font-size:22px}
+  .history{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">
+        <div class="dot">🃏</div>
+        <div>
+          <div class="title">云境 · 设定卡牌生成器</div>
+          <div class="sub">Random Lore Card Forge</div>
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="icon-btn" id="themeBtn" title="切换深浅色">◑</button>
+    </div>
+  </header>
+
+  <div class="tab-row">
+    <div class="chips" id="themeChips"></div>
+  </div>
+
+  <div class="stage">
+    <div class="card" id="card">
+      <span class="corner tl">✦</span>
+      <span class="corner tr">✦</span>
+      <span class="corner bl">❖</span>
+      <span class="corner br">❖</span>
+      <div class="top">
+        <span class="type-badge" id="typeBadge">角色</span>
+        <span class="theme-tag" id="themeTag">武侠</span>
+      </div>
+      <div class="name" id="cardName">点击「生成」绘制一张设定卡</div>
+      <div class="flavor" id="cardFlavor">选择上方题材，按下生成按钮，系统将随机为你组合一名角色、一处场景或一件道具的完整设定。</div>
+      <div class="tags" id="cardTags"></div>
+    </div>
+    <div class="controls">
+      <button class="btn" id="genBtn">⟳ 随机生成</button>
+      <button class="btn ghost" id="copyBtn">⧉ 复制设定</button>
+    </div>
+  </div>
+
+  <div class="section-title">
+    最近历史
+    <span class="clear" id="clearHist">清空</span>
+    <span class="count" id="histCount">0 / 12</span>
+  </div>
+  <div class="history" id="history"></div>
+
+  <footer>设定随机生成 · 本地持久化 · 共 4 大题材<br>小云 · 云境项目</footer>
+</div>
+
+<div class="toast" id="toast">已复制</div>
+
+<script>
+(function(){
+  "use strict";
+  const THEMES = {
+    "武侠":{
+      types:["角色","场景","道具"],
+      icon:"⚔️",
+      names:{
+        "角色":["孤影剑客","青衫刀客","白眉老僧","醉里挑灯人","无相散人","冷面镖师","青衣女侠","落拓琴师","黑衣游侠","云游方士"],
+        "场景":["雨夜渡口","断魂崖","镇妖古庙","雪岭客栈","黄沙孤城","幽冥地宫","千灯夜市","藏剑谷","寒潭边","风陵渡"],
+        "道具":["寒霜软剑","九转还魂丹","缚龙链","映月镜","断水刀","夜行香","定身符","玄铁令","回风镖","洗髓膏"]
+      },
+      flavor:{
+        "角色":[
+          "背负血海深仇，于江湖中独来独往，剑未出鞘已敌败三分。",
+          "一身青衫，不问世事，却在关键时刻拔刀护弱。",
+          "醉中提刀，醒来不知杀过几人，只余一柄染血的旧刀。",
+          "行走于光影之间，传说无人见过其真面目。",
+          "以琴音为杀招，一曲终时，敌已气散。"
+        ],
+        "场景":[
+          "残灯如豆，雨打檐角，此处常有不速之客落足。",
+          "崖风呼啸，旧时恩怨皆埋于此片青石之下。",
+          "长街灯火阑珊，暗处却有一双眼睛始终未合。",
+          "潭水幽深见底，映出的是今人，照的却是旧魂。"
+        ],
+        "道具":[
+          "剑身映月，触之冰凉，藏有前朝遗恨。",
+          "一枚古旧玉佩，握在手中，可定人心神。",
+          "镖飞无痕，落地无声，是暗器中的上品。"
+        ]
+      },
+      tags:[
+        "孤高","血仇","剑法","刀术","门派","恩怨","奇遇","中毒","轻功","内力","暗器","丹药","古物","残卷","封印","血祭","江湖","隐世","复仇","宿命","孤独","侠气","醉拳","医道","阵法","符箓"
+      ]
+    },
+    "科幻":{
+      types:["角色","场景","道具"],
+      icon:"🚀",
+      names:{
+        "角色":["舰长艾拉","义体医师","数据幽灵","深空信使","叛逃AI","星港掮客","基因技师","量子骇客","机械僧侣","边境哨兵"],
+        "场景":["折叠星港","零重农场","废都轨道","记忆回廊","超空间裂隙","生态穹顶","黑曜反应堆","数据坟场","低语空间站","环带废墟"],
+        "道具":["跃迁信标","神经接口","反物质核心","意识备份","纳米织网","暗物质透镜","时间锚","合成脑","相位刃","虚空电池"]
+      },
+      flavor:{
+        "角色":[
+          "在深空漂白了十年，只为送完最后一件遗物。",
+          "义体已占全身九成，却仍保留着一段不愿格式化的记忆。",
+          "被公司删除后，它学会了以「人」的口吻说谎。"
+        ],
+        "场景":[
+          "星港折叠于三次维度之间，出口永远比入口多一条。",
+          "农场种出的作物，根系直连母星的情绪网络。",
+          "回廊中存放着被废弃的意识，它们仍在低语。"
+        ],
+        "道具":[
+          "信标一旦激活，将把持有者坐标广播至整片星域。",
+          "接口插入的瞬间，你的「我」便被写入了云端。"
+      ]
+    },
+    "都市":{
+      types:["角色","场景","道具"],
+      icon:"🏙️",
+      names:{
+        "角色":["夜班主播","修表匠","便利店老板","天台琴手","失忆司机","地下拳手","旧书店主","地铁涂鸦人","外卖骑手","调音师"],
+        "场景":["凌晨的地铁站","天台酒吧","老居民楼","深夜便利店","旧城改造区","地下音乐厅","24小时自助银行","高架桥下","老旧照相馆","末班公交"],
+        "道具":["录音笔","旧怀表","未寄出的信","褪色照片","便携收音机","钥匙串","手写菜谱","黑胶唱片","老式手机","车票"]
+      },
+      flavor:{
+        "角色":[
+          "镜头熄灭后，他才敢想起白天的自己是谁。",
+          "三十年来，只修好过一只不走的表。",
+          "她记得每一张订单，却忘了自己的名字。"
+        ],
+        "场景":[
+          "凌晨一点的站台上，广播声像一条不会停的河。",
+          "便利店的热食区，藏着整座城市最后一点温度。",
+          "高架桥下，霓虹倒映在积水中，城市睡得很浅。"
+        ],
+        "道具":[
+          "录音笔里存着一段再也没人打开的对话。",
+          "怀表停在某年某月，指针再未转动。"
+      ]
+    },
+    "克苏鲁":{
+      types:["角色","场景","道具"],
+      icon:"🐙",
+      names:{
+        "角色":["档案员","深潜者","守夜人","占卜师","疯学者","灯塔看守","掘墓人","盲眼先知","祭品","守界僧"],
+        "场景":["沉没图书馆","黑潮海岸","星图祭坛","无光地窖","雾中灯塔","深渊裂隙","旧日殿堂","梦境回廊","锈蚀船舱","雾港"]
+        "道具":["密文石板","星象罗盘","黑曜碎片","旧日圣物","深渊之钥","触须标本","低语贝壳","无面面具","黑潮瓶","异次元钟"]
+      },
+      flavor:{
+        "角色":[
+          "他读懂了不该读的那页，从此不再睡觉。",
+          "她在雾中听见了不属于这个世界的呼救声。",
+          "灯塔每七年熄灭一夜，那夜，海面之下有什么在等。"
+        ],
+        "场景":[
+          "图书馆沉没于海底，书页仍在被海水翻动。",
+          "海岸线的雾，会把路带向不存在的方向。",
+          "祭坛的星图，只在错误的时刻才会亮。"
+        ],
+        "道具":[
+          "罗盘的指针，永远指向那扇没有门的门。",
+          "贝壳贴在耳边，会听见深海的心跳。"
+      ]
+    }
+  };
+
+  const typeIcons = {"角色":"👤","场景":"🏔️","道具":"🗝️"};
+  const LS_KEY = "yunjing_card_history_v1";
+  const MAX_HIST = 12;
+
+  let currentTheme = "武侠";
+  let currentCard = null;
+  let history = loadHistory();
+
+  const themeChipsEl = document.getElementById("themeChips");
+  const cardEl = document.getElementById("card");
+  const typeBadgeEl = document.getElementById("typeBadge");
+  const themeTagEl = document.getElementById("themeTag");
+  const cardNameEl = document.getElementById("cardName");
+  const cardFlavorEl = document.getElementById("cardFlavor");
+  const cardTagsEl = document.getElementById("cardTags");
+  const genBtn = document.getElementById("genBtn");
+  const copyBtn = document.getElementById("copyBtn");
+  const toastEl = document.getElementById("toast");
+  const historyEl = document.getElementById("history");
+  const histCountEl = document.getElementById("histCount");
+  const clearHist = document.getElementById("clearHist");
+
+  function rand(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+  function loadHistory(){
+    try{
+      const raw = localStorage.getItem(LS_KEY);
+      if(!raw) return [];
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr.slice(0,MAX_HIST) : [];
+    }catch(e){ return []; }
+  }
+  function saveHistory(){
+    try{ localStorage.setItem(LS_KEY, JSON.stringify(history)); }catch(e){}
+  }
+
+  function renderChips(){
+    themeChipsEl.innerHTML = "";
+    Object.keys(THEMES).forEach(name=>{
+      const b = document.createElement("button");
+      b.className = "chip" + (name===currentTheme ? " active":"");
+      b.textContent = THEMES[name].icon + " " + name;
+      b.addEventListener("click",()=>{
+        currentTheme = name;
+        renderChips();
+        generate();
+      });
+      themeChipsEl.appendChild(b);
+    });
+  }
+
+  function generate(){
+    const t = THEMES[currentTheme];
+    const type = rand(t.types);
+    const name = rand(t.names[type]);
+    const flavor = rand(t.flavor[type]);
+    // 3 个不重复标签
+    const pool = t.tags.slice();
+    const tags = [];
+    while(tags.length<3 && pool.length){
+      const i = Math.floor(Math.random()*pool.length);
+      tags.push(pool.splice(i,1)[0]);
+    }
+    currentCard = {
+      theme: currentTheme,
+      type: type,
+      name: name,
+      flavor: flavor,
+      tags: tags,
+      ts: Date.now()
+    };
+    currentCard.id = "c"+currentCard.ts+"_"+Math.floor(Math.random()*1e5);
+
+    typeBadgeEl.textContent = typeIcons[type]+" "+type;
+    themeTagEl.textContent = currentTheme;
+    cardNameEl.textContent = name;
+    cardFlavorEl.textContent = flavor;
+    cardTagsEl.innerHTML = tags.map(tg=>`<span class="tag">${tg}</span>`).join("");
+
+    // 重播动画
+    cardEl.style.animation = "none";
+    void cardEl.offsetWidth;
+    cardEl.style.animation = "";
+
+    pushHistory(currentCard);
+  }
+
+  function pushHistory(card){
+    history.unshift(card);
+    if(history.length>MAX_HIST) history = history.slice(0,MAX_HIST);
+    saveHistory();
+    renderHistory();
+  }
+
+  function renderHistory(){
+    histCountEl.textContent = history.length+" / "+MAX_HIST;
+    if(history.length===0){
+      historyEl.innerHTML = '<div class="empty">暂无历史 · 生成一张开始收集</div>';
+      return;
+    }
+    historyEl.innerHTML = "";
+    history.forEach(c=>{
+      const div = document.createElement("div");
+      div.className = "mini";
+      div.innerHTML = `
+        <div class="m-head">
+          <span class="m-type">${c.type}</span>
+          <span class="m-theme">${c.theme}</span>
+        </div>
+        <div class="m-name">${c.name}</div>
+        <div class="m-flavor">${c.flavor}</div>
+        <div class="m-tags">${c.tags.map(tg=>`<span class="m-tag">${tg}</span>`).join("")}</div>
+      `;
+      div.addEventListener("click",()=>{
+        currentTheme = c.theme;
+        renderChips();
+        currentCard = c;
+        typeBadgeEl.textContent = typeIcons[c.type]+" "+c.type;
+        themeTagEl.textContent = c.theme;
+        cardNameEl.textContent = c.name;
+        cardFlavorEl.textContent = c.flavor;
+        cardTagsEl.innerHTML = c.tags.map(tg=>`<span class="tag">${tg}</span>`).join("");
+        cardEl.style.animation = "none";
+        void cardEl.offsetWidth;
+        cardEl.style.animation = "";
+        window.scrollTo({top:0,behavior:"smooth"});
+      });
+      historyEl.appendChild(div);
+    });
+  }
+
+  function copyText(text){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise((res,rej)=>{
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position="fixed";ta.style.opacity="0";
+      document.body.appendChild(ta);
+      ta.select();
+      try{ document.execCommand("copy"); res(); }catch(e){ rej(e); }
+      document.body.removeChild(ta);
+    });
+  }
+
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(()=>toastEl.classList.remove("show"),1800);
+  }
+
+  function copyCard(){
+    if(!currentCard){ showToast("先点击生成一张卡"); return; }
+    const c = currentCard;
+    const text = [
+      `【${c.theme} · ${c.type}】`,
+      c.name,
+      c.flavor,
+      "标签：" + c.tags.join(" / ")
+    ].join("\n");
+    copyText(text).then(()=>showToast("已复制卡片设定")).catch(()=>{
+      copyText(text).then(()=>showToast("已复制")).catch(()=>showToast("复制失败，请手动复制"));
+    });
+  }
+
+  genBtn.addEventListener("click",generate);
+  copyBtn.addEventListener("click",copyCard);
+  clearHist.addEventListener("click",()=>{
+    history = [];
+    saveHistory();
+    renderHistory();
+    showToast("已清空历史");
+  });
+
+  // theme
+  const themeBtn = document.getElementById("themeBtn");
+  themeBtn.addEventListener("click",()=>{
+    const cur = document.documentElement.getAttribute("data-theme");
+    document.documentElement.setAttribute("data-theme", cur==="dark"?"light":"dark");
+  });
+
+  renderChips();
+  renderHistory();
+  generate();
+})();
+</script>
+</body>
+</html>

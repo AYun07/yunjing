@@ -1,0 +1,195 @@
+/* ============================================================
+   云境 · 开局档案（官方开局剧本库）面板样式  v7.8.x
+   主题全部走 css/base-style.css 现有 token（不新造色板）：
+     页底 var(--bg) #12141d · 面板 var(--panel) #1c2030
+     主金 var(--primary) #e0a84c · 金软 #c9a86a · 蓝态 #5a9bd4
+   作用域 .wa-* / .wa-sc-*，删本文件即整体回滚。
+   ============================================================ */
+
+/* ---------- 面板 overlay（studio / xiaoyun 共用，视觉随宿主页底色微调） ---------- */
+.wa-overlay {
+    position: fixed; inset: 0; z-index: 2147482000;
+    display: flex; align-items: flex-start; justify-content: center;
+    padding: 24px; overflow: auto;
+    background: rgba(10, 11, 18, .74);
+    font-family: "Noto Serif CJK SC", "Noto Sans CJK SC", "Songti SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+.wa-panel {
+    width: min(880px, 96vw); margin: 0 auto;
+    background: var(--panel, #1c2030);
+    border: 1px solid var(--panel-border, rgba(224, 168, 76, .14));
+    border-radius: 18px; padding: 20px 22px 16px;
+    color: #e8dcc8; box-shadow: 0 24px 70px rgba(0, 0, 0, .5);
+}
+
+/* 面板头 */
+.wa-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.wa-title { font-size: 18px; font-weight: 700; color: var(--primary, #e0a84c); letter-spacing: .06em; }
+.wa-head-acts { display: flex; align-items: center; gap: 10px; }
+.wa-one {
+    cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 700;
+    color: #1a1530; background: linear-gradient(120deg, #e8c97a, var(--primary, #e0a84c));
+    border: 1px solid var(--primary, #e0a84c); border-radius: 10px; padding: 7px 16px;
+}
+.wa-one:hover { filter: brightness(1.06); }
+.wa-one:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+.wa-close {
+    cursor: pointer; background: transparent; color: #c9a86a;
+    border: 1px solid rgba(201, 168, 106, .4); border-radius: 9px;
+    font-family: inherit; font-size: 13px; padding: 4px 12px;
+}
+.wa-close:hover { background: rgba(201, 168, 106, .12); }
+
+/* Tab（横排两枚，移动端各 50%） */
+.wa-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.wa-tab {
+    cursor: pointer; font-family: inherit; font-size: 13.5px;
+    color: #b8a888; background: transparent;
+    border: 1px solid rgba(201, 168, 106, .22); border-radius: 10px; padding: 9px 10px;
+    transition: .15s; min-width: 0;
+}
+.wa-tab:hover { border-color: rgba(201, 168, 106, .5); color: #e0a84c; }
+.wa-tab.on {
+    color: var(--primary, #e0a84c); font-weight: 700;
+    border-color: var(--primary, #e0a84c); background: rgba(224, 168, 76, .1);
+}
+
+/* 卡片 2x2（移动端 1 列） */
+.wa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.wa-card {
+    background: rgba(255, 255, 255, .028);
+    border: 1px solid rgba(201, 168, 106, .18);
+    border-radius: 14px; padding: 14px 14px 12px;
+    min-width: 0; width: 100%; box-sizing: border-box;
+    transition: .15s;
+}
+.wa-card:hover { border-color: rgba(224, 168, 76, .5); }
+.wa-card.archived { border-color: rgba(224, 168, 76, .42); }
+.wa-card-top { display: flex; gap: 12px; align-items: flex-start; }
+.wa-glyph {
+    flex: none; width: 38px; height: 38px; border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px; font-weight: 700; border: 1px solid;
+    font-family: "Noto Serif CJK SC", "Songti SC", serif;
+}
+.wa-card-tt { min-width: 0; flex: 1; }
+.wa-card-name { font-size: 16px; font-weight: 700; color: #f0d9a8; line-height: 1.35; }
+.wa-card-sub {
+    font-size: 13px; color: #b8a888; line-height: 1.6; margin-top: 4px;
+    overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    word-break: break-word;
+}
+.wa-remove {
+    flex: none; font-size: 12px; color: #9a8a68; text-decoration: none;
+    padding: 2px 4px; opacity: .8;
+}
+.wa-remove:hover { color: #e07070; opacity: 1; }
+.wa-foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.wa-state { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #5a9bd4; flex: none; }
+.wa-state .wa-dot { width: 8px; height: 8px; border-radius: 50%; background: #5a9bd4; display: inline-block; }
+.wa-state.done { color: var(--primary, #e0a84c); }
+.wa-state.done .wa-dot { background: var(--primary, #e0a84c); }
+.wa-main {
+    cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 700;
+    color: #1a1530; background: linear-gradient(120deg, #e8c97a, var(--primary, #e0a84c));
+    border: 1px solid var(--primary, #e0a84c); border-radius: 10px; padding: 7px 14px;
+    min-height: 38px; flex: 1; min-width: 96px;
+}
+.wa-main:hover { filter: brightness(1.06); }
+.wa-main.disabled {
+    background: transparent; color: #7d7466;
+    border: 1px solid rgba(201, 168, 106, .28); cursor: not-allowed;
+}
+.wa-ghost {
+    cursor: pointer; font-family: inherit; font-size: 13px;
+    color: #c9a86a; background: transparent;
+    border: 1px solid rgba(201, 168, 106, .4); border-radius: 10px; padding: 7px 14px;
+    min-height: 38px;
+}
+.wa-ghost:hover { background: rgba(201, 168, 106, .12); }
+
+/* 空态（单列占位卡） */
+.wa-empty {
+    grid-column: 1 / -1;
+    border: 1px dashed rgba(201, 168, 106, .3); border-radius: 14px;
+    padding: 26px 18px; text-align: center; color: #b8a888;
+    font-size: 13px; line-height: 1.8; min-width: 0;
+}
+.wa-empty-ico { font-size: 30px; margin-bottom: 8px; }
+.wa-empty b { color: #e0a84c; font-size: 15px; }
+.wa-empty p { margin: 6px 0 14px; color: #9a8a68; }
+.wa-empty .wa-ghost { min-height: 40px; }
+
+/* 说明文案 */
+.wa-note {
+    margin-top: 14px; padding-top: 10px; border-top: 1px dashed rgba(201, 168, 106, .2);
+    font-size: 12px; color: #9a8a68; line-height: 1.75;
+}
+
+/* 详情弹窗（不占全局 UI，面板体系内自绘；视觉同 token） */
+.wa-detail-overlay {
+    position: fixed; inset: 0; z-index: 2147482600;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; background: rgba(6, 5, 14, .68);
+}
+.wa-detail {
+    width: min(560px, 94vw); max-height: 86vh; overflow: auto;
+    background: var(--panel, #1c2030);
+    border: 1px solid rgba(201, 168, 106, .4); border-radius: 14px;
+    padding: 18px 20px; color: #e8dcc8;
+}
+.wa-dhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.wa-dhead b { font-size: 16px; color: var(--primary, #e0a84c); }
+.wa-dhead .wa-close { padding: 2px 10px; }
+.wa-dpre { font-size: 12px; color: #9a8a68; line-height: 1.7; margin-bottom: 12px; }
+.wa-drow {
+    border: 1px solid rgba(201, 168, 106, .18); border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 8px; min-width: 0;
+}
+.wa-drow b { display: block; font-size: 12.5px; color: #e0a84c; margin-bottom: 4px; }
+.wa-drow span { display: block; font-size: 13px; line-height: 1.7; word-break: break-word; }
+.wa-drow i { display: block; margin-top: 6px; font-size: 11px; color: #7d7466; font-style: normal; word-break: break-all; }
+.wa-dfoot { display: flex; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+.wa-dfoot .wa-main { flex: none; min-width: auto; }
+.wa-dhint { font-size: 12px; color: #9a8a68; }
+
+/* ---------- studio 设置台侧栏小卡（挂 #statusPanel 内 #yjWaCard） ---------- */
+#yjWaCard { margin: 10px 0 0; }
+.wa-sc {
+    border: 1px solid rgba(201, 168, 106, .22); border-radius: 12px;
+    background: rgba(255, 255, 255, .03); padding: 12px 14px;
+}
+.wa-sc-head { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #e8dcc8; }
+.wa-sc-ico {
+    width: 26px; height: 26px; border-radius: 8px; flex: none;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: var(--primary, #e0a84c);
+    background: rgba(224, 168, 76, .14); border: 1px solid rgba(224, 168, 76, .35);
+    font-family: "Noto Serif CJK SC", "Songti SC", serif;
+}
+.wa-sc-badge {
+    margin-left: auto; font-size: 11px; color: #1a1530;
+    background: var(--primary, #e0a84c); border-radius: 9px; padding: 1px 8px; font-weight: 700;
+}
+.wa-sc-sub { font-size: 12px; color: #9a8a68; margin: 6px 0 10px; line-height: 1.5; }
+.wa-sc-btn {
+    cursor: pointer; width: 100%; font-family: inherit; font-size: 13px; font-weight: 700;
+    color: #1a1530; background: linear-gradient(120deg, #e8c97a, var(--primary, #e0a84c));
+    border: 1px solid var(--primary, #e0a84c); border-radius: 9px; padding: 8px;
+    min-height: 38px;
+}
+.wa-sc-btn:hover { filter: brightness(1.06); }
+
+/* ---------- 移动端（375px：卡片 1 列、触控 ≥44px、Tab 50%） ---------- */
+@media (max-width: 640px) {
+    .wa-panel { padding: 14px 14px 12px; border-radius: 14px; }
+    .wa-tab { font-size: 11.5px; padding: 10px 8px; }
+    .wa-grid { grid-template-columns: 1fr; gap: 10px; }
+    .wa-card { padding: 12px; }
+    .wa-foot { gap: 6px; }
+    .wa-main, .wa-ghost, .wa-empty .wa-ghost { min-height: 44px; flex: 1; }
+    .wa-main { min-width: 84px; }
+    .wa-head { margin-bottom: 10px; }
+    .wa-one { font-size: 12px; padding: 6px 12px; min-height: 36px; }
+    .wa-dfoot .wa-main { min-height: 44px; flex: 1; }
+}

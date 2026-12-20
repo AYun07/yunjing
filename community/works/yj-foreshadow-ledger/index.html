@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0e13">
+<title>伏笔台账</title>
+<style>
+:root{
+  --bg-0:#0b0e13; --bg-1:#10141d; --bg-2:#151a25; --panel:#1a1f2b;
+  --line:rgba(201,164,80,.16); --line-soft:rgba(201,164,80,.08);
+  --gold:#e8c66a; --gold-deep:#b8912f; --gold-bright:#f8e6b0;
+  --ink:#ece7d9; --ink-soft:#b9b3a3; --ink-dim:#7a8091;
+  --ok:#7fd1b4; --danger:#f08a7a; --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(120% 80% at 80% -10%, rgba(201,164,80,.10), transparent 45%),
+    radial-gradient(100% 70% at -10% 0%, rgba(80,120,200,.08), transparent 50%),
+    linear-gradient(180deg,#0d1017,#0a0c12 60%);
+  color:var(--ink);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  min-height:100vh;
+  -webkit-tap-highlight-color:transparent;
+  letter-spacing:.01em;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:clamp(14px,2.4vw,28px) clamp(14px,3vw,30px) 40px}
+
+/* header */
+header.hdr{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:14px;flex:1 1 260px}
+.seal{
+  width:52px;height:52px;border-radius:12px;flex:0 0 auto;
+  background:linear-gradient(145deg,#1f2434,#12151f);
+  border:1px solid var(--line);
+  display:grid;place-items:center;position:relative;overflow:hidden;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+}
+.seal::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(232,198,106,.35),transparent 60%)}
+.seal span{font-size:26px;line-height:1;font-weight:700;color:var(--gold);position:relative;font-family:"Songti SC","SimSun",serif}
+.ttl h1{font-size:clamp(20px,3.4vw,26px);margin:0;font-weight:700;color:var(--ink);letter-spacing:.04em}
+.ttl p{margin:3px 0 0;font-size:12.5px;color:var(--ink-dim)}
+.hdr .acts{display:flex;gap:8px;flex:0 0 auto}
+
+.btn{
+  border:1px solid var(--line);background:linear-gradient(180deg,#1c2231,#141927);
+  color:var(--ink-soft);font-size:13px;padding:9px 14px;border-radius:10px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:7px;transition:.18s;white-space:nowrap;
+}
+.btn:hover{border-color:rgba(201,164,80,.5);color:var(--gold-bright);box-shadow:0 6px 20px -10px rgba(232,198,106,.5)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(180deg,#f0d78a,#c79a35);color:#241d09;border-color:rgba(232,198,106,.6);font-weight:600}
+.btn.primary:hover{box-shadow:0 8px 24px -8px rgba(232,198,106,.7)}
+.btn .ic{font-size:15px}
+
+/* progress */
+.progress{
+  position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#161b27,#10131d);
+  border:1px solid var(--line-soft);border-radius:var(--radius);
+  padding:16px 18px;margin-bottom:18px;
+  box-shadow:0 14px 34px -22px rgba(0,0,0,.9);
+}
+.progress::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;
+  background:linear-gradient(180deg,var(--gold),var(--gold-deep));border-radius:6px 0 0 6px}
+.pg-top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.pg-top .big{font-size:clamp(28px,6vw,40px);font-weight:800;color:var(--gold-bright);letter-spacing:.02em;line-height:1}
+.pg-top .lbl{font-size:12px;color:var(--ink-dim);letter-spacing:.14em}
+.pg-top .sub{margin-left:auto;font-size:13px;color:var(--ink-soft)}
+.pg-top .sub b{color:var(--ink)}
+.bar{height:12px;border-radius:999px;background:#0d111a;border:1px solid rgba(255,255,255,.04);
+  overflow:hidden;margin-top:12px;position:relative}
+.bar .fill{height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,var(--gold-deep),var(--gold) 60%,var(--gold-bright));
+  transition:width .8s cubic-bezier(.4,0,.2,1);position:relative}
+.bar .fill::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);
+  background-size:220% 100%;animation:shimmer 2.4s linear infinite}
+@keyframes shimmer{to{background-position:220% 0}}
+.pg-note{font-size:11.5px;color:var(--ink-dim);margin-top:8px}
+
+/* filters */
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.filters .fld{flex:1 1 200px}
+.filters .fld.full{flex:1 1 100%}
+.slab{font-size:11px;color:var(--ink-dim);letter-spacing:.12em;margin-bottom:6px;display:block}
+.sel,.in{
+  width:100%;background:#10141f;border:1px solid var(--line);color:var(--ink);
+  padding:10px 12px;border-radius:10px;font-size:14px;outline:none;transition:.16s;font-family:inherit;
+}
+.sel{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--gold-deep) 50%),linear-gradient(135deg,var(--gold-deep) 50%,transparent 50%);
+  background-repeat:no-repeat;background-position:right 14px center,right 18px center;background-size:8px 8px,8px 8px;padding-right:34px}
+.sel:focus,.in:focus{border-color:rgba(232,198,106,.6);box-shadow:0 0 0 3px rgba(232,198,106,.12)}
+.chiprow{display:flex;gap:8px;flex-wrap:wrap}
+.chip{
+  border:1px solid var(--line);background:#12161f;color:var(--ink-soft);
+  padding:9px 15px;border-radius:999px;font-size:13px;cursor:pointer;transition:.18s;user-select:none;
+}
+.chip:hover{border-color:rgba(232,198,106,.5);color:var(--gold-bright)}
+.chip.on{background:linear-gradient(180deg,#f0d78a,#c79a35);color:#241d09;border-color:rgba(232,198,106,.6);font-weight:600}
+
+/* add form */
+.add{
+  background:linear-gradient(180deg,#181d29,#12151f);border:1px solid var(--line-soft);
+  border-radius:var(--radius);padding:16px 16px 14px;margin-bottom:18px;
+  box-shadow:0 14px 34px -24px rgba(0,0,0,.9);
+}
+.add h2{font-size:14px;margin:0 0 12px;color:var(--gold);letter-spacing:.1em;display:flex;align-items:center;gap:8px}
+.add h2 .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
+.grid label{display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--ink-dim)}
+.g4{grid-column:span 4}.g6{grid-column:span 6}.g12{grid-column:span 12}
+.g8{grid-column:span 8}
+.add .row{display:flex;gap:10px;margin-top:12px;align-items:center}
+.add .grow{flex:1}
+.add .err{color:var(--danger);font-size:12px;min-height:0}
+@media(max-width:640px){
+  .g4{grid-column:span 6}.g8{grid-column:span 12}.g6{grid-column:span 12}
+}
+
+/* list */
+.list-head{display:flex;align-items:center;gap:10px;margin:6px 2px 12px}
+.list-head h3{font-size:14px;margin:0;color:var(--ink-soft);letter-spacing:.1em}
+.list-head .cnt{font-size:12px;color:var(--ink-dim)}
+.list-head .sort{margin-left:auto;font-size:12px;color:var(--ink-dim)}
+
+.list{display:flex;flex-direction:column;gap:12px}
+.card{
+  position:relative;background:linear-gradient(180deg,#171c28,#11151f);
+  border:1px solid var(--line-soft);border-radius:var(--radius);padding:16px 16px 14px;
+  box-shadow:0 12px 30px -24px rgba(0,0,0,.9);animation:rise .35s ease both;
+}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card .top{display:flex;gap:12px;align-items:flex-start}
+.idx{
+  flex:0 0 auto;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
+  background:#0f131c;border:1px solid var(--line);color:var(--gold);font-size:13px;font-weight:700;
+  font-family:"Songti SC",serif;
+}
+.card .body{flex:1 1 auto;min-width:0}
+.card .name{font-size:15px;font-weight:600;color:var(--ink);line-height:1.45;word-break:break-word}
+.card .note{font-size:13px;color:var(--ink-soft);line-height:1.6;margin-top:6px;word-break:break-word}
+.card .meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px}
+.mitem{font-size:12px;color:var(--ink-dim);display:flex;align-items:center;gap:6px;min-width:0}
+.mitem .k{color:var(--ink-dim);letter-spacing:.05em}
+.mitem .v{color:var(--ink-soft);font-weight:500}
+.pill{
+  padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600;
+  border:1px solid transparent;
+}
+.pill.recovered{background:rgba(127,209,180,.14);color:var(--ok);border-color:rgba(127,209,180,.3)}
+.pill.open{background:rgba(232,198,106,.12);color:var(--gold);border-color:rgba(232,198,106,.3)}
+.tag{
+  padding:2px 9px;border-radius:999px;font-size:11px;background:rgba(255,255,255,.04);
+  color:var(--ink-soft);border:1px solid var(--line-soft);
+}
+.card .actions{display:flex;gap:8px;flex:0 0 auto}
+.ibtn{
+  width:34px;height:34px;border-radius:9px;display:grid;place-items:center;cursor:pointer;
+  background:#0f131c;border:1px solid var(--line-soft);color:var(--ink-soft);font-size:15px;transition:.16s;
+}
+.ibtn:hover{color:var(--gold-bright);border-color:rgba(232,198,106,.5);transform:translateY(-1px)}
+.ibtn.del:hover{color:var(--danger);border-color:rgba(240,138,122,.5)}
+.ibtn.toggle.on{color:var(--ok);border-color:rgba(127,209,180,.5);background:rgba(127,209,180,.1)}
+.card.recovered{border-color:rgba(127,209,180,.28)}
+.card.recovered .idx{color:var(--ok)}
+.card .corner{position:absolute;top:12px;right:12px}
+
+.empty{
+  text-align:center;padding:48px 20px;color:var(--ink-dim);font-size:14px;
+  border:1px dashed var(--line);border-radius:var(--radius);
+}
+.empty .em{font-size:40px;color:var(--gold-deep);opacity:.5;margin-bottom:8px;font-family:"Songti SC",serif}
+
+footer{margin-top:30px;text-align:center;font-size:11.5px;color:var(--ink-dim);letter-spacing:.05em}
+footer b{color:var(--gold-deep)}
+
+/* toast */
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+  background:#0f131c;border:1px solid rgba(232,198,106,.5);color:var(--gold-bright);
+  padding:10px 18px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;
+  transition:.28s;z-index:50;box-shadow:0 14px 30px -10px rgba(0,0,0,.8);max-width:90vw;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{border-color:rgba(240,138,122,.5);color:var(--danger)}
+
+@media(max-width:520px){
+  .card .top{flex-direction:column}
+  .card .actions{order:3;margin-top:8px;width:100%;justify-content:flex-end}
+  .card .corner{display:none}
+}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#2a3140;border-radius:999px}
+::-webkit-scrollbar-track{background:transparent}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hdr">
+    <div class="brand">
+      <div class="seal"><span>伏</span></div>
+      <div class="ttl">
+        <h1>伏笔台账</h1>
+        <p>埋线在册 · 收线可期 —— 追踪每一处伏笔的归宿</p>
+      </div>
+    </div>
+    <div class="acts">
+      <button class="btn" id="btnExport"><span class="ic">⤓</span>导出 JSON</button>
+    </div>
+  </header>
+
+  <section class="progress" id="progress">
+    <div class="pg-top">
+      <span class="big" id="pct">0%</span>
+      <span class="lbl">已回收比例</span>
+      <span class="sub"><b id="cDone">0</b> / <b id="cAll">0</b> 条已回收</span>
+    </div>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="pg-note" id="pn">暂无伏笔记录，点击下方新增一条吧。</div>
+  </section>
+
+  <div class="filters">
+    <div class="fld">
+      <label class="slab" for="fWorld">按世界筛选</label>
+      <select class="sel" id="fWorld"><option value="">全部世界</option></select>
+    </div>
+    <div class="fld full">
+      <label class="slab">按状态筛选</label>
+      <div class="chiprow" id="chips">
+        <div class="chip on" data-v="all">全部</div>
+        <div class="chip" data-v="open">未回收</div>
+        <div class="chip" data-v="recovered">已回收</div>
+      </div>
+    </div>
+  </div>
+
+  <section class="add">
+    <h2><span class="dot"></span>登记新伏笔</h2>
+    <form id="form" autocomplete="off">
+      <div class="grid">
+        <label class="g12"><span>伏笔名称 *</span>
+          <input class="in" id="fName" placeholder="例如：初章出现的黑石令牌" required>
+        </label>
+        <label class="g4"><span>所属世界 *</span>
+          <input class="in" id="fWorld" placeholder="例如：东洲 / 北渊">
+        </label>
+        <label class="g4"><span>埋设点 *</span>
+          <input class="in" id="fPlant" placeholder="第 3 章 · 集市" required>
+        </label>
+        <label class="g4"><span>预计回收章节</span>
+          <input class="in" id="fPlan" placeholder="第 12 章">
+        </label>
+        <label class="g12"><span>备注 / 关联说明</span>
+          <input class="in" id="fNote" placeholder="与谁埋线、预计如何收线……">
+        </label>
+      </div>
+      <div class="row">
+        <div class="grow"></div>
+        <button type="submit" class="btn primary"><span class="ic">＋</span>登记伏笔</button>
+      </div>
+      <div class="row"><span class="err" id="formErr"></span></div>
+    </form>
+  </section>
+
+  <div class="list-head">
+    <h3>台账</h3>
+    <span class="cnt" id="cnt"></span>
+    <span class="sort">按登记先后</span>
+  </div>
+  <div class="list" id="list"></div>
+
+  <footer>小云 · 云境 <b>伏笔台账</b> ｜ 数据保存在本地浏览器，可随时导出备份</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY="yunjing.foreshadowing.v1";
+  var items=[];
+  var filterWorld="", filterStatus="all";
+
+  function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(items));}catch(e){}}
+  function load(){
+    try{var raw=localStorage.getItem(KEY);if(raw){items=JSON.parse(raw)||[];if(!Array.isArray(items))items=[];}}
+    catch(e){items=[];}
+  }
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+  function toast(msg,err){
+    var t=document.getElementById("toast");
+    t.textContent=msg; t.classList.toggle("err",!!err);
+    t.classList.add("show");
+    clearTimeout(t._t); t._t=setTimeout(function(){t.classList.remove("show");},1900);
+  }
+
+  function currentWorlds(){
+    var set={}; items.forEach(function(i){if(i.world)set[i.world]=1;});
+    return Object.keys(set).sort(function(a,b){return a.localeCompare(b,"zh");});
+  }
+  function renderWorldOptions(){
+    var sel=document.getElementById("fWorld");
+    var cur=filterWorld;
+    sel.innerHTML='<option value="">全部世界</option>';
+    currentWorlds().forEach(function(w){
+      var o=document.createElement("option");o.value=w;o.textContent=w;sel.appendChild(o);
+    });
+    sel.value=(currentWorlds().indexOf(cur)>-1?cur:"");
+    filterWorld=sel.value;
+  }
+
+  function filtered(){
+    return items.filter(function(i){
+      if(filterWorld && i.world!==filterWorld)return false;
+      if(filterStatus==="open" && i.status==="recovered")return false;
+      if(filterStatus==="recovered" && i.status!=="recovered")return false;
+      return true;
+    });
+  }
+
+  function renderProgress(){
+    var total=items.length, done=items.filter(function(i){return i.status==="recovered";}).length;
+    var pct=total?Math.round(done/total*100):0;
+    document.getElementById("pct").textContent=pct+"%";
+    document.getElementById("cDone").textContent=done;
+    document.getElementById("cAll").textContent=total;
+    document.getElementById("fill").style.width=pct+"%";
+    document.getElementById("pn").textContent = total?
+      ("共 "+total+" 条伏笔，已回收 "+done+" 条，尚未回收 "+(total-done)+" 条。"):
+      "暂无伏笔记录，点击下方新增一条吧。";
+  }
+
+  function card(i,ix){
+    var rec=i.status==="recovered";
+    var html='<div class="card'+(rec?" recovered":"")+'" data-id="'+i.id+'">';
+    html+='<div class="corner"><button class="ibtn del" title="删除" data-act="del">'+ "✕" +'</button></div>';
+    html+='<div class="top">';
+    html+='<div class="idx">'+(ix+1)+'</div>';
+    html+='<div class="body">';
+    html+='<div class="name">'+esc(i.name)+'</div>';
+    if(i.note)html+='<div class="note">'+esc(i.note)+'</div>';
+    html+='<div class="meta">';
+    html+='<span class="pill '+(rec?"recovered":"open")+'">'+(rec?"已回收":"未回收")+'</span>';
+    html+='<span class="tag">'+(i.world?esc(i.world):"未分类")+'</span>';
+    html+='<span class="mitem"><span class="k">埋设</span><span class="v">'+esc(i.plant||"——")+'</span></span>';
+    html+='<span class="mitem"><span class="k">预计回收</span><span class="v">'+esc(i.plan||"待定")+'</span></span>';
+    html+='</div></div>';
+    html+='<div class="actions">';
+    html+='<button class="ibtn toggle'+(rec?" on":"")+'" data-act="toggle" title="'+(rec?"标记为未回收":"标记为已回收")+'">'+(rec?"✓":"+○")+'</button>';
+    html+='<button class="ibtn del" data-act="del" title="删除">✕</button>';
+    html+='</div></div></div>';
+    return html;
+  }
+
+  function renderList(){
+    var arr=filtered();
+    var box=document.getElementById("list");
+    document.getElementById("cnt").textContent=arr.length+" 条"+(items.length>arr.length?" / "+items.length:"");
+    if(!arr.length){
+      box.innerHTML='<div class="empty"><div class="em">無</div>'+
+        (items.length?"当前筛选条件下没有伏笔。":"还没有伏笔记录，先登记一条埋线吧。")+'</div>';
+      return;
+    }
+    box.innerHTML=arr.map(function(i,ix){return card(i,ix);}).join("");
+  }
+
+  function renderAll(){renderProgress();renderWorldOptions();renderList();}
+
+  // events
+  document.getElementById("fWorld").addEventListener("change",function(){
+    filterWorld=this.value;renderList();});
+  document.getElementById("chips").addEventListener("click",function(e){
+    var c=e.target.closest(".chip");if(!c)return;
+    this.querySelectorAll(".chip").forEach(function(x){x.classList.remove("on");});
+    c.classList.add("on");filterStatus=c.dataset.v;renderList();});
+
+  document.getElementById("form").addEventListener("submit",function(e){
+    e.preventDefault();
+    var err=document.getElementById("formErr");err.textContent="";
+    var name=document.getElementById("fName").value.trim();
+    var world=document.getElementById("fWorld").value.trim();
+    var plant=document.getElementById("fPlant").value.trim();
+    var plan=document.getElementById("fPlan").value.trim();
+    var note=document.getElementById("fNote").value.trim();
+    if(!name){err.textContent="请填写伏笔名称。";document.getElementById("fName").focus();return;}
+    if(!plant){err.textContent="请填写埋设点。";document.getElementById("fPlant").focus();return;}
+    items.push({id:uid(),name:name,world:world,plant:plant,plan:plan,note:note,status:"open",ts:Date.now()});
+    save();renderAll();
+    // reset partial
+    document.getElementById("fName").value="";document.getElementById("fPlant").value="";
+    document.getElementById("fPlan").value="";document.getElementById("fNote").value="";
+    document.getElementById("fWorld").value=world; // keep last world for convenience
+    renderWorldOptions();
+    toast("已登记新伏笔");
+  });
+
+  document.getElementById("list").addEventListener("click",function(e){
+    var b=e.target.closest("[data-act]");if(!b)return;
+    var cardEl=e.target.closest(".card");var id=cardEl&&cardEl.dataset.id;
+    var it=items.filter(function(x){return x.id===id;})[0];if(!it)return;
+    if(b.dataset.act==="toggle"){
+      it.status=it.status==="recovered"?"open":"recovered";
+      save();renderAll();
+      toast(it.status==="recovered"?"已标记回收":"已恢复为未回收");
+    }else if(b.dataset.act==="del"){
+      items=items.filter(function(x){return x.id!==id;});
+      save();renderAll();toast("已删除一条伏笔");
+    }
+  });
+
+  document.getElementById("btnExport").addEventListener("click",function(){
+    var payload={app:"伏笔台账",exportedAt:new Date().toISOString(),count:items.length,items:items};
+    var blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url;a.download="伏笔台账_"+new Date().toISOString().slice(0,10)+".json";
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast("已导出 "+items.length+" 条");
+  });
+
+  load();renderAll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>yq-check</title>
+<style>body{font:12px/1.5 monospace;background:#000;color:#0f0}#out{white-space:pre-wrap}</style>
+</head><body>
+<div id="out">RUNNING…</div>
+<iframe id="f" src="/settings.html?goto=settings&dev=1" style="width:375px;height:800px;border:1px solid #333"></iframe>
+<script>
+(function(){
+  var out = document.getElementById('out');
+  // 造一条「本机修改」：正则本机覆盖 1 条 + 预设逐条改写 1 处 + 预设开关覆盖 1 处
+  function seed(){
+    try{
+      localStorage.setItem('storyYunqiRegexOverrides', JSON.stringify({'yq-regex-1':false}));
+      localStorage.setItem('yunjingPresetEdits', JSON.stringify({'yq-identity':'【本机改写测试】'}));
+      localStorage.setItem('storyYunqiOverrides', JSON.stringify({'yq-stance':true}));
+      localStorage.setItem('yunjingPresetCustom', JSON.stringify({prompts:[{identifier:'x',name:'x',content:'a'.repeat(60),role:'system',enabled:true}]}));
+      localStorage.setItem('yunjingRegexCustom', JSON.stringify({regex_scripts:[{id:'r1',scriptName:'r1',findRegex:'',replaceString:''}]}));
+    }catch(e){}
+  }
+  var results = [];
+  var done = false;
+  function finish(){
+    if(done) return; done=true;
+    out.textContent = results.join('\n');
+    out.textContent += '\nCHECK_DONE';
+  }
+  var f = document.getElementById('f');
+  f.addEventListener('load', function(){
+    setTimeout(function(){
+      var doc = f.contentDocument;
+      results.push('IFRAME_URL: '+(doc?doc.location.href:'(no doc)'));
+      results.push('yqMgmtStatus exists='+(!!doc.getElementById('yqMgmtStatus'))+' yqResetBtn exists='+(!!doc.getElementById('yqResetBtn'))+' cfgInlineHost hasChild='+(doc.getElementById('cfgInlineHost')?doc.getElementById('cfgInlineHost').children.length:'-'));
+      // ① 375px 横向滚动检查：iframe 宽 375，documentElement 的 scrollWidth 应 <= 375(+2px 边框容忍)
+      var sw = doc.documentElement.scrollWidth;
+      var iw = doc.documentElement.clientWidth;
+      var noHScroll = sw <= 377;
+      results.push('375px scrollWidth='+sw+' clientWidth='+iw+' noHorizontalScroll='+(noHScroll?'PASS':'FAIL'));
+      // ② ①②③ 分组头 + 保存引导小字
+      var g1=doc.querySelectorAll('.cfg-group-head[data-cfg-group="1"]').length;
+      var g2=doc.querySelectorAll('.cfg-group-head[data-cfg-group="2"]').length;
+      var g3=doc.querySelectorAll('.cfg-group-head[data-cfg-group="3"]').length;
+      var sg=doc.querySelectorAll('.cfg-save-guide').length;
+      results.push('groupHeaders ①='+g1+' ②='+g2+' ③='+g3+' (expect each=1)');
+      results.push('saveGuideText present='+(sg>0?'PASS':'FAIL'));
+      // ③ 需求C：已 seed，状态行应显示 玩家导入版 / 逐条改写 1 / 覆盖 1 / 正则本机覆盖 1 / 导入正则 有
+      var status1 = (doc.getElementById('yqMgmtStatus')||{}).textContent||'';
+      results.push('STATUS_AFTER_SEED: '+status1.trim());
+      var tip1 = (doc.getElementById('yqResetTip')||{}).textContent||'';
+      results.push('TIP_AFTER_SEED: '+tip1.trim());
+      // ④ 一键还原（走可测试接缝 YqMgmt.restore()——与生产按钮同一条还原逻辑；
+      //    生产路径的 UIDialog 二次确认已单独在交互浏览器里 UI 实测）
+      try{ doc.defaultView.YqMgmt.restore(); }catch(e){ results.push('restore error: '+e.message); }
+      setTimeout(function(){
+        var status2 = (doc.getElementById('yqMgmtStatus')||{}).textContent||'';
+        var tip2 = (doc.getElementById('yqResetTip')||{}).textContent||'';
+        results.push('STATUS_AFTER_RESTORE: '+status2.trim());
+        results.push('TIP_AFTER_RESTORE: '+tip2.trim());
+        // 权威断言：本机 5 键应全部被清掉
+        var left = ['storyYunqiRegexOverrides','yunjingPresetEdits','storyYunqiOverrides','yunjingPresetCustom','yunjingRegexCustom']
+          .filter(function(k){ return !!localStorage.getItem(k); });
+        results.push('LOCALSTORE_LEFT_AFTER_RESTORE: '+(left.length?left.join(','):'ALL_CLEARED_PASS'));
+        finish();
+      }, 350);
+    }, 700);
+  }, false);
+  // 先 seed 再等 iframe load 渲染
+  seed();
+  setTimeout(finish, 6000); // 兜底
+})();
+</script>
+</body></html>

@@ -1,0 +1,25 @@
+{
+  "studio_clicks": {
+    "clicked": [
+      ".top-btn:📊\n状态",
+      ".top-btn:🎨\n主题",
+      ".top-btn:2:FAIL"
+    ],
+    "errors": []
+  },
+  "settings_config_modal": {
+    "opened": false,
+    "errors": []
+  },
+  "xiaoyun_clicks": {
+    "clicked": [
+      "打开造物工坊",
+      "FAIL",
+      "FAIL",
+      "FAIL",
+      "FAIL",
+      "FAIL"
+    ],
+    "errors": []
+  }
+}

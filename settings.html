@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>云境 · 天地设置</title>
+<!-- v7.0.0：补齐 icon，避免浏览器回退请求根目录 favicon.ico 产生 404 -->
+<link rel="icon" href="assets/yj-favicon.ico" sizes="48x48">
+<link rel="icon" href="assets/yj-icon-192.png" sizes="192x192" type="image/png">
+<link rel="stylesheet" href="css/base-style.css?v=7.8.8">
+<link rel="stylesheet" href="css/font-switcher.css?v=7.8.8">
+<style>
+:root{--jade:#d9b46a;--ink:#e8e4d8;--mut:#a8a290;--line:rgba(232,228,216,.1);--bg:#101019;--card:#191b28}
+*{box-sizing:border-box}
+/* 覆盖 base-style.css 的 body{overflow:hidden}，让观星设置页可滚到底 */
+html,body{height:auto;overflow:auto}
+body{margin:0;background:radial-gradient(circle at 50% -10%,#22243a,var(--bg) 60%);color:var(--ink);
+  font-family:var(--yj-font-body,'Noto Sans SC','PingFang SC',system-ui,sans-serif);min-height:100vh;
+  padding:0 0 60px}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:14px 20px;
+  background:rgba(16,16,25,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;margin:0;letter-spacing:2px;color:var(--jade)}
+.top .back{margin-left:auto;background:rgba(217,180,106,.12);border:1px solid rgba(217,180,106,.35);
+  color:var(--jade);border-radius:9px;padding:8px 16px;cursor:pointer;font-size:13px}
+.wrap{max-width:760px;margin:22px auto;padding:0 16px}
+.sec{background:linear-gradient(160deg,rgba(30,32,50,.9),rgba(20,21,34,.95));border:1px solid var(--line);
+  border-radius:16px;padding:18px 20px;margin-bottom:16px}
+.sec h2{font-size:15px;margin:0 0 4px;color:var(--jade);letter-spacing:1px;display:flex;align-items:center;gap:8px}
+.sec .desc{font-size:11.5px;color:var(--mut);margin:0 0 14px;line-height:1.6}
+/* v7.8.3 需求B.1：模型配置的长说明段折叠成 <details>，首屏直接到接口卡 */
+.sec .cfg-intro-fold{margin:0 0 14px;font-size:12px;color:var(--mut)}
+.sec .cfg-intro-fold summary{cursor:pointer;color:var(--ink);font-size:12px;user-select:none;list-style:none}
+.sec .cfg-intro-fold summary::-webkit-details-marker{display:none}
+.sec .cfg-intro-fold summary b{color:var(--jade);font-weight:600}
+/* v7.8.3 需求C：云起预设与正则管理卡的状态/按钮 */
+.yqmgmt-status{font-size:12px;color:var(--ink);line-height:1.8}
+.yqmgmt-status .chip{display:inline-block;background:rgba(255,255,255,.05);border:1px solid var(--line);
+  border-radius:8px;padding:3px 9px;margin:0 6px 6px 0;font-size:11.5px;color:var(--mut)}
+.yqmgmt-status .chip b{color:var(--ink);font-weight:600}
+.row{display:flex;align-items:center;gap:10px;margin:11px 0;flex-wrap:wrap}
+.row label{font-size:12.5px;color:var(--ink);min-width:96px}
+.row input[type=text],.row input[type=password],.row select{flex:1;min-width:180px;background:rgba(255,255,255,.06);
+  border:1px solid var(--line);border-radius:9px;color:var(--ink);font-size:13px;padding:9px 12px;outline:none;font-family:inherit}
+.row input:focus,.row select:focus{border-color:rgba(217,180,106,.5)}
+.row .hint{width:100%;font-size:11px;color:var(--mut);padding-left:106px;line-height:1.5}
+.btn{background:linear-gradient(135deg,rgba(217,180,106,.28),rgba(217,180,106,.12));border:1px solid rgba(217,180,106,.42);
+  color:#f4d896;border-radius:9px;padding:9px 18px;cursor:pointer;font-size:13px;font-weight:600}
+.btn:hover{background:rgba(217,180,106,.24)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--mut)}
+.sw{position:relative;width:42px;height:23px;flex:0 0 auto}
+.sw input{opacity:0;width:0;height:0}
+.sw i{position:absolute;inset:0;background:rgba(255,255,255,.12);border-radius:99px;cursor:pointer;transition:.2s}
+.sw i::before{content:"";position:absolute;width:17px;height:17px;left:3px;top:3px;background:#c9c4b4;border-radius:50%;transition:.2s}
+.sw input:checked + i{background:rgba(217,180,106,.5)}
+.sw input:checked + i::before{transform:translateX(19px);background:#f4d896}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+.tile{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:11px;padding:12px;
+  cursor:pointer;text-align:center;font-size:12.5px;transition:.15s}
+.tile:hover{background:rgba(217,180,106,.12);border-color:rgba(217,180,106,.35)}
+.tile .ti{font-size:20px;display:block;margin-bottom:6px}
+.tile small{display:block;color:var(--mut);font-size:10.5px;margin-top:3px}
+.saved{color:#7fd8a0;font-size:12px;opacity:0;transition:.3s}
+.saved.on{opacity:1}
+@media(max-width:520px){.row label{min-width:80px}.row .hint{padding-left:0}}
+/* 更新公告卡片：沿用页面紫金变量，不引入新配色 */
+.ncard{background:rgba(255,255,255,.04);border:1px solid var(--line);border-left:3px solid var(--jade);
+  border-radius:11px;padding:13px 15px;margin:12px 0}
+.ncard .nh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ncard .nv{font-size:13px;color:var(--jade);font-weight:700;letter-spacing:.5px}
+.ncard .nd{font-size:11px;color:var(--mut)}
+.nbadge{background:rgba(217,180,106,.18);border:1px solid rgba(217,180,106,.45);color:#f4d896;
+  border-radius:99px;padding:1px 8px;font-size:10px}
+.ncard .nt{font-size:13px;font-weight:700;color:var(--ink);margin:8px 0 5px;line-height:1.5}
+.ncard .ns{font-size:12px;color:var(--mut);line-height:1.65;margin:0 0 8px}
+.ncard ul{margin:0;padding-left:18px}
+.ncard li{font-size:11.5px;color:var(--ink);line-height:1.7;margin:3px 0}
+.ncard li::marker{color:var(--jade)}
+/* v7.3.0：配置弹窗内容内嵌到设置页——把 fixed 遮罩改成静态块、全宽、可随页滚动 */
+.yj-cfg-inline{position:static!important;display:block!important;background:none!important;backdrop-filter:none!important;
+  padding:0!important;z-index:auto!important;max-height:none!important;overflow:visible!important}
+.yj-cfg-inline .modal-box{width:100%!important;max-width:none!important;max-height:none!important;
+  background:transparent!important;border:none!important;box-shadow:none!important;border-radius:0!important}
+.yj-cfg-inline .modal-header{padding:6px 0 12px!important;border-bottom:1px solid var(--line)!important}
+.yj-cfg-inline .modal-body{padding:0!important;overflow:visible!important;max-height:none!important}
+.yj-cfg-inline .modal-footer{padding:14px 0 0!important;border-top:1px solid var(--line)!important;
+  display:flex!important;gap:10px!important;flex-wrap:wrap!important}
+.yj-cfg-inline .api-card{margin-bottom:12px}
+/* v7.6.2 修复：本页未加载 story-framework.js，ConfigModal 里的 window.showToast?.() 会静默跳过；
+   这里补一个本页可见的 toast，让「存档/切档/代理/测试」等按钮的前置条件提示真正显示出来。 */
+.yj-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(18px);opacity:0;pointer-events:none;
+  z-index:99999;max-width:88vw;background:#241f42;border:1px solid rgba(217,180,106,.45);color:var(--ink);
+  padding:12px 20px;border-radius:12px;font-size:13px;line-height:1.6;box-shadow:0 10px 30px rgba(0,0,0,.42);
+  transition:.25s;text-align:center}
+.yj-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.yj-toast.error{border-color:rgba(232,90,90,.55);color:#ffb4b4}
+.yj-toast.success{border-color:rgba(127,216,160,.55);color:#a8e8bf}
+/* 字号按钮点完立即高亮标签，补即时视觉反馈 */
+#fontScaleLabel.on,#statusScaleLabel.on{color:var(--jade);font-weight:700}
+</style>
+<!-- v7.0.0 游戏化客户端外壳：仅 Electron 生效，PWA 浏览器版零注入 -->
+<link rel="stylesheet" href="css/desktop-shell.css?v=7.8.8">
+<script src="js/desktop-shell.js?v=7.8.8"></script>
+<!-- v7.7.0：移动端物理返回键（Capacitor 套壳 APK 专用；浏览器/PWA 零影响） -->
+<script src="js/mobile-back-button.js?v=7.8.8"></script>
+</head>
+<body>
+<div class="top">
+  <h1>◆ 天地设置</h1>
+  <button class="back" id="backBtn">← 返回封面</button>
+</div>
+<div class="wrap">
+  <p class="desc" style="text-align:center;color:var(--mut);font-size:12px;margin-bottom:20px">
+    这里是云境的全局设置，对全部世界、两种玩法统一生效。设置只保存在你自己的浏览器里，不会上传。</p>
+
+  <!-- v7.3.0：这里是全站唯一的模型配置入口。原独立弹窗（config-modal）全部内容已搬到本页内嵌渲染，
+       不再有「全部接口配置」弹窗。主笔/动态世界/变量AI/绘图/提示词/连接档案/向量/云起预设/内容尺度全在此。 -->
+  <section class="sec">
+    <h2>🔑 模型配置（全部接口）</h2>
+    <!-- v7.8.3 需求B.1：长说明段默认折叠成 <details>，首屏直接看到「① 主笔 AI」接口卡 -->
+    <details class="desc cfg-intro-fold">
+      <summary><b>五接口分工说明（展开）</b> <span style="opacity:.6">▾</span></summary>
+      <p style="margin:8px 0 0;line-height:1.7">云境的<strong>所有</strong>模型与接口配置都在这里：主笔正文模型、动态世界、变量 AI、绘图、提示词优化、连接档案、向量检索、云起预设、内容尺度。每个接口一个卡片，填完点底部「保存全部配置」。设置只存在本机，不会上传。</p>
+    </details>
+    <div id="cfgInlineHost"><div class="desc">配置面板加载中…若长时间停在这里，请刷新页面。</div></div>
+  </section>
+
+  <!-- v7.8.3 需求C：云起预设与正则 本机修改管理 + 一键还原出厂默认。
+       状态与还原直接走本机存储键（与各模块口径一致），页面无需为这张卡额外加载重型引擎模块；
+       若模块恰好已加载（同页内联场景），优先调其自带 useBuiltin/clearOverrides，未加载则权威清键兜底。 -->
+  <section class="sec" id="yqMgmtSec">
+    <h2>📕 云起预设与正则（本机修改管理）</h2>
+    <p class="desc">内置版永远保留在包内，你的修改只存本机；还原随时回到出厂状态，不影响已写章节。</p>
+    <div class="yqmgmt-status" id="yqMgmtStatus">读取中…</div>
+    <div class="row">
+      <button class="btn" id="yqResetBtn">↺ 一键还原出厂默认</button>
+      <span class="hint" id="yqResetTip" style="padding:0"></span>
+    </div>
+  </section>
+
+  <!-- 阅读外观 -->
+  <section class="sec">
+    <h2>🔤 阅读外观</h2>
+    <p class="desc">字体对整个云境生效，即时切换、自动记住；阅读外观固定「跟随世界」（各世界皮肤），字号可单独调整。</p>
+    <div class="row"><button class="btn ghost" id="fontBtn">🔤 换字体（6 款）</button>
+      <!-- v7.8.x · 彻底移除主题工坊：原「🎨 换主题」按钮与 js/theme-studio.js 一并撤下。
+           阅读外观固定「跟随世界」（各世界皮肤照常加载），不再有 6 套独立阅读外观切换。 -->
+    </div>
+    <div class="row"><label>正文字号</label>
+      <button class="btn ghost" id="fontMinus">A−</button>
+      <button class="btn ghost" id="fontPlus">A＋</button>
+      <span class="hint" style="padding:0" id="fontScaleLabel"></span></div>
+    <div class="row"><label>状态栏字号</label>
+      <button class="btn ghost" id="statusScaleMinus" aria-label="缩小状态栏字号">A−</button>
+      <button class="btn ghost" id="statusScalePlus" aria-label="放大状态栏字号">A＋</button>
+      <button class="btn ghost" id="statusScaleReset" title="恢复跟随正文字号">跟随正文</button>
+      <span class="hint" style="padding:0" id="statusScaleLabel"></span></div>
+  </section>
+
+  <!-- 全局开关：按钮式，直接调模块函数，避免用错存储 key -->
+  <section class="sec">
+    <h2>🌙 全局开关</h2>
+    <p class="desc">这些开关进入创作室后，在左侧功能栏「阅读与外观」组里可直接点开，设置全局生效。</p>
+    <div class="grid">
+      <div class="tile" id="tileNight"><span class="ti">🌙</span>深夜护眼<small>暖光低亮</small></div>
+      <div class="tile" id="tilePerf"><span class="ti">⚡</span>流畅模式<small>低配提速</small></div>
+      <div class="tile" id="tileCelebr"><span class="ti">🎊</span>庆典特效<small>成就礼花</small></div>
+      <div class="tile" id="tileTts"><span class="ti">🔊</span>朗读正文<small>最近一章</small></div>
+    </div>
+    <p class="desc" id="switchNote" style="margin-top:12px;color:var(--mut)"></p>
+  </section>
+
+  <!-- 存储 -->
+  <section class="sec">
+    <h2>🗂 存储与隐私</h2>
+    <p class="desc">全部数据只在本机浏览器。清理前请先导出存档，删除不可恢复。</p>
+    <div class="row"><button class="btn" id="openShelfBtn" title="查看/切换/新建/导出本机所有存档（一界多书）">📚 我的存档书架</button>
+      <span class="hint" id="shelfCount" style="padding:0">读取存档数…</span></div>
+    <p class="hint" style="margin:6px 0 10px;line-height:1.7">在这里可以查看有几份存档、切到另一份继续写、给存档改名、单独导出或做整机备份。每份存档互相独立，切换不会互相覆盖。</p>
+    <div class="row"><button class="btn ghost" id="clearCacheBtn">清理运行缓存（不动存档）</button>
+      <span class="saved" id="cacheSaved">✓ 已清理，请刷新</span></div>
+    <div class="row" style="margin-top:10px"><a href="selftest.html?view=selftest" class="hint" style="padding:0;text-decoration:underline">🔍 运行状态自检（71 项，玩家可点）</a></div>
+  </section>
+
+  <!-- 更新与公告 -->
+  <section class="sec" id="updateSec">
+    <h2>🔄 更新与公告</h2>
+    <p class="desc">查看当前版本、检查客户端更新，以及逐版了解云境改了什么，不用去 GitHub。</p>
+    <div class="row"><label>当前版本</label><span id="verCurrent">读取中…</span></div>
+    <div class="row"><label>内容版本</label><span id="verContent">随版本更新自动到位</span></div>
+    <div class="row"><label>更新状态</label><span id="verUpdateState" class="hint" style="padding:0">尚未检查</span></div>
+    <p class="hint" style="margin:10px 0 2px;line-height:1.7">
+      <b>检查更新</b>＝看有没有新版本（不改动本机）；
+      <b>查看完整更新公告</b>＝逐版看改了什么。内容会随版本更新自动到位，无需手动同步。<b>立即更新</b>仅在发现新版本后出现，用于升级客户端程序本体。
+    </p>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="checkUpdateBtn" title="检查是否有新版本：只查询、不改动本机，检查后显示 当前版本 → 最新版本">检查更新</button>
+      <button class="btn ghost" id="toggleNotesBtn" title="展开/收起逐版更新公告">查看完整更新公告 ▾</button>
+    </div>
+    <div class="row"><span class="hint" style="padding:0" id="updateMsg"></span></div>
+    <!-- DR-110 实时更新进度条 -->
+    <div id="updateProgress" style="display:none;margin:12px 0">
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink-soft,#c9b98f);margin-bottom:5px">
+        <span id="upPhase">准备中…</span><span id="upPercent">0%</span>
+      </div>
+      <div style="height:9px;border-radius:6px;background:rgba(255,255,255,.09);overflow:hidden;border:1px solid rgba(217,180,106,.25)">
+        <div id="upBar" style="height:100%;width:0%;background:linear-gradient(90deg,#d9b46a,#f0d9a0);transition:width .25s ease"></div>
+      </div>
+      <div id="upDetail" class="hint" style="padding:6px 0 0;font-size:12px;line-height:1.5;word-break:break-all"></div>
+      <div id="upErrors" style="display:none;margin-top:6px;padding:8px 10px;border-radius:6px;background:rgba(232,90,90,.12);border:1px solid rgba(232,90,90,.35);color:#ffb4b4;font-size:12px;line-height:1.6"></div>
+    </div>
+    <div class="row" id="autoUpdateRow" style="display:none">
+      <button class="btn" id="autoUpdateBtn">立即更新</button>
+      <span class="hint" style="padding:0" id="autoUpdateMsg"></span>
+    </div>
+    <div id="notesBox" style="display:none">
+      <div id="notesList" class="desc" style="margin:0">公告加载中…</div>
+    </div>
+  </section>
+</div>
+<div class="yj-toast" id="yjToast" role="status" aria-live="polite"></div>
+
+<script src="js/entry-guard.js?v=7.8.8"></script>
+<script src="js/font-switcher.js?v=7.8.8"></script>
+<!-- v7.8.x · 主题工坊已彻底移除：js/theme-studio.js 停止从本页引用（文件留作 git 历史），
+     本页不再有「换主题」按钮；阅读外观固定跟随世界。 -->
+<!-- v7.0.1：全局开关与模型配置所需模块全部补齐；此前缺这些脚本导致开关点了没反应 -->
+<script src="js/api-calling-functions.js?v=7.8.8"></script>
+<script src="js/model-slots.js?v=7.8.8"></script>
+<script src="js/system-guard.js?v=7.8.8"></script>
+<script src="js/perf-mode.js?v=7.8.8"></script>
+<script src="js/celebration.js?v=7.8.8"></script>
+<!-- v7.6.2 修复：弹层按钮依赖这两个模块；本页此前漏引导致「接入本地代理/还原直连」静默、
+     连接配置档读不到（内外档位不同步）。与 connection-profiles.js 共用同一份档位数据。 -->
+<!-- v7.6.8 修复：Electron 禁用原生 prompt()/confirm()（会抛 "prompt() is and will not be supported"）。
+     本页「存当前为新档 / 档位改名 / 删除档」等交互走 UIDialog，此前漏引 ui-dialog.js 导致 fallback 到原生 prompt 抛错、点了没反应。 -->
+<script src="js/ui-dialog.js?v=7.8.8"></script>
+<script src="js/cors-guard.js?v=7.8.8"></script>
+<script src="js/connection-profiles.js?v=7.8.8"></script>
+<!-- v7.8.4 修复：「云起预设 · 破限与文风」卡的逐条条目列表依赖 YunqiPreset/YunqiPresetBridge
+     两个全局（renderMMSection 的加载门），此前 settings.html 漏引整组 yunqi 脚本导致卡片展开无内容。
+     补齐 8 个文件，加载顺序与 studio.html 一致（数据→引擎→桥接→正则→导入导出→云同步），须早于 config-modal。 -->
+<script src="js/preset-yunqi.js?v=7.8.8"></script>
+<script src="js/preset-io.js?v=7.8.8"></script>
+<script src="js/regex-io.js?v=7.8.8"></script>
+<script src="js/yunqi-engine.js?v=7.8.8"></script>
+<script src="js/yunqi-bridge.js?v=7.8.8"></script>
+<script src="js/yunqi-regex-data.js?v=7.8.8"></script>
+<script src="js/yunqi-regex.js?v=7.8.8"></script>
+<script src="js/yunqi-sync.js?v=7.8.8"></script>
+<script src="js/config-modal.js?v=7.8.8"></script>
+<script src="js/slot-registry.js?v=7.8.8"></script>
+<script src="js/save-slots.js?v=7.8.8"></script>
+<script>
+(function(){
+  var $ = function(id){return document.getElementById(id);};
+  /* v7.6.2：ConfigModal 的档位/代理/测试按钮都走 window.showToast?.() 反馈。
+     本页没有引入定义 showToast 的 story-framework.js，缺它就会「点了没反应」。
+     补一个本页兜底实现（纯 DOM，零依赖），并保留后续脚本覆盖的可能。 */
+  function showToast(msg, type){
+    var box=$('yjToast');
+    if(box){
+      box.textContent=String(msg==null?'':msg);
+      box.className='yj-toast on'+(type==='error'?' error':type==='success'?' success':'');
+      clearTimeout(showToast._t);
+      showToast._t=setTimeout(function(){box.className='yj-toast';},2800);
+    }
+  }
+  if(!window.showToast) window.showToast=showToast;
+  // 统一走 ConfigModal 的落盘路径，与主配置弹窗共用字段口径与存储键；模块缺失时兜底直读
+  function readCfg(){return (window.ConfigModal&&ConfigModal.readApiConfig)?ConfigModal.readApiConfig():(function(){try{return JSON.parse(localStorage.getItem('storyApiConfig')||'{}')||{};}catch(e){return {};}})();}
+  function flash(el){el.classList.add('on');setTimeout(function(){el.classList.remove('on');},1600);}
+  // v7.3.0：把完整配置界面（原独立弹窗的全部内容）内嵌到本页，成为全站唯一配置入口。
+  // 所有字段/按钮/档位/获取模型等逻辑全部复用 ConfigModal，本页不再重复实现，避免两套 id 冲突。
+  (function mountConfig(){
+    var host=$('cfgInlineHost');
+    if(!host) return;
+    if(!window.ConfigModal||!ConfigModal.mount){
+      host.textContent='配置模块未加载，请刷新页面重试。';
+      return;
+    }
+    try{ConfigModal.mount(host);}
+    catch(e){host.textContent='配置面板加载失败：'+(e&&e.message||'未知错误');}
+  })();
+  /* v7.6.2 前置条件兜底提示：这些按钮虽已由 ConfigModal 绑定 onclick，但此前缺
+     showToast / CorsGuard 时静默；现在模块已补齐，这里再补一层「点了就能看见」的反馈。 */
+  (function bindCfgFeedback(){
+    var host=$('cfgInlineHost'); if(!host) return;
+    host.addEventListener('click',function(e){
+      var b=e.target&&e.target.closest?e.target.closest('button'):null; if(!b)return;
+      var oc=b.getAttribute('onclick')||'';
+      if(/msActivate/.test(oc)){
+        var sel=$('ms_slotSelect');
+        if(!sel||!sel.value) showToast('请先保存一个模型档位，再在下拉里选中它即可切换','error');
+      }else if(/testConnection/.test(oc)){
+        showToast('正在测试主接口，结果会显示在上方「连接测试」区域','info');
+      }else if(/applyProxy|revertProxy/.test(oc)&&!window.CorsGuard){
+        showToast('本地代理模块未就绪，请刷新页面重试','error');
+      }
+    });
+  })();
+  /* v7.6.2 档位内外同步：外层（connection-profiles.js）存档后会派发此事件，
+     内层配置面板立即重读同一份数据源并重渲染下拉，不再出现「尚未保存档位」。 */
+  window.addEventListener('yunjing:profiles-changed',function(){
+    try{
+      if(!window.ConfigModal)return;
+      if(ConfigModal.renderModelSlots)ConfigModal.renderModelSlots();
+      if(ConfigModal.renderProfileList)ConfigModal.renderProfileList();
+      if(ConfigModal.fillCPRoles)ConfigModal.fillCPRoles();
+      if(ConfigModal.refreshApiCardStates)ConfigModal.refreshApiCardStates();
+    }catch(e){}
+  });
+  // 全局开关：模块已在本页引入，直接调真实函数；缺函数时明确提示，不再静默无反应
+  function callOrTip(getFn, name, okMsg){
+    var fn=null;try{fn=getFn();}catch(e){}
+    if(typeof fn==='function'){
+      try{var r=fn();$('switchNote').textContent=okMsg?okMsg(name,r):'「'+name+'」已切换';}
+      catch(e){$('switchNote').textContent='「'+name+'」调用失败：'+(e&&e.message||'未知错误');}
+    }else $('switchNote').textContent='「'+name+'」模块未就绪，请刷新页面重试。';
+  }
+  function toggleState(id,get,on){try{$(id).style.borderColor=get()? 'rgba(217,180,106,.65)':'var(--line)';$(id).style.background=get()? 'rgba(217,180,106,.16)':'rgba(255,255,255,.05)';}catch(e){}}
+  function paintTiles(){
+    toggleState('tileNight',function(){try{return localStorage.getItem('storyNightMode')==='1';}catch(e){return false;}});
+    toggleState('tilePerf',function(){try{return localStorage.getItem('yunjingLowSpec')==='on';}catch(e){return false;}});
+    toggleState('tileCelebr',function(){try{var s=JSON.parse(localStorage.getItem('storyCelebration')||'{}');return s.on!==false;}catch(e){return false;}});
+  }
+  paintTiles();
+  // 注意：模块方法内部用 this，必须 bind 到模块对象，否则 this 丢失报 "Cannot read properties of undefined"
+  $('tileNight').onclick=function(){callOrTip(function(){return (window.SystemGuard&&SystemGuard.toggleNight&&SystemGuard.toggleNight.bind(SystemGuard))||null;},'深夜护眼',function(n,r){paintTiles();return '深夜护眼已'+(r?'开启':'关闭');});};
+  $('tilePerf').onclick=function(){callOrTip(function(){return (window.YJPerf&&YJPerf.toggle&&YJPerf.toggle.bind(YJPerf))||null;},'流畅模式',function(n,r){paintTiles();return '流畅模式已'+(r?'开启':'关闭');});};
+  $('tileCelebr').onclick=function(){callOrTip(function(){return (window.Celebration&&Celebration.toggle&&Celebration.toggle.bind(Celebration))||null;},'庆典特效',function(n,r){paintTiles();return '庆典特效已'+(r?'开启':'关闭');});};
+  // 朗读正文：设置页自包含实现（不依赖创作室的 StoryInput 模块，避免"模块未就绪"）
+  var _ttsOn=false;
+  $('tileTts').onclick=function(){
+    var synth=window.speechSynthesis;
+    if(!synth){$('switchNote').textContent='当前浏览器不支持语音朗读';return;}
+    if(synth.speaking||_ttsOn){synth.cancel();_ttsOn=false;$('switchNote').textContent='已停止朗读';paintTiles();return;}
+    // 从本机存档里取最近一章 assistant 正文
+    var text='';
+    try{
+      var keys=Object.keys(localStorage).filter(function(k){return k.indexOf('storySave_')===0&&k.indexOf('.bak')<0;});
+      for(var i=0;i<keys.length&&!text;i++){
+        var s=JSON.parse(localStorage.getItem(keys[i])||'{}');
+        var hist=s.conversationHistory||s.storyState&&s.storyState.conversationHistory||[];
+        for(var j=hist.length-1;j>=0;j--){if(hist[j]&&hist[j].role==='assistant'&&hist[j].content){text=String(hist[j].content).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();break;}}
+      }
+    }catch(e){}
+    if(!text){$('switchNote').textContent='还没找到可朗读的正文——请先到创作室开始一章';return;}
+    var u=new SpeechSynthesisUtterance(text.slice(0,4000));u.lang='zh-CN';u.rate=1;
+    u.onend=function(){_ttsOn=false;paintTiles();};u.onerror=function(){_ttsOn=false;paintTiles();};
+    _ttsOn=true;synth.speak(u);$('switchNote').textContent='正在朗读最近一章（再点一次停止）';
+  };
+  // 字号
+  function scale(){return Number(localStorage.getItem('storyFontScale')||1);}
+  // v7.6.2：不再只改一行小字——同步 CSS 变量 + 标签高亮 + toast，点一下立刻看得见
+  function paintScale(){
+    var v=scale();
+    try{document.documentElement.style.setProperty('--font-scale',String(v));}catch(e){}
+    $('fontScaleLabel').textContent='当前 '+v.toFixed(2)+'×';
+  }
+  paintScale();
+  $('fontMinus').onclick=function(){
+    var v=Math.max(.8,scale()-.05);
+    try{localStorage.setItem('storyFontScale',String(v));}catch(e){}
+    paintScale();flash($('fontScaleLabel'));showToast('正文字号已缩小：'+v.toFixed(2)+'×','info');
+  };
+  $('fontPlus').onclick=function(){
+    var v=Math.min(1.5,scale()+.05);
+    try{localStorage.setItem('storyFontScale',String(v));}catch(e){}
+    paintScale();flash($('fontScaleLabel'));showToast('正文字号已放大：'+v.toFixed(2)+'×','info');
+  };
+  // 状态栏独立字号（v7.3.0）：默认跟随正文，可单独调，存 storyStatusScale
+  function ssScale(){var v=localStorage.getItem('storyStatusScale');return v==null?null:Number(v);}
+  function paintSS(){$('statusScaleLabel').textContent=ssScale()==null?'跟随正文':('当前 '+ssScale().toFixed(2)+'×');}
+  function applySS(){var v=ssScale();document.documentElement.style.setProperty('--status-scale',v==null?'':String(v));paintSS();}
+  paintSS();applySS();
+  $('statusScaleMinus').onclick=function(){
+    var n=ssScale()==null?scale():ssScale();n=Math.max(.8,n-.1);
+    try{localStorage.setItem('storyStatusScale',String(n));}catch(e){}
+    applySS();flash($('statusScaleLabel'));showToast('状态栏字号已缩小：'+n.toFixed(2)+'×','info');
+  };
+  $('statusScalePlus').onclick=function(){
+    var n=ssScale()==null?scale():ssScale();n=Math.min(1.6,n+.1);
+    try{localStorage.setItem('storyStatusScale',String(n));}catch(e){}
+    applySS();flash($('statusScaleLabel'));showToast('状态栏字号已放大：'+n.toFixed(2)+'×','info');
+  };
+  $('statusScaleReset').onclick=function(){
+    try{localStorage.removeItem('storyStatusScale');}catch(e){}
+    applySS();flash($('statusScaleLabel'));showToast('状态栏字号已恢复跟随正文','info');
+  };
+  // 字体面板（自注入模块）
+  $('fontBtn').onclick=function(){if(window.FontSwitcher)FontSwitcher.open();};
+  // v7.8.x · 主题工坊已移除：原「🎨 换主题」按钮与 ThemeStudio.open() 一并撤下，
+  // 阅读外观固定跟随世界，本页不再有主题切换入口。
+  // 缓存清理：只清 SW 缓存与运行时缓存，不碰 localStorage 存档
+  $('clearCacheBtn').onclick=function(){
+    try{if(window.caches&&caches.keys){caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));});}}catch(e){}
+    flash($('cacheSaved'));
+  };
+
+  // ===== v7.8.3 需求C：云起预设与正则 本机修改管理 + 一键还原出厂默认 =====
+  // 口径与各模块存储键完全一致（js/preset-io.js / js/yunqi-engine.js / js/yunqi-regex.js / js/regex-io.js）。
+  // 本页内联场景若模块已加载则优先调其自带 API；未加载时直接权威清键兜底，保证还原永远生效。
+  var YQ_STORAGE_KEYS = [
+    'yunjingPresetCustom',   // PresetIO 导入的整份预设
+    'yunjingPresetSrc',      // PresetIO 来源信息
+    'yunjingPresetEdits',    // PresetIO 逐条改写
+    'storyYunqiOverrides',   // yunqi-engine OVERRIDE_KEY（逐条开关改写）
+    'storyYunqiRegexOverrides', // yunqi-regex OV_KEY（正则逐条开关）
+    'yunjingRegexCustom',    // regex-io 导入的整份正则
+    'yunjingRegexSrc',       // regex-io 来源信息
+    'yunjing.mmCustomBlocks',  // v7.8.6 本机自建条目层（＋新增条目）
+    'yunjing.mmBlockOrder',    // v7.8.6 条目统一排序（内置+自建）
+    'yunjing.mmGroupOpen'      // v7.8.6 分组展开态
+  ];
+  function jsonKeyCount(k){ try{ var v=localStorage.getItem(k); if(!v) return 0; var o=JSON.parse(v); return (o&&typeof o==='object')?Object.keys(o).length:0; }catch(e){ return 0; } }
+  function yqPresetSource(){
+    // 玩家导入版 ⇔ 存在导入存储（或模块 info().source==='custom'）
+    try{
+      if(window.YunjingPresetIO && typeof window.YunjingPresetIO.info==='function'){
+        var i=window.YunjingPresetIO.info(); if(i) return i.source;
+      }
+    }catch(e){}
+    return (localStorage.getItem('yunjingPresetCustom') ? 'custom' : 'builtin');
+  }
+  function yqEditsCount(){
+    if(window.YunjingPresetIO && typeof window.YunjingPresetIO.editedCount==='function'){
+      try{ return window.YunjingPresetIO.editedCount(); }catch(e){}
+    }
+    return jsonKeyCount('yunjingPresetEdits');
+  }
+  function paintYqStatus(){
+    var st=$('yqMgmtStatus'); if(!st) return;
+    var src=yqPresetSource();
+    var editN=yqEditsCount();
+    var ovN=jsonKeyCount('storyYunqiOverrides');
+    var rxN=jsonKeyCount('storyYunqiRegexOverrides');
+    var customN=jsonKeyCount('yunjingRegexCustom');
+    var blkN=jsonKeyCount('yunjing.mmCustomBlocks');
+    st.innerHTML=
+      '<span class="chip">当前预设 <b>'+(src==='custom'?'玩家导入版':'内置版')+'</b></span>'+
+      '<span class="chip">逐条改写 <b>'+editN+'</b> 处</span>'+
+      '<span class="chip">预设开关覆盖 <b>'+ovN+'</b> 处</span>'+
+      '<span class="chip">自建条目 <b>'+blkN+'</b> 条</span>'+
+      '<span class="chip">正则本机覆盖 <b>'+rxN+'</b> 条</span>'+
+      '<span class="chip">导入正则 <b>'+(customN?'有':'无')+'</b></span>';
+    var changed= (src==='custom'||editN||ovN||blkN||rxN||customN);
+    var tip=$('yqResetTip');
+    if(tip) tip.textContent = changed ? '检测到本机修改，可一键还原' : '全部为出厂默认，无需还原';
+  }
+  function yqRestore(){
+    // 模块层：优先调各模块自带还原（会清缓存/事件），未加载则跳过
+    try{ if(window.YunjingPresetIO && window.YunjingPresetIO.useBuiltin) window.YunjingPresetIO.useBuiltin(); }catch(e){}
+    try{ if(window.YunqiPreset && window.YunqiPreset.clearOverrides) window.YunqiPreset.clearOverrides(); }catch(e){}
+    try{ if(window.YunqiPresetRegex && window.YunqiPresetRegex.clearOverrides) window.YunqiPresetRegex.clearOverrides(); }catch(e){}
+    try{ if(window.YunjingRegexIO && window.YunjingRegexIO.useBuiltin) window.YunjingRegexIO.useBuiltin(); }catch(e){}
+    // 权威兜底：无论模块是否加载，逐一清掉本机存储键
+    YQ_STORAGE_KEYS.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+    // 内联配置面板（若已渲染）重读一遍，下拉/预览回到出厂态
+    try{
+      if(window.ConfigModal && window.ConfigModal.renderMMSection) window.ConfigModal.renderMMSection();
+      if(window.ConfigModal && window.ConfigModal.renderCSSection) window.ConfigModal.renderCSSection();
+    }catch(e){}
+    paintYqStatus();
+    showToast('已还原出厂默认','success');
+  }
+  // 可测试性接缝：暴露还原逻辑供脚本/自动化驱动（生产路径仍走按钮+UIDialog 二次确认）
+  window.YqMgmt = { restore: yqRestore, paint: paintYqStatus };
+  (function bindYqMgmt(){
+    paintYqStatus();
+    var btn=$('yqResetBtn'); if(!btn) return;
+    btn.onclick=function(){
+      var doIt=function(){ yqRestore(); };
+      // UIDialog 二次确认（Electron/浏览器通用；缺失时回退原生 confirm）
+      if(window.UIDialog && UIDialog.confirm){
+        UIDialog.confirm({
+          title:'一键还原出厂默认',
+          message:'将清除本机的云起预设/正则修改（导入、逐条改写、开关覆盖、导入正则），回到包内内置版。\n不影响你已写好的章节正文。\n确定还原？',
+          confirmText:'还原', cancelText:'取消', danger:true
+        }).then(function(ok){ if(ok) doIt(); });
+      }else{
+        if(window.confirm('将清除本机的云起预设/正则修改，回到出厂默认。不影响已写章节。确定还原？')) doIt();
+      }
+    };
+  })();
+
+  // 我的存档书架：直接打开 SaveSlots 可视化面板，并显示本机存档数
+  (function(){
+    var btn=$('openShelfBtn'), cnt=$('shelfCount');
+    function refreshCount(){
+      if(!cnt)return;
+      try{
+        var slots=(window.SaveSlots&&SaveSlots.list)?SaveSlots.list():[];
+        var n=slots.length||0;
+        cnt.textContent='本机 '+n+' 份存档'+(n?'（点左侧查看/切换）':'（还没有，去创作室开一本）');
+      }catch(e){cnt.textContent='存档数读取失败';}
+    }
+    if(btn) btn.onclick=function(){
+      if(window.SaveSlots&&SaveSlots.open){try{SaveSlots.open();}catch(e){alert('存档书架打开失败：'+e.message);}}
+      else alert('存档模块未就绪，请刷新页面重试');
+    };
+    refreshCount();
+  })();
+  // 返回封面
+  $('backBtn').onclick=function(){location.href='opening.html';};
+
+  // ===== 更新与公告 =====
+  var D = window.YunJingDesktop; // 桌面外壳注入；PWA 浏览器版为 undefined
+  var hasDesktop = !!D;
+  /* v7.7.0：Capacitor 套壳 APK（手机）既不是 Electron 桌面壳、也不是普通浏览器/PWA。
+     用 window.Capacitor（原生桥注入）或 mobile-back-button.js 打出的 window.__YJ_MOBILE__ 识别。
+     识别后：①「当前版本」读 APK 真实版本（App.getInfo）而非误报"浏览器版（PWA）"；
+             ②「检查更新」按钮不再提示"浏览器版会自动更新"，改为 APK 口径。 */
+  var CapApp = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) ? window.Capacitor.Plugins.App : null;
+  var isMobileApp = !!(window.__YJ_MOBILE__ || (window.Capacitor && CapApp));
+  // 公告来自本地 JSON，但做简单转义，防未来 JSON 被篡改导致注入
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function say(msg){$('updateMsg').textContent=msg||'';}
+  // DR-110 实时进度条：订阅桌面壳推送的 update-progress 事件
+  var PHASE_LABEL={prepare:'准备',manifest:'拉取清单',files:'下载文件','file-error':'文件出错',verify:'校验切换',done:'完成','shell-download':'下载安装包','shell-verify':'校验安装包',error:'出错'};
+  function showProgress(p){
+    var box=$('updateProgress');if(!box)return;
+    if(!p){box.style.display='none';return;}
+    box.style.display='block';
+    var pct=Math.max(0,Math.min(100,Number(p.percent)||0));
+    $('upPercent').textContent=pct+'%';
+    $('upBar').style.width=pct+'%';
+    $('upPhase').textContent=(PHASE_LABEL[p.phase]||p.phase||'更新中')+(p.error?' ⚠':'');
+    $('upDetail').textContent=p.detail||'';
+    $('upDetail').style.color=p.error?'#ffb4b4':'';
+    var eb=$('upErrors');
+    if(Array.isArray(p.errors)&&p.errors.length){eb.style.display='block';eb.innerHTML='<b>问题详情：</b><br>'+p.errors.map(function(e){return esc(e);}).join('<br>');}
+    else eb.style.display='none';
+    if(p.phase==='done'&&!p.error)$('upBar').style.background='linear-gradient(90deg,#3fb950,#7ee0a0)';
+    else if(p.error)$('upBar').style.background='linear-gradient(90deg,#e85a5a,#ff9a9a)';
+    if(p.phase==='done')say(p.detail||'更新完成');
+  }
+  if(hasDesktop&&typeof D.onUpdateProgress==='function'){
+    D.onUpdateProgress(function(p){showProgress(p);});
+  }
+  function pad(n){return n<10?'0'+n:''+n;}
+  function fmtTime(v){
+    if(!v) return '未知时间';
+    var d=new Date(v);
+    if(isNaN(d.getTime())) return String(v);
+    return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+  }
+  // 版本信息：桌面读真实值；Capacitor 套壳读 APK 真实版本；纯浏览器/PWA 才给"浏览器版"说明；每条调用单独兜底
+  function loadVersions(){
+    if(!hasDesktop && isMobileApp){
+      // Capacitor 套壳 APK：读 App.getInfo() 的 versionName，避免误报成"浏览器版（PWA）"。
+      $('verCurrent').textContent='读取中…';
+      if(CapApp && CapApp.getInfo){
+        Promise.resolve(CapApp.getInfo()).then(function(info){
+          $('verCurrent').textContent='APK 当前版本 v'+((info&&info.version)?String(info.version):'?');
+        }).catch(function(){$('verCurrent').textContent='当前版本读取失败';});
+      }else{ $('verCurrent').textContent='当前版本读取失败'; }
+      return;
+    }
+    if(!hasDesktop){
+      $('verCurrent').textContent='浏览器版（PWA）';
+      return;
+    }
+    if(D.getInfo){
+      try{
+        Promise.resolve(D.getInfo()).then(function(info){
+          $('verCurrent').textContent='当前版本 v'+((info&&info.version)?String(info.version):'?');
+        }).catch(function(){$('verCurrent').textContent='当前版本读取失败';});
+      }catch(e){$('verCurrent').textContent='当前版本读取失败';}
+    }else{$('verCurrent').textContent='当前版本不可用';}
+    // 内容版本随版本更新自动到位，不再单独读取同步状态（概念已并入版本更新）
+  }
+  loadVersions();
+
+  // 检查更新
+  $('checkUpdateBtn').onclick=function(){
+    // v7.7.0：Capacitor 套壳 APK 不是浏览器/PWA——不能误报"浏览器版会自动更新"，
+    // 给 APK 专属口径（重装新版 APK 即更新），避免玩家以为"支持更新"却点不动。
+    if(isMobileApp){
+      say('这是 APK 套壳版：内容随安装包更新，重装最新版即可（无需在线检查）。');
+      var st=$('verUpdateState'); if(st) st.textContent='APK 版：重装更新';
+      return;
+    }
+    if(!hasDesktop||!D.checkUpdate){say('浏览器版会自动更新，无需手动检查');return;}
+    say('正在检查更新…');
+    try{
+      Promise.resolve(D.checkUpdate()).then(function(r){
+        var cur=(($('verCurrent')&&$('verCurrent').textContent)||'当前版本').replace(/^当前版本\s*/,'').trim()||'?';
+        var state=$('verUpdateState');
+        if(!r||!r.ok){say('检查失败，请稍后再试');if(state)state.textContent='检查失败';return;}
+        if(r.hasUpdate){
+          var latest='v'+String(r.latestVersion||'?');
+          var line='当前 '+cur+' → 最新 '+latest+'：建议更新（后台下载，重启生效）';
+          say(line);if(state)state.textContent='有新版本 '+latest;
+          $('autoUpdateRow').style.display='flex';
+        }else{
+          var v='v'+String(r.latestVersion||cur.replace(/^v/,''));
+          say('当前 '+cur+' → 最新 '+v+'：已是最新版本，无需更新');
+          if(state)state.textContent='已是最新 '+v;
+          $('autoUpdateRow').style.display='none';
+        }
+      }).catch(function(){say('检查失败，请稍后再试');var s=$('verUpdateState');if(s)s.textContent='检查失败';});
+    }catch(e){say('检查失败，请稍后再试');}
+  };
+
+  // 立即更新（发现新版后才显示）
+  $('autoUpdateBtn').onclick=function(){
+    if(!hasDesktop||!D.autoUpdate){say('自动更新仅桌面端可用');return;}
+    var btn=this;
+    showProgress({phase:'prepare',percent:0,detail:'准备更新…'});
+    btn.disabled=true;btn.textContent='更新中…';
+    function done(ok){
+      btn.disabled=false;btn.textContent='立即更新';
+      if(ok){showProgress({phase:'done',percent:100,detail:'新版安装包已就绪，重启客户端后生效'});say('已开始后台更新，重启客户端后生效');$('autoUpdateRow').style.display='none';}
+      else{showProgress({phase:'error',percent:100,detail:'更新未成功，请稍后重试或重启客户端',error:true});say('更新未成功，请稍后重试或重启客户端');}
+    }
+    try{
+      Promise.resolve(D.autoUpdate()).then(function(r){done(!r||r.ok!==false);}).catch(function(){done(false);});
+    }catch(e){done(false);}
+  };
+
+  // 更新公告：fetch + 四态 + 转义渲染
+  var notesLoaded=false;
+  function renderNotes(data){
+    var box=$('notesList');
+    var vs=(data&&data.versions)||[];
+    if(!vs.length){box.textContent='暂无更新公告';return;}
+    var html='';
+    vs.forEach(function(v){
+      var changes=(v.changes||[]).map(function(c){return '<li>'+esc(c)+'</li>';}).join('');
+      html+='<div class="ncard">'
+        +'<div class="nh"><span class="nv">'+esc(v.version)+'</span>'
+        +(v.current?'<span class="nbadge">当前</span>':'')
+        +'<span class="nd">'+esc(v.date)+'</span></div>'
+        +'<div class="nt">'+esc(v.title)+'</div>'
+        +'<p class="ns">'+esc(v.summary)+'</p>'
+        +'<ul>'+changes+'</ul>'
+        +'</div>';
+    });
+    box.innerHTML=html;
+  }
+  function loadNotes(){
+    if(notesLoaded) return;
+    notesLoaded=true;
+    $('notesList').textContent='公告加载中…';
+    if(!window.fetch){notesLoaded=false;$('notesList').textContent='公告暂时读不到，联网后再试';return;}
+    try{
+      fetch('release-notes.json',{cache:'no-cache'}).then(function(resp){
+        if(!resp||!resp.ok) throw new Error('bad status');
+        return resp.json();
+      }).then(function(data){renderNotes(data);}).catch(function(){
+        notesLoaded=false;
+        $('notesList').textContent='公告暂时读不到，联网后再试';
+      });
+    }catch(e){notesLoaded=false;$('notesList').textContent='公告暂时读不到，联网后再试';}
+  }
+  $('toggleNotesBtn').onclick=function(){
+    var box=$('notesBox');
+    var open=(box.style.display!=='none');
+    box.style.display=open?'none':'block';
+    this.textContent=open?'查看完整更新公告 ▾':'收起更新公告 ▴';
+    if(!open) loadNotes();
+  };
+})();
+</script>
+</body>
+</html>

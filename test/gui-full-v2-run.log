@@ -1,0 +1,19 @@
+PASS [封面入口·四入口逐一进入] 4/4: ◆ 踏云 开启新篇 / ◆ 续梦 再续前尘 / ◆ 观星 天地设置 / ◆ 造物 万象工坊
+PASS [创作室·向导态·按钮全量点击] 枚举28 命中21 有反馈14 退出0 未命中:📊 状态,🎨 主题,📖 沉浸,☰ 工具,👑 原著主角 亲历原著主线 ·,🎭 原著配角 按原著定位活出自,✨ 完全原创 自创角色 · 路径
+PASS [创作室·向导态·输入框全量键盘输入] 枚举16 成功16
+PASS [性格芯片·72芯片逐个点击点亮] 可见72 点击72 点亮72
+FAIL [资料面板·12 Tab逐一打开比对] 打开12/12 有内容0
+PASS [设置页·按钮全量点击] 枚举7 命中3 有反馈2 退出0 未命中:＋ 存当前为新档
+node:internal/modules/run_main:122
+    triggerUncaughtException(
+    ^
+
+page.evaluate: SyntaxError: Failed to execute 'querySelectorAll' on 'Document': 'input:visible,textarea:visible,select:visible' is not a valid selector.
+    at eval (eval at evaluate (:370:30), <anonymous>:1:18)
+    at UtilityScript.evaluate (<anonymous>:372:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at /workspace/yunjing/test/gui-full-v2.mjs:81:57 {
+  log: []
+}
+
+Node.js v22.13.1

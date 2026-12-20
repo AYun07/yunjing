@@ -1,0 +1,19 @@
+PASS [封面入口·四入口逐一进入] 4/4: ◆ 踏云 开启新篇 / ◆ 续梦 再续前尘 / ◆ 观星 天地设置 / ◆ 造物 万象工坊
+FAIL [创作室·向导态·按钮全量点击] 枚举28 命中1 有反馈0 退出1 未命中:📊 状态,🎨 主题,📖 沉浸,DEAD@📖 沉浸
+node:internal/modules/run_main:122
+    triggerUncaughtException(
+    ^
+
+page.goto: Navigation to "http://127.0.0.1:18760/studio.html?genre=wangyou" is interrupted by another navigation to "http://127.0.0.1:18760/opening.html"
+Call log:
+[2m  - navigating to "http://127.0.0.1:18760/studio.html?genre=wangyou", waiting until "domcontentloaded"[22m
+
+    at goto (/workspace/yunjing/test/gui-full-v2.mjs:21:37)
+    at /workspace/yunjing/test/gui-full-v2.mjs:59:7 {
+  log: [
+    '  - navigating to "http://127.0.0.1:18760/studio.html?genre=wangyou", waiting until "domcontentloaded"'
+  ],
+  name: 'Error'
+}
+
+Node.js v22.13.1

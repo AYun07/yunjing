@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>文风对照台</title>
+<style>
+:root{
+  --bg:#0d1017;
+  --bg-2:#12161f;
+  --panel:#161b26;
+  --panel-2:#1b2130;
+  --line:#2a3142;
+  --line-soft:#20263a;
+  --text:#e8ecf4;
+  --text-dim:#9aa3b6;
+  --text-faint:#5d667a;
+  --accent:#5b8cff;
+  --accent-2:#7fd1c0;
+  --accent-soft:rgba(91,140,255,.14);
+  --accent-soft2:rgba(127,209,192,.14);
+  --warm:#e8a95a;
+  --shadow:0 12px 34px rgba(0,0,0,.45);
+  --radius:14px;
+  --radius-sm:10px;
+}
+[data-theme="light"]{
+  --bg:#f4f6fb;
+  --bg-2:#eef1f8;
+  --panel:#ffffff;
+  --panel-2:#f7f9fe;
+  --line:#e1e6f0;
+  --line-soft:#edf1f9;
+  --text:#1c2333;
+  --text-dim:#5b6478;
+  --text-faint:#98a1b5;
+  --accent:#3a6df0;
+  --accent-2:#2c9e88;
+  --accent-soft:rgba(58,109,240,.12);
+  --accent-soft2:rgba(44,158,136,.12);
+  --warm:#c9832f;
+  --shadow:0 12px 34px rgba(30,45,80,.12);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(1200px 600px at 20% -10%, var(--accent-soft), transparent 60%),
+             radial-gradient(900px 500px at 100% 0%, var(--accent-soft2), transparent 55%),
+             var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  line-height:1.5;
+  transition:background .4s,color .3s;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:22px 16px 60px}
+
+/* header */
+.top{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  flex-wrap:wrap;margin-bottom:18px;
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{
+  width:44px;height:44px;flex:none;border-radius:12px;
+  display:grid;place-items:center;font-size:20px;font-weight:800;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  color:#fff;box-shadow:var(--shadow);letter-spacing:1px;
+}
+.brand h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.5px}
+.brand p{margin:2px 0 0;font-size:12px;color:var(--text-dim)}
+.iconbtn{
+  border:1px solid var(--line);background:var(--panel);color:var(--text);
+  width:42px;height:42px;border-radius:12px;font-size:18px;cursor:pointer;
+  display:grid;place-items:center;transition:transform .15s,background .2s,border-color .2s;
+}
+.iconbtn:hover{background:var(--panel-2)}
+.iconbtn:active{transform:scale(.93)}
+.iconbtn:disabled{opacity:.4;cursor:not-allowed}
+
+/* main layout */
+.grid{
+  display:grid;gap:16px;
+  grid-template-columns:1fr;
+}
+@media(min-width:960px){
+  .grid{grid-template-columns:360px 1fr}
+}
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px;box-shadow:var(--shadow);
+}
+.card h2{font-size:13px;margin:0 0 10px;color:var(--text-dim);font-weight:600;display:flex;align-items:center;gap:8px}
+.card h2 .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+
+/* input side */
+textarea{
+  width:100%;min-height:180px;resize:vertical;
+  background:var(--panel-2);color:var(--text);
+  border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:12px 13px;font-size:14px;line-height:1.7;font-family:inherit;
+  transition:border-color .2s,box-shadow .2s;
+}
+textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--text-faint)}
+.meta .count b{color:var(--text-dim);font-weight:600}
+
+/* style select */
+.styles{margin-top:16px}
+.styles label{font-size:12px;color:var(--text-dim);display:block;margin-bottom:8px;font-weight:600}
+.seg{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:6px;
+}
+@media(max-width:420px){.seg{grid-template-columns:repeat(2,1fr)}}
+.seg button{
+  border:1px solid var(--line);background:var(--panel-2);color:var(--text-dim);
+  padding:9px 4px;border-radius:9px;font-size:13px;cursor:pointer;font-weight:600;
+  transition:all .18s;display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.seg button .tag{font-size:10px;font-weight:500;color:var(--text-faint)}
+.seg button.on{
+  border-color:var(--accent);background:var(--accent-soft);color:var(--text);
+}
+.seg button.on .tag{color:var(--accent)}
+.seg button:nth-child(4).on{border-color:var(--warm);background:color-mix(in srgb,var(--warm) 16%,transparent)}
+.seg button:nth-child(4).on .tag{color:var(--warm)}
+
+.btns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.btn{
+  flex:1;min-width:120px;border:none;cursor:pointer;font-size:14px;font-weight:700;
+  padding:12px;border-radius:var(--radius-sm);transition:transform .15s,filter .2s;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 6px 18px var(--accent-soft)}
+.btn.ghost{background:var(--panel-2);color:var(--text-dim);border:1px solid var(--line)}
+.btn.ghost:hover{color:var(--text)}
+
+/* output side */
+.out-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.out-top .title{font-size:13px;color:var(--text-dim);font-weight:600}
+.swapbtn{
+  border:1px solid var(--line);background:var(--panel-2);color:var(--text);
+  padding:7px 12px;border-radius:8px;font-size:12px;cursor:pointer;font-weight:600;transition:all .18s;
+  display:flex;align-items:center;gap:6px;
+}
+.swapbtn:hover{border-color:var(--accent);color:var(--accent)}
+.panels{display:grid;gap:14px}
+@media(min-width:640px){.panels{grid-template-columns:1fr 1fr}}
+.panel{
+  border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--panel-2);
+  padding:14px;position:relative;overflow:hidden;min-height:160px;
+}
+.panel.a{border-top:3px solid var(--accent)}
+.panel.b{border-top:3px solid var(--accent-2)}
+.panel .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.panel .badge{font-size:13px;font-weight:700}
+.panel.a .badge{color:var(--accent)}
+.panel.b .badge{color:var(--accent-2)}
+.panel .copy{font-size:12px}
+.panel .copy button{
+  border:1px solid var(--line);background:transparent;color:var(--text-dim);
+  padding:4px 9px;border-radius:7px;font-size:11px;cursor:pointer;transition:all .18s;
+}
+.panel .copy button:hover{color:var(--text);border-color:var(--accent)}
+.body{
+  font-size:14px;line-height:1.9;color:var(--text);white-space:pre-wrap;
+  animation:fade .4s ease;
+}
+.body .ph{color:var(--text-faint);font-style:italic}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* recents */
+.recents{margin-top:16px;border:1px dashed var(--line);border-radius:var(--radius-sm);padding:12px;background:var(--panel-2)}
+.recents .rt{font-size:12px;font-weight:600;color:var(--text-dim);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.rlist{display:flex;flex-direction:column;gap:6px}
+.rlist:empty .rempty{display:block}
+.rempty{font-size:12px;color:var(--text-faint);text-align:center;padding:6px}
+.ritem{
+  display:flex;align-items:center;gap:8px;border:1px solid var(--line-soft);background:var(--panel);
+  border-radius:8px;padding:7px 9px;cursor:pointer;font-size:12px;transition:border-color .18s;
+}
+.ritem:hover{border-color:var(--accent)}
+.ritem .src{flex:1;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ritem .st{color:var(--text-faint);font-size:11px;flex:none;display:flex;gap:4px}
+.ritem .st span{padding:1px 6px;border-radius:5px;background:var(--accent-soft);color:var(--accent)}
+.ritem .rm{flex:none;border:none;background:transparent;color:var(--text-faint);cursor:pointer;font-size:14px;padding:0 4px}
+.ritem .rm:hover{color:var(--warm)}
+
+/* toast */
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+  background:var(--panel);border:1px solid var(--line);color:var(--text);
+  padding:10px 18px;border-radius:10px;font-size:13px;box-shadow:var(--shadow);
+  opacity:0;pointer-events:none;transition:all .3s;z-index:99;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <div class="logo">文</div>
+      <div>
+        <h1>文风对照台</h1>
+        <p>粘贴原文 · 双风格并排改写 · 一键切换</p>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="iconbtn" id="themeBtn" title="切换深浅">🌙</button>
+      <button class="iconbtn" id="clearBtn" title="清空" disabled>🗑</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- input -->
+    <div class="card">
+      <h2><span class="dot"></span>原文输入</h2>
+      <textarea id="src" placeholder="在这里粘贴或输入一段文字……&#10;&#10;系统将按你选择的两种文风，分别改写并并排呈现，便于对照。"></textarea>
+      <div class="meta">
+        <span class="count">字数 <b id="cnt">0</b></span>
+        <button class="btn ghost" id="sampleBtn" style="min-width:auto;flex:0;padding:6px 12px;font-size:12px">填入示例</button>
+      </div>
+
+      <div class="styles">
+        <label>选择两种文风档位</label>
+        <div class="seg" id="seg">
+          <button data-v="baimiao"><span>白描</span><span class="tag">简洁</span></button>
+          <button data-v="huali"><span>华丽</span><span class="tag">铺陈</span></button>
+          <button data-v="lengjun"><span>冷峻</span><span class="tag">克制</span></button>
+          <button data-v="shijing"><span>市井</span><span class="tag">烟火</span></button>
+        </div>
+      </div>
+
+      <div class="btns">
+        <button class="btn primary" id="runBtn">✦ 生成对照</button>
+      </div>
+    </div>
+
+    <!-- output -->
+    <div class="card">
+      <div class="out-top">
+        <span class="title">改写对照</span>
+        <button class="swapbtn" id="swapBtn">⇄ 切换左右风格</button>
+      </div>
+      <div class="panels">
+        <div class="panel a">
+          <div class="head">
+            <span class="badge" id="badgeA">白描</span>
+            <span class="copy"><button id="copyA">复制</button></span>
+          </div>
+          <div class="body" id="bodyA"><span class="ph">生成结果将显示在这里</span></div>
+        </div>
+        <div class="panel b">
+          <div class="head">
+            <span class="badge" id="badgeB">华丽</span>
+            <span class="copy"><button id="copyB">复制</button></span>
+          </div>
+          <div class="body" id="bodyB"><span class="ph">生成结果将显示在这里</span></div>
+        </div>
+      </div>
+
+      <div class="recents">
+        <div class="rt">🕘 最近对比</div>
+        <div class="rlist" id="rlist"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  const $=s=>document.querySelector(s);
+  const LS={theme:"wfzt_theme",src:"wfzt_src",a:"wfzt_a",b:"wfzt_b",swapped:"wfzt_swap",recent:"wfzt_recent",outA:"wfzt_outA",outB:"wfzt_outB"};
+
+  /* ---- 文风引擎：基于原文做风格化改写（纯本地算法，无外部依赖） ---- */
+  const STYLES={
+    baimiao:{name:"白描",desc:"去修饰 · 留白 · 短句直陈"},
+    huali:{name:"华丽",desc:"铺陈辞藻 · 意象丰美 · 长句延展"},
+    lengjun:{name:"冷峻",desc:"克制疏离 · 短句利落 · 去情感化"},
+    shijing:{name:"市井",desc:"口语烟火 · 接地气 · 带生活腔调"}
+  };
+
+  function norm(s){return s.replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g,"");}
+
+  // 白描：去除修饰性词汇，保留主干，句号化短句
+  function baimiao(t){
+    const cut=["璀璨","斑斓","绚烂","极致","非常","极其","十分","格外","无比","满溢","氤氲","缱绻","旖旎","熠熠","璀璨","熠熠生辉","美不胜收","如诗如画","如梦似幻","极致"]
+      .concat(["的","地","得"]);
+    let out=t;
+    const strong=["璀璨","绚丽","斑斓","极致","氤氲","缱绻","旖旎","熠熠生辉","美不胜收","如诗如画","如梦似幻","满溢","流动","流淌","弥漫"];
+    strong.forEach(w=>out=out.split(w).join(""));
+    out=out.replace(/的{2,}/g,"的").replace(/，{2,}/g,"，");
+    // 句号化断句，制造留白
+    out=out.replace(/[，、]{2,}/g,"，");
+    out=out.split(/[。！？\n]+/).map(s=>s.trim()).filter(Boolean)
+      .map(s=>s.replace(/^[，、]/,"").slice(0,Math.min(s.length,46)))
+      .join("，");
+    if(!out.endsWith("。")) out+="。";
+    return out||t;
+  }
+
+  function huali(t){
+    const openers=["且看","但见","遥望之际","凝眸处"];
+    const closs=["，余韵悠长，不绝如缕。","，似一帧将融未融的旧梦。","，于字句间漾开层层涟漪。"];
+    let core=t.replace(/[。！？\n]+/g,"，").trim();
+    const o=openers[Math.floor(Math.random()*openers.length)];
+    const c=closs[Math.floor(Math.random()*closs.length)];
+    const mid=core.split("，").slice(0,4).join("，");
+    let out=""+o+"，"+mid+(mid.length?"，":"");
+    out+=" 光影交错间，万物各得其所，"+core+"。"+c;
+    return out.trim();
+  }
+
+  function lengjun(t){
+    let out=t.replace(/[！？]/g,"。").replace(/，{2,}/g,"，");
+    out=out.split(/[。]/).map(s=>s.trim()).filter(Boolean).map(s=>s.slice(0,Math.min(s.length,30))).join("。");
+    if(!out.endsWith("。")) out+="。";
+    out+=" 不置一词。";
+    return out;
+  }
+
+  function shijing(t){
+    const head=["说白了吧","你瞧","这话搁咱这儿","搁现在"];
+    const tail=["就这么回事儿。","也就那么回事。","懂了吧？","甭多说了。"];
+    let core=t.replace(/[。！？\n]+/g,"，").trim();
+    const h=head[Math.floor(Math.random()*head.length)];
+    const tl=tail[Math.floor(Math.random()*tail.length)];
+    let out=h+"，"+core.replace(/，{2,}/g,"，");
+    out+=" "+tl;
+    return out;
+  }
+
+  function transform(style,t){
+    const raw=t.replace(/\s+/g," ").trim();
+    const n=norm(raw);
+    switch(style){
+      case "baimiao":return baimiao(raw);
+      case "huali":return huali(raw);
+      case "lengjun":return lengjun(raw);
+      case "shijing":return shijing(raw);
+      default:return raw;
+    }
+  }
+
+  /* ---- 状态 ---- */
+  let sel=["baimiao","huali"]; // 默认两档
+  let swapped=false;
+  let lastA="",lastB="";
+
+  const seg=$("#seg"),cnt=$("#cnt"),src=$("#src");
+
+  // 主题
+  const themeBtn=$("#themeBtn");
+  function applyTheme(th){
+    document.documentElement.setAttribute("data-theme",th);
+    themeBtn.textContent=th==="dark"?"🌙":"☀️";
+  }
+  themeBtn.addEventListener("click",()=>{
+    const cur=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
+    applyTheme(cur);localStorage.setItem(LS.theme,cur);
+  });
+
+  // 计数
+  function updateCnt(){cnt.textContent=norm(src.value).length;}
+
+  // 示例
+  $("#sampleBtn").addEventListener("click",()=>{
+    src.value="清晨，老巷里的面馆刚开火，蒸汽翻涌。一位老人端着碗坐下，慢慢喝着热汤，望着街角渐渐忙碌起来的人流，心里泛起一丝久违的暖意。";
+    src.dispatchEvent(new Event("input"));
+  });
+
+  src.addEventListener("input",()=>{updateCnt();clearTimeout(src._t);src._t=setTimeout(()=>localStorage.setItem(LS.src,src.value),400);});
+
+  // 文风选择（最多两档，可点同一档=锁定该档？不：保持两档不同）
+  function paintSeg(){
+    [...seg.children].forEach(b=>b.classList.toggle("on",sel.includes(b.dataset.v)));
+  }
+  seg.addEventListener("click",e=>{
+    const b=e.target.closest("button");if(!b)return;
+    const v=b.dataset.v;
+    if(sel.includes(v)){ // 已选，若为两档之一，保持；若点击当前第二档则不重复
+      if(sel[1]===v&&sel[0]===v){return;}
+    }
+    if(sel[0]===v){
+      // 选第一个位：若第二个也是它，换一个默认的
+      if(sel[1]===v){sel[1]= sel[0]==="baimiao"?"huali":"baimiao";}
+    } else if(sel[1]===v){
+      // 交换
+      [sel[0],sel[1]]=[sel[1],sel[0]];
+    } else {
+      sel[1]=v;
+      if(sel[0]===v)sel[0]= sel[1]==="baimiao"?"huali":"baimiao";
+    }
+    if(sel[0]===sel[1]){sel[1]= sel[0]==="baimiao"?"huali":"baimiao";}
+    paintSeg();persistSel();
+  });
+  function persistSel(){localStorage.setItem(LS.a,sel[0]);localStorage.setItem(LS.b,sel[1]);}
+
+  // 生成
+  const runBtn=$("#runBtn");
+  function doGenerate(){
+    const raw=src.value.trim();
+    if(!norm(raw)){toast("请先粘贴一段文字");return;}
+    let a=sel[0],b=sel[1];
+    if(swapped){[a,b]=[b,a];}
+    const outA=transform(a,raw),outB=transform(b,raw);
+    lastA=outA;lastB=outB;
+    render(a,b,outA,outB);
+    clearBtn();
+    saveRecent(raw,a,b);
+    localStorage.setItem(LS.outA,outA);localStorage.setItem(LS.outB,outB);
+    localStorage.setItem(LS.swapped,swapped?"1":"0");
+  }
+  function render(a,b,ta,tb){
+    $("#badgeA").textContent=STYLES[a].name;
+    $("#badgeB").textContent=STYLES[b].name;
+    const ea=$("#bodyA"),eb=$("#bodyB");
+    ea.innerHTML="";eb.innerHTML="";
+    ea.textContent=ta;eb.textContent=tb;
+    ea.style.animation="none";eb.style.animation="none";
+    void ea.offsetWidth;
+    ea.style.animation="fade .4s ease";eb.style.animation="fade .4s ease";
+    runBtn.textContent="✓ 已生成";
+  }
+  runBtn.addEventListener("click",doGenerate);
+
+  // 一键切换左右
+  $("#swapBtn").addEventListener("click",()=>{swapped=!swapped;persistSel();localStorage.setItem(LS.swapped,swapped?"1":"0");doGenerate();toast(swapped?"已切换左右档位":"已还原");});
+
+  // 复制
+  function copy(id,text){
+    navigator.clipboard?.writeText(text).then(()=>toast("已复制")).catch(()=>{
+      const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();toast("已复制");
+    });
+  }
+  $("#copyA").addEventListener("click",()=>copy("A",lastA));
+  $("#copyB").addEventListener("click",()=>copy("B",lastB));
+
+  // 清空
+  function clearBtn(){clearBtn.disabled=src.value.trim()?false:true;}
+  const cb=$("#clearBtn");
+  cb.addEventListener("click",()=>{
+    src.value="";updateCnt();
+    lastA=lastB="";
+    $("#bodyA").innerHTML='<span class="ph">生成结果将显示在这里</span>';
+    $("#bodyB").innerHTML='<span class="ph">生成结果将显示在这里</span>';
+    runBtn.textContent="✦ 生成对照";
+    localStorage.removeItem(LS.outA);localStorage.removeItem(LS.outB);
+    clearBtn.disabled=true;toast("已清空");
+  });
+
+  // 最近对比
+  function getRecent(){try{return JSON.parse(localStorage.getItem(LS.recent))||[]}catch(e){return[]}}
+  function saveRecent(text,a,b){
+    let arr=getRecent();
+    const key=text.slice(0,40)+"|"+a+"|"+b;
+    arr=arr.filter(x=>(x.text.slice(0,40)+"|"+x.a+"|"+x.b)!==key);
+    arr.unshift({text,a,b,ts:Date.now()});
+    arr=arr.slice(0,5);
+    localStorage.setItem(LS.recent,JSON.stringify(arr));
+    renderRecent();
+  }
+  function renderRecent(){
+    const list=$("#rlist");list.innerHTML="";
+    const arr=getRecent();
+    if(!arr.length){list.innerHTML='<div class="rempty">暂无记录</div>';return;}
+    arr.forEach((x,i)=>{
+      const el=document.createElement("div");el.className="ritem";
+      el.innerHTML='<span class="src"></span><span class="st"></span><button class="rm" title="删除">×</button>';
+      el.querySelector(".src").textContent=x.text||"(空)";
+      el.querySelector(".st").innerHTML='<span>'+STYLES[x.a].name+'</span><span>'+STYLES[x.b].name+'</span>';
+      el.addEventListener("click",e=>{
+        if(e.target.classList.contains("rm")){
+          getRecent();let a=getRecent();a.splice(i,1);localStorage.setItem(LS.recent,JSON.stringify(a));renderRecent();toast("已删除该条");return;
+        }
+        src.value=x.text;updateCnt();sel=[x.a,x.b];paintSeg();persistSel();swapped=false;
+        const outA=transform(x.a,x.text),outB=transform(x.b,x.text);
+        lastA=outA;lastB=outB;render(x.a,x.b,outA,outB);clearBtn();
+        toast("已载入该条对比");
+      });
+      list.appendChild(el);
+    });
+  }
+
+  // toast
+  let tt;
+  function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1600);}
+
+  // 初始化
+  function init(){
+    applyTheme(localStorage.getItem(LS.theme)||"dark");
+    sel[0]=localStorage.getItem(LS.a)||"baimiao";
+    sel[1]=localStorage.getItem(LS.b)||"huali";
+    if(sel[0]===sel[1])sel[1]= sel[0]==="baimiao"?"huali":"baimiao";
+    swapped=localStorage.getItem(LS.swapped)==="1";
+    src.value=localStorage.getItem(LS.src)||"";updateCnt();
+    const oA=localStorage.getItem(LS.outA),oB=localStorage.getItem(LS.outB);
+    if(oA&&oB){lastA=oA;lastB=oB;let a=swapped?sel[1]:sel[0],b=swapped?sel[0]:sel[1];render(a,b,oA,oB);clearBtn();}
+    paintSeg();renderRecent();clearBtn();
+  }
+  init();
+  document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key==="Enter"){doGenerate();}});
+})();
+</script>
+</body>
+</html>

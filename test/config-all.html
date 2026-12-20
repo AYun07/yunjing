@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>云境·全接口配置(本地测试页)</title>
+<style>body{background:#12141d;color:#e8e4d8;font:14px/1.7 system-ui;padding:20px 24px;max-width:860px;margin:0 auto}
+h1{font-size:18px;color:#e0a84c}.ok{color:#7fd88a}.bad{color:#ff7a7a}table{border-collapse:collapse;width:100%;margin:10px 0}
+td,th{border:1px solid rgba(200,190,150,.25);padding:6px 10px;font-size:13px}th{color:#c9a86a;background:#1c2030}code{background:#1c2030;padding:1px 6px;border-radius:4px;font-size:12px}.note{font-size:12px;color:#8a867a}</style>
+</head><body>
+<h1>云境全接口配置（本地测试页 · key 走 URL 参数 · 不入仓库）</h1>
+<p class="note">主笔=Agnes agnes-3.0-flash / 动态世界·变量AI·提示词优化=NVIDIA nemotron-3.5-super-vl(推理模型,maxTokens给足) / 画图=Agnes agnes-image-2.5-flash / 向量重排=SiliconFlow bge-m3+bge-reranker-v2-m3 / 工坊小云=Agnes</p>
+<div id="out">运行中…</div>
+<script>
+(function () {
+  var out = document.getElementById('out');
+  function L(t, c) { var d = document.createElement('div'); if (c) d.className = c; d.innerHTML = t; out.appendChild(d); }
+  function put(k, obj) { localStorage.setItem(k, JSON.stringify(obj)); }
+  var Q = new URLSearchParams(location.search);
+  var kAG = Q.get('k_ag'), kNV = Q.get('k_nv'), kSF = Q.get('k_sf');
+  if (!kAG || !kNV || !kSF) { L('✗ 缺参数 k_ag/k_nv/k_sf', 'bad'); return; }
+
+  var rows = [];
+  /* 1) 主笔(第一接口): Agnes agnes-3.0-flash — 走 storyApiConfig + 存一个档位 */
+  var mainCfg = { provider: 'agnes', type: 'openai', endpoint: 'https://apihub.agnes-ai.com/v1', apiKey: kAG, model: 'agnes-3.0-flash', contextWindow: 32768, baseModelMode: 'auto' };
+  put('storyApiConfig', mainCfg);
+  // 建/更新一个「主笔·Agnes 3.0 flash」档位并激活
+  var slots = JSON.parse(localStorage.getItem('yunjing.modelSlots') || '[]');
+  var hit = null;
+  for (var i = 0; i < slots.length; i++) if (slots[i].name === '主笔·Agnes3.0-flash') { hit = slots[i]; break; }
+  if (!hit) { hit = { id: 'ms_main_' + Date.now().toString(36), name: '主笔·Agnes3.0-flash', ts: Date.now() }; slots.push(hit); }
+  hit.cfg = mainCfg; hit.ts = Date.now();
+  localStorage.setItem('yunjing.modelSlots', JSON.stringify(slots));
+  localStorage.setItem('yunjing.modelSlotsActive', hit.id);
+  rows.push(['① 主笔(写正文)', 'Agnes · agnes-3.0-flash', 'storyApiConfig 已写 + 档位激活']);
+
+  /* 2) 动态世界(第二接口): NVIDIA super */
+  put('storyExtraApi', { enabled: true, type: 'openai', endpoint: 'https://integrate.api.nvidia.com/v1', apiKey: kNV, model: 'nvidia/nemotron-3.5-super-vl-120b-a12b', maxTokens: 16384, temperature: 0.95, timeout: 180 });
+  rows.push(['② 动态世界(演变)', 'NVIDIA · nemotron-3.5-super-vl-120b', 'storyExtraApi enabled, maxTokens=16384(推理模型给足)']);
+
+  /* 3) 变量AI(第三接口): NVIDIA super */
+  put('storyVarApi', { enabled: true, type: 'openai', endpoint: 'https://integrate.api.nvidia.com/v1', apiKey: kNV, model: 'nvidia/nemotron-3.5-super-vl-120b-a12b', maxTokens: 8192, temperature: 0.2, timeout: 180, showCard: false, fallbackMain: false });
+  rows.push(['③ 变量AI(演变)', 'NVIDIA · 同上', 'storyVarApi enabled, fallbackMain=false(独立不兜底主笔)']);
+
+  /* 4) 提示词优化(第五接口): NVIDIA super(演变类, 用户指定非Agnes) */
+  put('storyPromptApi', { enabled: true, provider: 'custom-openai', type: 'openai', endpoint: 'https://integrate.api.nvidia.com/v1', apiKey: kNV, model: 'nvidia/nemotron-3.5-super-vl-120b-a12b', maxTokens: 8192, temperature: 0.7, timeout: 180 });
+  rows.push(['⑤ 提示词优化', 'NVIDIA · 同上', 'storyPromptApi enabled']);
+
+  /* 5) 画图(第四接口): Agnes image 2.5 flash */
+  put('storyImageApi', { provider: 'agnes', type: 'openai', mode: 'images', endpoint: 'https://apihub.agnes-ai.com/v1', apiKey: kAG, model: 'agnes-image-2.5-flash', size: '1024x1024', timeout: 180 });
+  rows.push(['④ 画图', 'Agnes · agnes-image-2.5-flash', 'storyImageApi 已写(DEFAULT_IMG_API同结构)']);
+
+  /* 6) 向量+重排: SiliconFlow(复核已配项) */
+  var vc = JSON.parse(localStorage.getItem('storyKBVectorCfg') || '{}');
+  vc.enabled = true; vc.baseUrl = 'https://api.siliconflow.cn/v1'; vc.embedModel = 'BAAI/bge-m3'; vc.rerankModel = 'BAAI/bge-reranker-v2-m3'; vc.apiKey = kSF; vc.mode = 'hybrid';
+  put('storyKBVectorCfg', vc);
+  rows.push(['向量+重排', 'SiliconFlow · bge-m3 + bge-reranker-v2-m3', 'storyKBVectorCfg 已写(只向量, 不进主笔)']);
+
+  /* 7) 工坊小云: Agnes 3.0 flash */
+  put('xy_dev_cfg', { u: 'https://apihub.agnes-ai.com/v1', m: 'agnes-3.0-flash', k: kAG });
+  rows.push(['工坊小云', 'Agnes · agnes-3.0-flash', 'xy_dev_cfg 已写(与小云UI同结构{u,m,k})']);
+
+  L('<table><tr><th>接口</th><th>模型</th><th>存储</th></tr>' + rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td><code>' + r[1] + '</code></td><td>' + r[2] + '</td></tr>'; }).join('') + '</table>');
+
+  /* 验证读回(不回显key明文) */
+  var ok = true;
+  var checks = [
+    ['storyApiConfig.model', 'agnes-3.0-flash', JSON.parse(localStorage.getItem('storyApiConfig')).model],
+    ['storyExtraApi.model', 'nvidia/nemotron-3.5-super-vl-120b-a12b', JSON.parse(localStorage.getItem('storyExtraApi')).model],
+    ['storyVarApi.model', 'nvidia/nemotron-3.5-super-vl-120b-a12b', JSON.parse(localStorage.getItem('storyVarApi')).model],
+    ['storyPromptApi.model', 'nvidia/nemotron-3.5-super-vl-120b-a12b', JSON.parse(localStorage.getItem('storyPromptApi')).model],
+    ['storyImageApi.model', 'agnes-image-2.5-flash', JSON.parse(localStorage.getItem('storyImageApi')).model],
+    ['storyKBVectorCfg.embedModel', 'BAAI/bge-m3', vc.embedModel],
+    ['xy_dev_cfg.m', 'agnes-3.0-flash', JSON.parse(localStorage.getItem('xy_dev_cfg')).m]
+  ];
+  checks.forEach(function (c) {
+    var pass = c[1] === c[2];
+    if (!pass) ok = false;
+    L('  ' + (pass ? '✓' : '✗') + ' ' + c[0] + ' = <code>' + c[2] + '</code>' + (pass ? '' : ' (期望 ' + c[1] + ')'), pass ? 'ok' : 'bad');
+  });
+  L(ok ? '✅ 全接口配置完成(7处)。回 settings.html 各卡状态应变「已就绪」。' : '✗ 有项不符, 检查上方', ok ? 'ok' : 'bad');
+  /* 清URL里的key */
+  try { history.replaceState(null, '', '/test/config-all.html'); } catch (e) {}
+})();
+</script>
+</body></html>

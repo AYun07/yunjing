@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f1117">
+<title>章末钩子诊断 · 云境</title>
+<style>
+  :root{
+    --bg:#0f1117; --bg-2:#151822; --card:#1a1e2b; --card-2:#222738;
+    --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.14);
+    --txt:#e8eaf2; --txt-2:#9aa0b4; --txt-3:#6b7189;
+    --accent:#7c6cff; --accent-2:#9d8bff; --glow:rgba(124,108,255,.35);
+    --gold:#f5c76b; --red:#ff6b81; --green:#5fe0a6; --blue:#57b3ff;
+    --radius:18px; --shadow:0 18px 50px -20px rgba(0,0,0,.7);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:radial-gradient(1200px 700px at 15% -10%,#1d2340 0%,transparent 60%),
+               radial-gradient(900px 600px at 110% 10%,#2a1f45 0%,transparent 55%),
+               var(--bg);
+    color:var(--txt);min-height:100vh;line-height:1.6;-webkit-font-smoothing:antialiased;
+    padding:24px 16px 60px;
+  }
+  .wrap{max-width:860px;margin:0 auto}
+
+  header.head{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px;flex-wrap:wrap;
+  }
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{
+    width:48px;height:48px;border-radius:14px;flex:none;
+    background:conic-gradient(from 180deg,#7c6cff,#57b3ff,#5fe0a6,#f5c76b,#ff6b81,#7c6cff);
+    display:grid;place-items:center;box-shadow:0 0 0 3px rgba(124,108,255,.15),0 8px 24px -8px var(--glow);
+    font-weight:800;color:#0b0c12;font-size:20px;letter-spacing:1px;
+  }
+  .brand h1{font-size:20px;font-weight:800;letter-spacing:.5px}
+  .brand p{font-size:12px;color:var(--txt-3);margin-top:2px;letter-spacing:1px}
+  .head-actions{display:flex;gap:8px}
+  .ghost{
+    background:var(--card);border:1px solid var(--line);color:var(--txt-2);
+    padding:9px 14px;border-radius:12px;font-size:13px;cursor:pointer;transition:.2s;font-family:inherit;
+  }
+  .ghost:hover{color:var(--txt);border-color:var(--line-2);transform:translateY(-1px)}
+
+  .card{
+    background:linear-gradient(180deg,var(--card),var(--bg-2));
+    border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px;box-shadow:var(--shadow);margin-bottom:18px;position:relative;overflow:hidden;
+  }
+  .card::before{
+    content:"";position:absolute;inset:0 0 auto 0;height:1px;
+    background:linear-gradient(90deg,transparent,var(--line-2),transparent);
+  }
+
+  .label{font-size:13px;font-weight:700;color:var(--txt-2);letter-spacing:.5px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .label .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--glow)}
+  textarea#input{
+    width:100%;min-height:150px;resize:vertical;background:var(--bg-2);
+    border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--txt);
+    font-family:inherit;font-size:14.5px;line-height:1.8;transition:.2s;outline:none;
+  }
+  textarea#input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+  textarea#input::placeholder{color:var(--txt-3)}
+  .input-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:8px}
+  .count{font-size:12px;color:var(--txt-3);letter-spacing:.5px}
+  .btn-row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .btn{
+    flex:1;min-width:140px;border:none;cursor:pointer;font-family:inherit;font-weight:700;
+    padding:13px 18px;border-radius:14px;font-size:14px;transition:.2s;letter-spacing:.5px;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .btn-primary{background:linear-gradient(135deg,var(--accent),#5b4bd6);color:#fff;box-shadow:0 10px 24px -10px var(--glow)}
+  .btn-primary:hover{transform:translateY(-2px);filter:brightness(1.06)}
+  .btn-primary:active{transform:translateY(0)}
+  .btn-sample{background:var(--card-2);color:var(--txt-2);border:1px solid var(--line)}
+  .btn-sample:hover{color:var(--txt);border-color:var(--line-2)}
+
+  /* summary */
+  .summary{display:flex;gap:16px;flex-wrap:wrap}
+  .score-hero{
+    flex:1;min-width:180px;background:linear-gradient(135deg,var(--card-2),var(--bg-2));
+    border:1px solid var(--line);border-radius:16px;padding:18px;position:relative;overflow:hidden;
+  }
+  .score-hero .big{font-size:52px;font-weight:800;line-height:1;background:var(--ac,var(--accent));}
+  .score-hero .cap{font-size:13px;color:var(--txt-2);margin-top:4px}
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;margin-top:12px;
+    padding:6px 12px;border-radius:30px;font-size:12.5px;font-weight:700;
+    background:rgba(124,108,255,.14);color:var(--accent-2);border:1px solid rgba(124,108,255,.3);
+  }
+  .rank-chips{display:flex;gap:10px;flex:1;min-width:240px}
+  .chip{
+    flex:1;border-radius:16px;padding:14px;border:1px solid var(--line);background:var(--bg-2);
+    display:flex;flex-direction:column;justify-content:center;min-height:118px;
+  }
+  .chip strong{font-size:11px;letter-spacing:1px;color:var(--txt-3);text-transform:uppercase}
+  .chip .dim{font-size:16px;font-weight:800;margin-top:8px}
+  .chip .val{font-size:12px;color:var(--txt-2);margin-top:2px}
+  .chip.strong{border-color:rgba(95,224,166,.35)} .chip.strong .dim{color:var(--green)}
+  .chip.weak{border-color:rgba(255,107,129,.35)} .chip.weak .dim{color:var(--red)}
+
+  /* bars */
+  .dim-row{padding:16px 0;border-bottom:1px solid var(--line)}
+  .dim-row:last-child{border-bottom:none}
+  .dim-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+  .dim-name{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px}
+  .dim-name .tag{font-size:10px;padding:2px 7px;border-radius:6px;background:var(--card-2);color:var(--txt-3);letter-spacing:.5px}
+  .dim-score{font-weight:800;font-size:18px}
+  .bar{height:9px;border-radius:20px;background:var(--bg-2);overflow:hidden;position:relative}
+  .bar i{display:block;height:100%;border-radius:20px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+  .suggest{margin-top:10px;font-size:13px;color:var(--txt-2);line-height:1.75;padding-left:14px;position:relative}
+  .suggest::before{content:"";position:absolute;left:2px;top:7px;width:5px;height:5px;border-radius:50%;background:var(--sc,var(--accent))}
+  .suggest b{color:var(--txt);font-weight:700}
+
+  /* history */
+  .hist-item{
+    background:var(--bg-2);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:10px;
+    display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;transition:.2s;
+  }
+  .hist-item:hover{border-color:var(--line-2)}
+  .hist-item .meta{font-size:13px;color:var(--txt-2)}
+  .hist-item .snip{font-size:12px;color:var(--txt-3);margin-top:3px;font-style:italic;max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hist-item .sc{font-weight:800;font-size:18px;flex:none}
+  .empty{color:var(--txt-3);font-size:13px;text-align:center;padding:24px 0}
+  .empty .em{font-size:34px;margin-bottom:6px;opacity:.6}
+
+  .foot{text-align:center;color:var(--txt-3);font-size:11px;letter-spacing:1px;margin-top:24px}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(14px);animation:rise .5s ease forwards}
+  @keyframes rise{to{opacity:1;transform:none}}
+
+  @media(max-width:560px){
+    body{padding:16px 12px 40px}
+    .brand h1{font-size:17px}
+    .rank-chips{min-width:0}
+    .score-hero{min-width:100%}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <div class="brand">
+      <div class="logo">云境</div>
+      <div>
+        <h1>章末钩子诊断</h1>
+        <p>HOOK DIAGNOSTIC · 五维评分</p>
+      </div>
+    </div>
+    <div class="head-actions">
+      <button class="ghost" id="clearBtn">清空历史</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="label"><span class="dot"></span>粘贴章节结尾</div>
+    <textarea id="input" placeholder="在此粘贴你写好的章节结尾段落（建议 80–500 字）。系统将自动评估它的「章末钩子」强度……"></textarea>
+    <div class="input-foot">
+      <span class="count" id="charCount">0 字</span>
+      <span class="count" style="color:var(--txt-3)">评分基于文字特征，非人工终审</span>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="runBtn">⚡ 开始诊断</button>
+      <button class="btn btn-sample" id="sampleBtn">载入示例</button>
+    </div>
+  </section>
+
+  <section class="card" id="resultCard" style="display:none">
+    <div class="label"><span class="dot"></span>诊断结果</div>
+
+    <div class="summary">
+      <div class="score-hero reveal">
+        <div class="cap">综合钩子强度</div>
+        <div class="big" id="heroScore">0</div>
+        <div class="badge" id="heroBadge">—</div>
+      </div>
+      <div class="rank-chips">
+        <div class="chip strong reveal"><strong>最强钩子</strong><div class="dim" id="strongName">—</div><div class="val" id="strongVal">—</div></div>
+        <div class="chip weak reveal"><strong>最弱钩子</strong><div class="dim" id="weakName">—</div><div class="val" id="weakVal">—</div></div>
+      </div>
+    </div>
+
+    <div style="margin-top:18px">
+      <div class="label"><span class="dot"></span>五维明细与改进建议</div>
+      <div id="dimList"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="label"><span class="dot"></span>历史诊断</div>
+    <div id="history"></div>
+  </section>
+
+  <div class="foot">YUNJING · 章末钩子诊断模块 · 数据仅存于本地浏览器</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- 五维定义 ---------- */
+  var DIMS = {
+    suspense: {
+      name:"悬念", tag:"悬念 · 信息差", color:"#7c6cff",
+      desc:"留下未解之谜、悬而未决的张力，让读者必须翻页。",
+      signals:["？","？","…","到底","究竟","却","竟","谁","为什么","难道","不可能","秘密","谜","阴影","背后","突然","骤然","一瞬间","来不及","还","却"],
+      good:["把最该解释的那个真相，故意留到最后再揭开","用一句反问或省略号把关键信息藏起来","制造「读者知道、主角不知道」的信息差","让悬念具体到一个可追问的问题，而非笼统的不安"],
+      weak:["悬念要落在一个明确的具体问题上，别用模糊的「不安感」充数","把答案的最后一块拼图压到下一页开头才给","用「他回头，却……」这类中断式句尾强制制造期待"]
+    },
+    reversal: {
+      name:"反转", tag:"反转 · 预期违背", color:"#57b3ff",
+      desc:"打破读者预期，让事情走向相反方向。",
+      signals:["却","竟","竟然","居然","不是","原来是","反转","真相","谎言","假","骗","原来","以为","以为","实则","实际","背后","竟然","没想到","哪知","殊不知"],
+      good:["让一个被当作事实的关键细节在最后推翻","把盟友/受害者的身份瞬间倒转","用一个此前埋下的小道具触发反转","反转要早埋线索，让读者回看时「原来如此」"],
+      weak:["反转最忌「凭空出现」——提前一两句埋下可回溯的线索","让反转同时改变主角的目标，而非只换一句台词","用一个反直觉但合理的事实完成翻盘，避免生硬"]
+    },
+    cost: {
+      name:"代价", tag:"代价 · 风险", color:"#ff6b81",
+      desc:"展现主角付出的代价、承受的赌注或危险。",
+      signals:["血","痛","代价","牺牲","失去","赌","风险","命","死","伤","亏","惨","流血","颤抖","冷汗","不敢","赌上","押上","赌注","代价","失去","再也","无法挽回","只剩"],
+      good:["让主角为一个决定付出可感知的、不可逆的代价","把「赌注」具体化——会失去什么、失去到什么程度","用身体/关系/时间上的痛感，让代价落在读者身上","在结尾点出「赢了的代价」，让胜利带着重量"],
+      weak:["别只喊「他很痛」，写代价落到哪个具体的人或物上","让代价是「不可逆」的，读者才会揪心","把赌注抬高到主角真的可能输光的地步"]
+    },
+    contrast: {
+      name:"反差", tag:"反差 · 张力", color:"#f5c76b",
+      desc:"制造内外、明暗、强弱之间的反差张力。",
+      signals:["却","冷","热","笑","哭","静","闹","外","内","表面","背后","明","暗","却","竟","反差","冷","笑里","面具","平静","却","颤抖","稳","却","却","竟","却","却"],
+      good:["把外在的平静与内在的崩溃并置，放大反差","让「强者示弱 / 弱者逞强」制造意外张力","用环境反差（喧闹中独处、光明中的阴影）烘托","让两个相反的状态同框出现，一句话戳破其中一个"],
+      weak:["反差要「同框」才成立，别分开两页写","选一组最尖锐的相反词（冷/热、笑/哭）做对仗","让反差出现在主角身上，而非旁观叙述"]
+    },
+    promise: {
+      name:"承诺", tag:"承诺 · 期待", color:"#5fe0a6",
+      desc:"向读者许诺下一步将有重大事件发生，建立期待。",
+      signals:["接下来","明天","第二天","从此","将","会","要","必须","发誓","决定","注定","从此以后","即将","很快","不久","然后","下一步","从此","再也不会","这一次","终于","终于"],
+      good:["在结尾许下一个具体的、读者可等待的承诺（「明天，答案会揭晓」）","让承诺带着分量——它兑现时读者会满足","把承诺和前面埋的悬念绑定，形成「债」","用一句誓言/决定锁定方向，让读者想看它如何兑现"],
+      weak:["承诺要「具体+可兑现」，别用空泛的「未来会更好」","让承诺呼应前文某个悬念，读者才有动力翻页","一句掷地有声的誓言比一段铺垫更有钩子力"]
+    }
+  };
+
+  /* ---------- 工具 ---------- */
+  function $(id){return document.getElementById(id);}
+  var input=$("input"), charCount=$("charCount"), resultCard=$("resultCard"), dimList=$("dimList"), history=$("history");
+
+  function countChars(){ charCount.textContent = input.value.trim().length + " 字"; }
+
+  function hitCount(text, list){
+    var c=0;
+    for(var i=0;i<list.length;i++){
+      if(text.indexOf(list[i])!==-1) c++;
+    }
+    return c;
+  }
+
+  function analyzeDim(text, dim){
+    // 1) 强信号：该维度关键词命中数
+    var hits = hitCount(text, dim.signals);
+    // 2) 位置权重：越靠近结尾出现，钩子感越强
+    var posWeight = 0.4;
+    for(var i=0;i<dim.signals.length;i++){
+      var idx = text.lastIndexOf(dim.signals[i]);
+      if(idx!==-1){
+        var ratio = idx / Math.max(text.length,1);
+        posWeight = 0.4 + Math.max(0, 1 - (1 - ratio)) * 0.6; // 越靠后越高
+        break;
+      }
+    }
+    // 3) 文本长度：太短很难承载钩子
+    var lenFactor = Math.min(text.length/80, 1);
+
+    var base = Math.min(hits, 8) * 6.5;          // 关键词贡献
+    var pos   = posWeight * 8;                     // 位置贡献
+    var len   = lenFactor * 6;                     // 长度贡献
+    var score = base + pos + len;
+    score = Math.max(2, Math.min(100, Math.round(score)));
+    return score;
+  }
+
+  function grade(score){
+    if(score>=85) return "极强";
+    if(score>=70) return "强";
+    if(score>=55) return "中等";
+    if(score>=40) return "偏弱";
+    return "弱";
+  }
+
+  function adviceFor(dimKey, score){
+    var d = DIMS[dimKey];
+    var arr = (score>=70) ? d.good : d.weak;
+    // 随机取两条，避免每次完全相同
+    var i = Math.floor(Math.random()*arr.length);
+    var j = (i+1)%arr.length;
+    var a = arr[i], b = arr[j];
+    if(i===j) return a;
+    return a + "；" + b;
+  }
+
+  function overallColor(s){
+    if(s>=75) return "var(--green)";
+    if(s>=55) return "var(--accent-2)";
+    if(s>=40) return "var(--gold)";
+    return "var(--red)";
+  }
+
+  /* ---------- 主流程 ---------- */
+  function run(){
+    var text = input.value.trim();
+    if(text.length < 20){
+      alert("请先粘贴至少 20 字的章节结尾再诊断。");
+      return;
+    }
+    var scores={};
+    for(var k in DIMS){ scores[k]=analyzeDim(text, DIMS[k]); }
+
+    var total=0; for(var kk in scores) total+=scores[kk];
+    var avg = Math.round(total / Object.keys(scores).length);
+
+    // 最强 / 最弱
+    var maxK=null,minK=null;
+    for(var a in scores){
+      if(maxK===null || scores[a]>scores[maxK]) maxK=a;
+      if(minK===null || scores[a]<scores[minK]) minK=a;
+    }
+
+    renderResult(avg, scores, maxK, minK, text);
+    saveHistory(avg, scores, maxK, minK, text);
+  }
+
+  function renderResult(avg, scores, maxK, minK, text){
+    resultCard.style.display="block";
+
+    var hero=$("heroScore");
+    hero.textContent=avg;
+    hero.style.color=overallColor(avg);
+    var badge=$("heroBadge");
+    badge.textContent="综合评级："+grade(avg);
+    badge.style.color=overallColor(avg);
+    badge.style.borderColor=overallColor(avg);
+    badge.style.background="rgba(255,255,255,.05)";
+
+    $("strongName").textContent = DIMS[maxK].name + "（"+scores[maxK]+" 分）";
+    $("weakName").textContent = DIMS[minK].name + "（"+scores[minK]+" 分）";
+    $("strongVal").textContent = DIMS[maxK].tag;
+    $("weakVal").textContent = DIMS[minK].tag;
+
+    // 维度明细（按分数从高到低）
+    var order = Object.keys(scores).sort(function(a,b){return scores[b]-scores[a];});
+    dimList.innerHTML="";
+    for(var i=0;i<order.length;i++){
+      var key=order[i], d=DIMS[key], sc=scores[key];
+      var row=document.createElement("div");
+      row.className="dim-row reveal";
+      row.style.animationDelay=(i*0.07)+"s";
+      var barColor = overallColor(sc);
+      row.innerHTML =
+        '<div class="dim-top">'+
+          '<div class="dim-name"><span style="color:'+d.color+'">◆</span>'+d.name+'<span class="tag">'+d.tag+'</span></div>'+
+          '<div class="dim-score" style="color:'+barColor+'">'+sc+'</div>'+
+        '</div>'+
+        '<div class="bar"><i style="width:'+sc+'%;background:'+d.color+';box-shadow:0 0 12px '+d.color+'55"></i></div>'+
+        '<div class="suggest" style="--sc:'+d.color+'"><b>建议：</b>'+adviceFor(key,sc)+'</div>';
+      dimList.appendChild(row);
+    }
+
+    // 重新触发动画
+    var revs=resultCard.querySelectorAll(".reveal");
+    for(var r=0;r<revs.length;r++){
+      revs[r].style.animation="none";
+      void revs[r].offsetWidth;
+      revs[r].style.animation="";
+    }
+    if(window.innerWidth>560) resultCard.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+
+  /* ---------- 历史 ---------- */
+  var KEY="yunjing_hook_history_v1";
+
+  function loadHistory(){ try{return JSON.parse(localStorage.getItem(KEY))||[];}catch(e){return[];} }
+  function saveHistory(avg, scores, maxK, minK, text){
+    var list=loadHistory();
+    var snip=text.slice(0,40);
+    list.unshift({
+      t:Date.now(), avg:avg,
+      scores:scores, strong:maxK, weak:minK, snip:snip
+    });
+    if(list.length>30) list=list.slice(0,30);
+    try{ localStorage.setItem(KEY, JSON.stringify(list)); }catch(e){}
+    renderHistory();
+  }
+  function renderHistory(){
+    var list=loadHistory();
+    if(!list.length){
+      history.innerHTML='<div class="empty"><div class="em">📭</div>还没有诊断记录<br>完成一次诊断后会保存在这里（仅本地）</div>';
+      return;
+    }
+    history.innerHTML="";
+    for(var i=0;i<list.length;i++){
+      var h=list[i];
+      var el=document.createElement("div");
+      el.className="hist-item reveal";
+      el.style.animationDelay=(i*0.05)+"s";
+      el.innerHTML=
+        '<div>'+
+          '<div class="meta">'+fmtTime(h.t)+' · 最强 <b style="color:var(--green)">'+DIMS[h.strong].name+'</b> / 最弱 <b style="color:var(--red)">'+DIMS[h.weak].name+'</b></div>'+
+          '<div class="snip">「'+esc(h.snip)+'…」</div>'+
+        '</div>'+
+        '<div class="sc" style="color:'+overallColor(h.avg)+'">'+h.avg+'</div>';
+      history.appendChild(el);
+    }
+  }
+  function esc(s){return s.replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+  function fmtTime(ts){
+    var d=new Date(ts);
+    function p(n){return n<10?"0"+n:n;}
+    return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
+  }
+
+  function clearHistory(){
+    if(!confirm("确定清空所有本地诊断历史？")) return;
+    localStorage.removeItem(KEY);
+    renderHistory();
+  }
+
+  /* ---------- 示例 ---------- */
+  function loadSample(){
+    input.value="他举起那杯温热的奶茶，笑了笑，说『别担心，会好起来的』。可没人看见，他袖口里那张写满名字的纸条正被雨水一点点洇开——那是他答应要保护的所有人。窗外雷声炸响，他终于听见了门被推开的声音。";
+    countChars();
+    input.focus();
+  }
+
+  /* ---------- 事件 ---------- */
+  input.addEventListener("input", countChars);
+  $("runBtn").addEventListener("click", run);
+  $("sampleBtn").addEventListener("click", loadSample);
+  $("clearBtn").addEventListener("click", clearHistory);
+  input.addEventListener("keydown", function(e){
+    if((e.metaKey||e.ctrlKey)&&e.key==="Enter"){ e.preventDefault(); run(); }
+  });
+
+  countChars();
+  renderHistory();
+})();
+</script>
+</body>
+</html>

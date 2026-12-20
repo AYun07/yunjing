@@ -1,0 +1,84 @@
+{
+  "opening.html": {
+    "http": 200,
+    "title": "云境 · 万象入云，一念一世界",
+    "url": "opening.html",
+    "buttons": 4,
+    "visible_buttons": 4,
+    "h_overflow": false,
+    "pageerrors": [],
+    "console_errors": []
+  },
+  "index.html": {
+    "http": 200,
+    "title": "云境 · 万象入云，一念一世界",
+    "url": "opening.html",
+    "buttons": 4,
+    "visible_buttons": 4,
+    "h_overflow": false,
+    "pageerrors": [],
+    "console_errors": []
+  },
+  "studio.html": {
+    "http": 200,
+    "title": "云境 v7.7.0 · AI短篇小说创作室",
+    "url": "studio.html",
+    "buttons": 136,
+    "visible_buttons": 60,
+    "h_overflow": false,
+    "pageerrors": [],
+    "console_errors": []
+  },
+  "settings.html": {
+    "http": 200,
+    "title": "云境 · 天地设置",
+    "url": "settings.html",
+    "buttons": 82,
+    "visible_buttons": 22,
+    "h_overflow": false,
+    "pageerrors": [],
+    "console_errors": []
+  },
+  "xiaoyun.html": {
+    "http": 200,
+    "title": "造物 · 小云创造中枢",
+    "url": "xiaoyun.html",
+    "buttons": 39,
+    "visible_buttons": 27,
+    "h_overflow": false,
+    "pageerrors": [],
+    "console_errors": []
+  },
+  "selftest.html": {
+    "http": 200,
+    "title": "云境 · 一致性自检",
+    "url": "selftest.html",
+    "buttons": 1,
+    "visible_buttons": 1,
+    "h_overflow": false,
+    "pageerrors": [],
+    "console_errors": []
+  },
+  "map-preview.html": {
+    "http": 200,
+    "title": "云境 · 五线深度舆图 · 实际预览",
+    "url": "map-preview.html",
+    "buttons": 22,
+    "visible_buttons": 22,
+    "h_overflow": false,
+    "pageerrors": [],
+    "console_errors": [
+      "Failed to load resource: the server responded with a status of 404 (File not found)"
+    ]
+  },
+  "map-verified.html": {
+    "http": 200,
+    "title": "云境 · 38世界原著地点校对舆图",
+    "url": "map-verified.html",
+    "buttons": 17,
+    "visible_buttons": 17,
+    "h_overflow": false,
+    "pageerrors": [],
+    "console_errors": []
+  }
+}

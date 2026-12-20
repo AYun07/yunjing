@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0e1a">
+<title>原创人名生成器</title>
+<style>
+:root{
+  --bg:#0a0e1a; --bg-grad:radial-gradient(120% 80% at 50% -10%,#141d33 0%,#0a0e1a 55%);
+  --panel:#11182b; --panel-2:#161f35; --card:#131c31;
+  --ink:#e8edf7; --ink-soft:#9fb0cc; --ink-dim:#6b7a99;
+  --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.14);
+  --wuxia:#e2694a; --xianxia:#3fbf9f; --scifi:#3a86ff; --dushi:#e0a83a; --kthulhu:#9b5de5;
+  --accent:#3a86ff; --accent-soft:rgba(58,134,255,.16);
+  --radius:16px; --shadow:0 18px 50px -20px rgba(0,0,0,.7);
+  font-synthesis: none;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  background:var(--bg); color:var(--ink); min-height:100vh;
+  background-image:var(--bg-grad); background-attachment:fixed;
+  -webkit-font-smoothing:antialiased; line-height:1.5;
+}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 60px}
+header{padding:22px 4px 6px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#1c2b4a,#0e1626);
+  border:1px solid var(--line-2);display:grid;place-items:center;font-size:22px;flex:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.5px}
+.sub{font-size:12.5px;color:var(--ink-dim);margin:2px 0 0}
+.panel{background:linear-gradient(180deg,var(--panel),var(--panel-2));
+  border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+label.grp{display:block;font-size:12px;color:var(--ink-dim);margin:14px 0 8px;letter-spacing:.5px;font-weight:600}
+label.grp:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line-2);background:rgba(255,255,255,.03);color:var(--ink-soft);
+  font-size:14px;font-weight:500;transition:.2s;user-select:none}
+.chip:hover{border-color:var(--line-2);background:rgba(255,255,255,.06)}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.5}
+.chip[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--ink);transform:translateY(-1px)}
+.chip[aria-selected="true"] .dot{opacity:1}
+.female-chips{gap:8px}
+.gender{display:inline-flex;padding:4px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid var(--line);gap:4px}
+.gender button{border:none;background:transparent;color:var(--ink-soft);padding:7px 22px;border-radius:9px;
+  cursor:pointer;font-size:14px;font-weight:500;transition:.2s}
+.gender button[aria-selected="true"]{background:var(--accent-soft);color:var(--ink);border:1px solid var(--accent)}
+.baisel{display:flex;flex-wrap:wrap;gap:6px}
+.baisel button{min-width:42px;padding:7px 10px;border-radius:9px;border:1px solid var(--line);
+  background:rgba(255,255,255,.03);color:var(--ink-soft);cursor:pointer;font-size:15px;transition:.18s;font-weight:500}
+.baisel button[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
+.baisel .none{font-size:13px;padding:7px 12px}
+.gen{width:100%;margin-top:16px;padding:15px;border-radius:14px;border:1px solid var(--accent);
+  background:linear-gradient(135deg,var(--accent),#7c5cff);color:#fff;font-size:16px;font-weight:700;
+  cursor:pointer;letter-spacing:2px;transition:.2s;position:relative;overflow:hidden}
+.gen:active{transform:scale(.985)}
+.gen .spark{font-size:13px;opacity:.9;margin-right:6px}
+
+.result{margin-top:16px;background:var(--card);border:1px solid var(--line-2);border-radius:var(--radius);
+  padding:22px 18px;text-align:center;position:relative;overflow:hidden;
+  transition:border-color .3s}
+.result::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 100% at 50% 0%,var(--rcol,transparent),transparent 60%);opacity:.5;pointer-events:none}
+.result.empty{display:flex;align-items:center;justify-content:center;min-height:120px;color:var(--ink-dim);font-size:14px}
+.rname{font-size:42px;font-weight:700;letter-spacing:6px;margin:6px 0 2px;position:relative;
+  color:var(--ink);font-family:"STKaiti","Kaiti SC",KaiTi,serif;animation:pop .45s cubic-bezier(.2,1.2,.3,1)}
+@keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+.rtopic{position:relative;font-size:12px;color:var(--ink-dim);letter-spacing:2px;margin-bottom:10px}
+.rnote{position:relative;font-size:14px;color:var(--ink-soft);line-height:1.75;max-width:34ch;margin:0 auto;
+  font-family:"STKaiti","Kaiti SC",KaiTi,serif;padding:0 8px}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:18px;position:relative}
+.act{border:1px solid var(--line-2);background:rgba(255,255,255,.04);color:var(--ink-soft);
+  padding:9px 18px;border-radius:10px;cursor:pointer;font-size:13.5px;font-weight:500;transition:.2s}
+.act:hover{background:rgba(255,255,255,.09);color:var(--ink)}
+.act.fav[aria-pressed="true"]{border-color:var(--kthulhu);color:#fff;background:var(--kthulhu);opacity:.9}
+.result.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+
+.lib{margin-top:16px}
+.lib-head{display:flex;align-items:baseline;justify-content:space-between;padding:2px 4px}
+.lib-head h2{font-size:15px;margin:0;font-weight:700}
+.lib-head .cnt{font-size:12px;color:var(--ink-dim)}
+.list{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.025);
+  border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+.item .tag{font-size:11px;padding:2px 8px;border-radius:6px;flex:none;font-weight:600;letter-spacing:.5px}
+.item .nm{font-size:17px;font-weight:600;font-family:"STKaiti","Kaiti SC",KaiTi,serif;letter-spacing:1px;flex:1;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .acts2{display:flex;gap:6px;flex:none}
+.icon-btn{border:1px solid var(--line);background:transparent;color:var(--ink-dim);width:34px;height:34px;
+  border-radius:9px;cursor:pointer;font-size:14px;display:grid;place-items:center;transition:.18s}
+.icon-btn:hover{color:var(--ink);border-color:var(--line-2);background:rgba(255,255,255,.05)}
+.emptylib{color:var(--ink-dim);font-size:13px;padding:14px;text-align:center}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#1c2740;
+  color:var(--ink);padding:11px 20px;border-radius:12px;border:1px solid var(--line-2);
+  font-size:13.5px;opacity:0;pointer-events:none;transition:.3s;z-index:99;box-shadow:0 10px 30px -8px rgba(0,0,0,.6)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.foot{text-align:center;font-size:11.5px;color:var(--ink-dim);margin-top:26px;letter-spacing:1px}
+
+@media (prefers-color-scheme: light){
+  :root{--bg:#eef1f7; --bg-grad:radial-gradient(120% 80% at 50% -10%,#ffffff 0%,#e6ebf5 60%);
+    --panel:#ffffff; --panel-2:#f4f6fb; --card:#fff; --ink:#1a2233; --ink-soft:#5b6880;
+    --ink-dim:#9098a8; --line:rgba(0,0,0,.08); --line-2:rgba(0,0,0,.14);
+    --accent-soft:rgba(58,134,255,.12); --shadow:0 18px 40px -22px rgba(60,80,130,.35)}
+  .item{background:rgba(0,0,0,.02)}
+  .toast{background:#fff}
+  .result{background:var(--card)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">◈</div>
+      <div>
+        <h1>原创人名生成器</h1>
+        <p class="sub">按题材 · 性别 · 辈分，随机生成不撞原著的原创人名</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="panel">
+    <label class="grp">题材</label>
+    <div class="chips" id="topics"></div>
+
+    <label class="grp">性别</label>
+    <div class="gender" id="gender">
+      <button data-v="m" aria-selected="true">男</button>
+      <button data-v="f" aria-selected="false">女</button>
+    </div>
+
+    <label class="grp">辈分字（姓氏后插入）</label>
+    <div class="baisel" id="bais"></div>
+  </section>
+
+  <button class="gen" id="genBtn"><span class="spark">✦</span>生成一个名字</button>
+
+  <section class="result empty" id="result">
+    <span>选好题材，点击上方按钮，为你生成一个全新名字</span>
+  </section>
+
+  <section class="lib">
+    <div class="lib-head">
+      <h2>收藏名单</h2>
+      <span class="cnt" id="cnt">0 / 50</span>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <p class="foot">云境 · 小云 出品 · 名单存于本机浏览器</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var TOPICS=[
+ {k:"wuxia",n:"武侠",c:"var(--wuxia)"},
+ {k:"xianxia",n:"仙侠",c:"var(--xianxia)"},
+ {k:"scifi",n:"科幻",c:"var(--scifi)"},
+ {k:"dushi",n:"都市",c:"var(--dushi)"},
+ {k:"kthulhu",n:"克苏鲁",c:"var(--kthulhu)"}
+];
+var TOPICMAP={};TOPICS.forEach(function(t){TOPICMAP[t.k]=t});
+
+// 姓氏池
+var SURNAMES=["沈","顾","温","裴","陆","谢","楚","宋","苏","傅","霍","厉","白","叶","秦","江","柳","姜","岑","黎","裴","容","商","燕","穆"];
+
+// 各题材 名字字池 + 气质注释
+var DATA={
+ wuxia:{
+  m:["长卿","惊鸿","照野","怀瑾","问津","孤鸿","惊澜","照雪","沉舟","照雪","惊羽","承霜","照夜","惊霆","孤鸿","沉璧","照骨","怀素","惊策","照川"],
+  f:["青蘅","惊鸿","照雪","怀瑾","照雪","沉舟","照骨","惊羽","沉璧","惊鸿","照雪","怀素","青蘅","惊鸿","照夜","沉舟","青蘅","照骨"],
+  notes:["眉宇间带着一缕剑气，落笔成风。","冷月孤峰下独行的人，眼神沉静如水。","江湖里小有名气，一袭青衫，腰间悬一柄旧剑。","身法如燕，出手从不留余地，却从不伤无辜。","曾在塞外风雪里饮过烈酒，话少，信诺重。","背负一段旧案，行走于江湖最暗的角落。","笑起来很干净，可眼底藏着一整个江湖的风霜。"]
+ },
+ xianxia:{
+  m:["清玄","照夜","长庚","怀玉","惊鸿","承尘","沉璧","长庚","清玄","惊鸿","照夜","怀玉","惊鸿","长庚","清玄","照夜","长庚","怀玉"],
+  f:["惊鸿","清露","沉璧","长庚","怀玉","清玄","惊鸿","清露","沉璧","长庚","清玄","惊鸿","清露","沉璧","长庚","惊鸿","清露"],
+  notes:["修的是清静无为，却总被命数推着走。","筑基那天，山中云海翻涌，灵光落于眉间。","一袭白衣御剑，落在凡尘时带着一身仙家气。","渡劫未成，却悟得半部天机。","灵台空明，一念可召万剑齐鸣。","曾在昆仑雪里闭死关三百年。","道心坚定，不染红尘半点俗气。"]
+ },
+ scifi:{
+  m:["临渊","长庚","沉舟","惊雷","承尘","照夜","长庚","临渊","惊雷","沉舟","承尘","照夜","长庚","临渊","惊雷","沉舟","照夜"],
+  f:["临渊","清露","长庚","惊雷","沉舟","照夜","清露","临渊","长庚","惊雷","沉舟","照夜","清露","临渊","长庚","惊雷","沉舟"],
+  notes:["站在舰桥舷窗前，看恒星一点点熄灭。","脑机接口改造率 97%，记忆可导出、可备份。","穿越虫洞那一夜，他听见了宇宙的潮汐。","数据洪流里保持清醒的人，编号 0-7。","身上带着一段不该存在的基因序列。","曾在深空站独自值守四十七年。","瞳孔里映着整片星图的冷光。"]
+ },
+ dushi:{
+  m:["长庚","惊鸿","照雪","怀瑾","长庚","惊鸿","照雪","怀瑾","长庚","惊鸿","照雪","怀瑾","长庚","惊鸿","照雪","怀瑾"],
+  f:["惊鸿","清露","照雪","怀瑾","长庚","惊鸿","清露","照雪","怀瑾","长庚","惊鸿","清露","照雪","怀瑾","长庚","惊鸿"],
+  notes:["凌晨两点的写字楼里，咖啡凉了又续。","说话温和，却从不轻易被人说服。","站在落地窗前，俯瞰整座城市亮起的灯火。","习惯把所有情绪收进衣领里。","生活里带着一点倔强的温柔。","把日子过得比想象里更讲究。","眼里有疲惫，也有不肯熄灭的光。"]
+ },
+ kthulhu:{
+  m:["临渊","惊雷","沉舟","照夜","长庚","临渊","惊雷","沉舟","照夜","长庚","临渊","惊雷","沉舟","照夜","长庚","临渊","惊雷","沉舟"],
+  f:["临渊","清露","惊雷","沉舟","照夜","长庚","临渊","清露","惊雷","沉舟","照夜","长庚","临渊","清露","惊雷","沉舟","照夜"],
+  notes:["在古卷的最后一行，写下了自己的名字。","凝视深渊时，深渊也在低语着回应。","记忆深处，总有一片不该存在的灰雾。","梦见的城市沉在海底，钟声从水底传来。","理智值正在缓慢而不可逆地流失。","听懂了不该听的声音。","影子比人本身，更像一个不可名状的存在。"]
+ }
+};
+
+var BAI=["无","之","以","若","子","一","云","月","星","辰","风","霜","雪","冰","墨","青"];
+var state={topic:"wuxia",gender:"m",bai:"无",lib:[]};
+
+// ---- 加载本地收藏
+function loadLib(){try{var s=localStorage.getItem("yun_lib_v1");if(s){state.lib=JSON.parse(s)||[];}}catch(e){state.lib=[];}}
+function saveLib(){try{localStorage.setItem("yun_lib_v1",JSON.stringify(state.lib));}catch(e){}}
+
+function $(id){return document.getElementById(id);}
+
+function buildTopics(){
+  var box=$("topics");box.innerHTML="";
+  TOPICS.forEach(function(t){
+    var c=document.createElement("div");
+    c.className="chip";c.setAttribute("role","button");
+    c.setAttribute("tabindex","0");
+    c.setAttribute("aria-selected",state.topic===t.k?"true":"false");
+    c.style.color=t.c;
+    c.innerHTML='<span class="dot"></span>'+t.n;
+    c.onclick=function(){state.topic=t.k;syncTopics();gen(true);};
+    c.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();c.click();}};
+    box.appendChild(c);
+  });
+}
+function syncTopics(){
+  var box=$("topics");
+  Array.prototype.forEach.call(box.children,function(c,i){
+    c.setAttribute("aria-selected",TOPICS[i].k===state.topic?"true":"false");
+  });
+}
+
+function buildGender(){
+  var box=$("gender");
+  Array.prototype.forEach.call(box.children,function(b){
+    b.onclick=function(){state.gender=b.dataset.v;syncGender();gen(true);};
+  });
+  syncGender();
+}
+function syncGender(){
+  Array.prototype.forEach.call($("gender").children,function(b){
+    b.setAttribute("aria-selected",b.dataset.v===state.gender?"true":"false");
+  });
+}
+
+function buildBai(){
+  var box=$("bais");box.innerHTML="";
+  BAI.forEach(function(b){
+    var el=document.createElement("button");
+    el.textContent=b; if(b==="无")el.className="none";
+    el.setAttribute("aria-selected",state.bai===b?"true":"false");
+    el.onclick=function(){state.bai=b;syncBai();gen(true);};
+    box.appendChild(el);
+  });
+}
+function syncBai(){
+  Array.prototype.forEach.call($("bais").children,function(b,i){
+    b.setAttribute("aria-selected",BAI[i]===state.bai?"true":"false");
+  });
+}
+
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+
+function composeName(){
+  var pool=DATA[state.topic];
+  var base=pick(pool[state.gender]);
+  var sur=pick(SURNAMES);
+  var name = state.bai==="无" ? sur+base : sur+state.bai+base;
+  return name;
+}
+
+function gen(fresh){
+  var name=composeName();
+  var note=pick(DATA[state.topic].notes);
+  var t=TOPICMAP[state.topic];
+  var res=$("result");
+  res.classList.remove("empty");
+  res.style.setProperty("--rcol",t.c);
+  res.innerHTML=
+    '<div class="rname" id="rname">'+name+'</div>'+
+    '<div class="rtopic">'+t.n+' · '+(state.gender==="m"?"男":"女")+(state.bai!=="无"?" · 辈【"+state.bai+"】":"")+'</div>'+
+    '<p class="rnote">'+note+'</p>'+
+    '<div class="acts">'+
+      '<button class="act" id="copyBtn">复制名字</button>'+
+      '<button class="act fav" id="favBtn" aria-pressed="false">加入收藏</button>'+
+    '</div>';
+  if(fresh){res.classList.remove("shake");}
+  $("copyBtn").onclick=function(){copyText(name,function(){toast("已复制 “"+name+"”");});};
+  var isFav=isFavited(name);
+  var favBtn=$("favBtn");
+  favBtn.setAttribute("aria-pressed",isFav?"true":"false");
+  favBtn.textContent=isFav?"已收藏":"加入收藏";
+  favBtn.onclick=function(){toggleFav(name);};
+  renderList();
+  if(state.lib.length>=50&&isFavited(name)){} 
+}
+
+function isFavited(name){return state.lib.some(function(x){return x.name===name;});}
+function toggleFav(name){
+  if(isFavited(name)){
+    state.lib=state.lib.filter(function(x){return x.name!==name;});
+    saveLib();
+  }else{
+    if(state.lib.length>=50){toast("收藏已满 50 条，请先删除再收藏");shake();return;}
+    var t=TOPICMAP[state.topic];
+    state.lib.push({name:name,topic:t.k,gender:state.gender,bai:state.bai,ts:Date.now()});
+    saveLib();
+  }
+  // 更新按钮态
+  var fb=$("favBtn");
+  if(fb){var f=isFavited(name);fb.setAttribute("aria-pressed",f?"true":"false");fb.textContent=f?"已收藏":"加入收藏";}
+  renderList();
+}
+function shake(){var r=$("result");r.classList.remove("shake");void r.offsetWidth;r.classList.add("shake");}
+
+function copyText(t,cb){
+  function ok(){if(cb)cb();}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(ok,function(){fallback(t);ok();});
+  }else{fallback(t);ok();}
+  function fallback(txt){
+    var ta=document.createElement("textarea");ta.value=txt;
+    ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");}catch(e){}
+    document.body.removeChild(ta);
+  }
+}
+
+function renderList(){
+  var list=$("list");list.innerHTML="";
+  $("cnt").textContent=state.lib.length+" / 50";
+  if(!state.lib.length){
+    list.innerHTML='<div class="emptylib">还没有收藏 —— 生成一个你喜欢的名字，点「加入收藏」。</div>';
+    return;
+  }
+  state.lib.forEach(function(x,idx){
+    var t=TOPICMAP[x.topic];
+    var el=document.createElement("div");el.className="item";
+    el.innerHTML=
+      '<span class="tag" style="color:'+t.c+';border:1px solid '+t.c+'">'+t.n+'</span>'+
+      '<span class="nm">'+x.name+'</span>'+
+      '<div class="acts2">'+
+        '<button class="icon-btn" data-act="copy" title="复制">⧉</button>'+
+        '<button class="icon-btn" data-act="del" title="删除">✕</button>'+
+      '</div>';
+    el.querySelector('[data-act=copy]').onclick=function(){copyText(x.name,function(){toast("已复制 “"+x.name+"”");});};
+    el.querySelector('[data-act=del]').onclick=function(){state.splice==null;state.lib.splice(idx,1);saveLib();renderList();toast("已删除 “"+x.name+"”");};
+    list.appendChild(el);
+  });
+}
+
+var toastT;
+function toast(msg){
+  var el=$("toast");el.textContent=msg;el.classList.add("show");
+  clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove("show");},1900);
+}
+
+$("genBtn").onclick=function(){gen(false);};
+
+// 初始化
+buildTopics();buildGender();buildBai();loadLib();renderList();
+gen(false);
+})();
+</script>
+</body>
+</html>

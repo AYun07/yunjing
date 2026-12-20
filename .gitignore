@@ -1,0 +1,145 @@
+# dev temp scripts (not part of the web app)
+#
+# v4.13.0：补上下划线开头的临时脚本规则。
+#   背景：feat/world-alive-v4 分支的 .gitignore 一直带有下面这 6 条，
+#   但它们**从未合并回 main**。后果是切到 main 后，磁盘上遗留的探针脚本
+#   （_dump*.txt / _t*.js / _probe*.mjs 等）突然全部暴露为「未提交」，
+#   把分支切换、审阅与提交都搅乱（实测一次暴露出 59 个文件）。
+#   这里统一补齐，并覆盖本项目实际会用到的全部扩展名（含 .mjs/.cjs）。
+_*.js
+_*.py
+_*.txt
+_*.json
+_*.mjs
+_*.cjs
+
+check_video_in_project.py
+find_v15.py
+fix_missing*.py
+get_v15.py
+km-final.b64
+make_b64.py
+payload.json
+rebuild_v16.py
+repair_js.py
+repair_km.py
+run_selftest_local.py
+scan_js.py
+setup_git_path.ps1
+sync_repo*.py
+update_km.py
+update_payload*.json
+
+# 玩家本地造物模块（小云生成）——仅存本地，禁止提交到仓库/GitHub
+modules/
+xy-local-*.html
+
+# 验收实拍（本地留证，不入库）
+_shots_v398/
+_shots_v397/
+_shots_v399/
+_shots_v786/
+
+# Python 字节码缓存
+__pycache__/
+*.pyc
+
+# 小云视频化 · 运行态目录（断点 state + 验收截图，本地留证，不入库；密钥仅走环境变量 AGNES_API_KEY）
+.codebuddy/
+# 早期本地渐变背景测试版视频（assets/videos-local/，已被 assets/videos/ 真实 AI 视频取代，废弃中间产物）
+assets/videos-local/
+# 脚本备份文件
+scripts/*.bak
+scripts/*.bak-*
+# assets/videos/（288 文件 / 469MB：96 情绪 + 156 源片 + 132 透明 WebM）是最终产品资产，
+# 全量质检已通过（v4.33.0），随仓库入库；单文件均 < 100MB，无 GitHub 大文件限制问题。
+
+# ===== v4.34.0 客户端与商业化：构建产物 / 大文件 / 工具链，不入库 =====
+# 分发安装包（511M APK + 615M Windows zip）——本地交付物，不进 git
+*.apk
+*.aab
+云境-Windows-*.zip
+# Android SDK / Gradle 下载的工具链（数百MB，非项目源码）
+client/android-sdk/
+# Capacitor/Electron 内置的整站副本（525M×2，源码在仓库根目录，无需重复入库）
+client/electron/build-resources/
+client/electron/dist/
+client/capacitor-app/www/
+client/capacitor-app/android/app/src/main/assets/public/
+client/capacitor-app/android/.gradle/
+client/capacitor-app/android/app/build/
+client/capacitor-app/android/build/
+client/capacitor-app/android/local.properties
+# npm 依赖
+client/**/node_modules/
+# 本地验收截图 / 品牌中间预览（交付展示件已在根目录，中间过程不入库）
+测试快照-*.png
+测试直播快照-*.png
+Brand-安卓启动屏预览.png
+品牌开场动画-预览.png
+# 根目录 npm 依赖（playwright 仅为测试工具）
+/node_modules/
+# 验收截图（本地留证）
+PC客户端-运行验证.png
+
+# v7.0.0 自更新改造：本地回滚备份、构建产物、实拍截图、大安装包不入库
+_bak_*/
+_bak_*/
+shots-v700/
+shots/
+client/electron/dist/
+client/electron/build/
+*.7z
+*.apk
+云境-Windows-*.exe
+云境-Android-*.apk
+云境-*.zip
+
+# ===== v7.0.5：知识库核心文件例外（此前被 _*.js/_*.json 误伤，从未入库 → 客户端同步 404）=====
+# 这两份是运行时 loadOne / plugin-runtime 真实依赖，必须进仓库并经 CDN 分发。
+!js/kb/_common.js
+!js/kb/_index.json
+
+# ===== v7.8.0：舆图补录核心文件例外（同一类误伤的新实例）=====
+# js/atlas-supplement/_core.js 是主体 7 界的补录数据，运行时由
+# js/atlas-supplement/index.js 的按需加载器真实依赖，也是 sw.js 预缓存条目。
+# 它同样被上面的 _*.js 规则误伤 → 干净 checkout 里缺失 → CI ③ 预缓存校验报
+# 「死条目 js/atlas-supplement/_core.js」→ 闸门红。必须入库。
+!js/atlas-supplement/_core.js
+
+# ===== v7.7.0 纯净发布：历史快照 / 备份 / 测试残留 / scratch 一律不随发布包分发 =====
+# 历史版本目录（v4.45.0…v7.0.4 快照、_reports、_legacy-screenshots）仅本地留证，不进 Release 源码包。
+# 根锚定（/versions/）避免误伤任何运行时可能出现的同名子目录。
+/versions/
+# 测试 / 视觉验收报告（本地留证，不随包分发）
+/docs/qa-visual-report/
+# 根级备份 / legacy / 旧截图残留
+/_bak_*/
+/_legacy*/
+/_legacy-screenshots/
+/_reports/
+# 慢推 / 探针日志等 scratch（补齐 _*.log，_*.sh 此前漏了）
+_slowpush*
+_*.log
+_*.sh
+# APK构建产物(走GitHub Release上传, 不进版本库)
+client/capacitor-app/dist/
+client/capacitor-app/_pruned-baseline/
+dist/
+# 发布签名密钥(不进版本库)
+client/capacitor-app/yunjing-release.keystore
+
+# 云境测试产物(本地工作副本, 不入分发面)
+test/plugins/
+test/works/
+test/yunqi-lit-out-*.txt
+# 实测原始输出(Agnes/NVIDIA 真跑的正文与寄存器快照, 可复现, 不入库)
+test/newgame-out-*.txt
+test/registrar-out.txt
+test/registrar-sys.txt
+verify-slots.html
+tool/
+test/rg-out-*.txt
+
+# 发布暂存(仅本地上传用, 不入仓)
+release-staging/

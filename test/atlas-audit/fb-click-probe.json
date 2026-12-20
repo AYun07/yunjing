@@ -1,0 +1,29 @@
+{
+  "localhost_http": {
+    "pickerCalled": true,
+    "fbOut": "已取消授权，未选择文件夹。",
+    "isSecureContext": true,
+    "hasShowDir": "function",
+    "hasIDB": "object",
+    "label": "http://localhost",
+    "pageerrors": []
+  },
+  "file_proto": {
+    "pickerCalled": true,
+    "fbOut": "已取消授权，未选择文件夹。",
+    "isSecureContext": true,
+    "hasShowDir": "function",
+    "hasIDB": "object",
+    "label": "file://直开",
+    "pageerrors": []
+  },
+  "electron_sim": {
+    "pickerCalled": true,
+    "fbOut": "已取消授权，未选择文件夹。",
+    "isSecureContext": true,
+    "hasShowDir": "function",
+    "hasIDB": "object",
+    "label": "Electron模拟(无showDir)",
+    "pageerrors": []
+  }
+}

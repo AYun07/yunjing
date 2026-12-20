@@ -1,0 +1,25 @@
+{
+  "r": {
+    "progressText_initial": "⚡ 小云后台开发中 · 第 1/5 步「分析需求」· 已用时 0s\n可放心离开——做好后任意页面都会弹提醒 · 先去创作室玩 →",
+    "taskWhileRunning": {
+      "id": 1797238505698,
+      "wish": "加一个「测试进度模块」",
+      "name": "新模块",
+      "demoMode": false,
+      "status": "running",
+      "startedAt": 1797238505698,
+      "updatedAt": 1797238505698
+    },
+    "progressText_after4s": "⚡ 小云后台开发中 · 第 2/5 步「设计界面结构」· 已用时 3s\n可放心离开——做好后任意页面都会弹提醒 · 先去创作室玩 →",
+    "crossPageToast": true,
+    "crossPageToastText": "✅\n小云把模块做好啦\n「测试进度模块」已生成完成，去造物工坊查看 / 装进大厅。\n去造物工坊收\n收起",
+    "pageerrors": []
+  },
+  "checks": {
+    "动态进度文字(第X步+已用时)": true,
+    "进度4秒后阶段更新": true,
+    "任务状态写入localStorage(running)": true,
+    "跨页完成提醒弹出(同context studio页)": true,
+    "两端无pageerror": true
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "native_SecurityError": {
+    "fbOut": "已取消授权，未选择文件夹。",
+    "hasRoot": false,
+    "label": "native_SecurityError",
+    "pageerrors": [
+      "PAGEERR:Unexpected token ')'",
+      "PAGEERR:Failed to execute 'appendChild' on 'Node': Unexpected token ')'"
+    ]
+  },
+  "native_NotAllowedError": {
+    "fbOut": "已取消授权，未选择文件夹。",
+    "hasRoot": false,
+    "label": "native_NotAllowedError",
+    "pageerrors": [
+      "PAGEERR:Unexpected token ')'",
+      "PAGEERR:Failed to execute 'appendChild' on 'Node': Unexpected token ')'"
+    ]
+  },
+  "native_AbortError": {
+    "fbOut": "已取消授权，未选择文件夹。",
+    "hasRoot": false,
+    "label": "native_AbortError",
+    "pageerrors": [
+      "PAGEERR:Unexpected token ')'",
+      "PAGEERR:Failed to execute 'appendChild' on 'Node': Unexpected token ')'"
+    ]
+  },
+  "idb_DataCloneError": {
+    "fbOut": "已取消授权，未选择文件夹。",
+    "hasRoot": false,
+    "label": "idb_DataCloneError",
+    "pageerrors": [
+      "PAGEERR:Unexpected token ')'",
+      "PAGEERR:Failed to execute 'appendChild' on 'Node': Unexpected token ')'"
+    ]
+  },
+  "index_throw": {
+    "fbOut": "已取消授权，未选择文件夹。",
+    "hasRoot": false,
+    "label": "index_throw",
+    "pageerrors": [
+      "PAGEERR:Unexpected token ')'",
+      "PAGEERR:Failed to execute 'appendChild' on 'Node': Unexpected token ')'"
+    ]
+  }
+}

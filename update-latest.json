@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "version": "7.8.8",
+  "releaseTag": "v7.8.8",
+  "releasePage": "https://github.com/AYun07/yunjing/releases/latest",
+  "publishedAt": "2026-12-19T04:10:38.970Z",
+  "note": "国内直连更新元数据。downloadUrls 为国内可直连镜像候选，按序尝试并强制 SHA-256 校验。",
+  "mirrors": [
+    "https://ghproxy.net/",
+    "https://ghfast.top/"
+  ],
+  "assets": [
+    {
+      "name": "YunJing-v7.8.8-win-unpacked-x64.zip",
+      "kind": "unpacked",
+      "size": 286385120,
+      "digest": "sha256:07e3fd32f8820641f0c9259a3946ecbb4b0a3eb844b878deead4a228265f8e21",
+      "browser_download_url": "https://github.com/AYun07/yunjing/releases/download/v7.8.8/YunJing-v7.8.8-win-unpacked-x64.zip",
+      "downloadUrls": [
+        "https://ghproxy.net/https://github.com/AYun07/yunjing/releases/download/v7.8.8/YunJing-v7.8.8-win-unpacked-x64.zip",
+        "https://ghfast.top/https://github.com/AYun07/yunjing/releases/download/v7.8.8/YunJing-v7.8.8-win-unpacked-x64.zip",
+        "https://github.com/AYun07/yunjing/releases/download/v7.8.8/YunJing-v7.8.8-win-unpacked-x64.zip"
+      ]
+    },
+    {
+      "name": "YunJing-v7.8.8-Windows-setup-x64.exe",
+      "kind": "setup",
+      "size": 249262499,
+      "digest": "sha256:4f0322ef4174dda4e65b0e0c4e7991b72ccd8db5e990ea45938606b6ac0d764c",
+      "browser_download_url": "https://github.com/AYun07/yunjing/releases/download/v7.8.8/YunJing-v7.8.8-Windows-setup-x64.exe",
+      "downloadUrls": [
+        "https://ghproxy.net/https://github.com/AYun07/yunjing/releases/download/v7.8.8/YunJing-v7.8.8-Windows-setup-x64.exe",
+        "https://ghfast.top/https://github.com/AYun07/yunjing/releases/download/v7.8.8/YunJing-v7.8.8-Windows-setup-x64.exe",
+        "https://github.com/AYun07/yunjing/releases/download/v7.8.8/YunJing-v7.8.8-Windows-setup-x64.exe"
+      ]
+    }
+  ]
+}
