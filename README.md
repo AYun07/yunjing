@@ -314,9 +314,9 @@ DLC 机制上线后，真实浏览器验收 + CI 连续跑出来这些坑，都�
 
 | 版本 | 日期 | 状态 | 这一版做了什么 | 完整包 / 发布页 |
 |---|---|---|---|---|
-| **v7.8.9** | 2026-12-18 | **当前** | v7.8.7 的 5/5 全绿是协议结构口径（字数/标签成对/无泄漏/选项可点），用户追问两层未覆盖的口径后补审：文学质量用 app 自带 antibagu 词库量化、变量填表做「正文事实 ↔ 登记官块」逐条 diff。… | [zip](https://github.com/AYun07/yunjing/archive/refs/tags/v7.8.8.zip) · [发布页](https://github.com/AYun07/yunjing/releases/tag/v7.8.8) |
+| **v7.8.9** | 2026-12-25 | **当前** | 万象工坊正式上线：对外内容统一入口 + 单世界分片下载 + 四类玩家分享真导入 + 断点续传；密钥清除，全仓 0 字面密钥；PC 安装包（NSIS + 便携版）已构建并上传；**安卓 APK 本环境未构建（缺 Android SDK/Java），暂未随本版发布，待补充**。 | [zip](https://github.com/AYun07/yunjing/archive/refs/tags/v7.8.9.zip) · [发布页](https://github.com/AYun07/yunjing/releases/tag/v7.8.9) |
 
-**看版本**：[📚 版本页（145 版 · 最新版永远在最上方 · 每版含「做了什么」与「和上一版的区别」)](VERSIONS.md) · [🗞 产品内创作日志](changelog/index.html) · [🔍 与 v7.8.0 的差异](https://github.com/AYun07/yunjing/compare/v7.8.0...v7.8.8) · [📄 发布页](https://github.com/AYun07/yunjing/releases/tag/v7.8.8)
+**看版本**：[📚 版本页（145 版 · 最新版永远在最上方 · 每版含「做了什么」与「和上一版的区别」)](VERSIONS.md) · [🗞 产品内创作日志](changelog/index.html) · [🔍 与 v7.8.0 的差异](https://github.com/AYun07/yunjing/compare/v7.8.0...v7.8.8) · [📄 发布页](https://github.com/AYun07/yunjing/releases/tag/v7.8.9)
 
 > 逐版沿革、历史功能说明与验收数据统一由 [VERSIONS.md](VERSIONS.md) 维护；本板块由 `scripts/update-readme.mjs` 自动生成，**主页不再展开版本列表**。新增版本请插到 VERSIONS.md 最上方。
 
