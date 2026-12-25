@@ -4,7 +4,7 @@
  * 原则：入口归一、能力复用，不推倒重来——
  *   · ①② 复用 DLCR + YJDLCUI.shared（renderCardHTML / renderCategoryHTML / runBatchInstall）
  *   · ③ 只读 PluginRuntime.list()（通过校验、挂 7 扩展点的运行时插件）
- *   · ④ 复用 GithubClient.listWorks / loadWorkshopIndex / getWorkPackageBytes / publishWork
+ *   · ④ 复用 GithubClient.listWorks / loadWorkshopIndex / getWorkAssetBytes / publishWork
  *   · 玩家作品唯一物理写入点仍是 community/works/，工坊/玩家分享/ 仅作清单索引
  */
 (function () {
@@ -183,7 +183,8 @@
     html += '</div>';
     html += '<div style="font-size:11.5px;opacity:.65;margin-top:10px;line-height:1.7">' +
       '下载通道：本机同源 → ghproxy.net → ghfast.top → raw → jsDelivr（末位兜底），强制 SHA-256 校验；' +
-      '单世界优先独立分片（真省流量），无分片时提示后退回整包。不承诺断点续传，以多通道重试 + 校验保证可靠。</div>';
+      '单世界优先独立分片（真省流量），无分片时提示后退回整包。支持 Range 通道时按 256KB 分片下载并暂存断点，' +
+      '失败重试从断点继续；镜像忽略 Range 时自动回退整包下载，合并后统一校验，不污染缓存与索引。</div>';
     return html;
   }
 
@@ -228,7 +229,8 @@
     var installed = readWorkInstalled();
     var html = '<div class="wj-banner"><div><div class="t">④ 玩家分享 · 7 个二级类</div>' +
       '<div class="d">物理底仓 <b>community/works/</b>（唯一写入点），本页通过 catalog.json 与 工坊/index.json 读取；' +
-      '作品由玩家自行上传，开发者不审核、不参与、不担责，下载前请阅读明文、自查密钥。</div></div>' +
+      '地图/存档/角色/世界书/预设/正则下载后直接调用引擎既有导入器；辅助器为独立单文件 HTML 工具，' +
+      '下载到本机并在沙箱面板打开，不写入引擎安装状态。作品由玩家自行上传，下载前请阅读明文、自查密钥。</div></div>' +
       '<button type="button" class="wj-btn primary" data-act="open-publish">＋ 发布我的作品</button></div>';
     if (!items.length) {
       html += '<div class="wj-empty">该分类下还没有玩家作品。<br>点右上角「＋ 发布我的作品」分享你的第一个作品。</div>';
@@ -251,6 +253,7 @@
         '<div class="wj-badges">' +
         '<span class="wj-badge">' + esc(KIND_LABEL[it.kind] || it.kind) + '</span>' +
         '<span class="wj-badge muted">来源：社区</span>' +
+        (it.kind === "assistant" ? '<span class="wj-badge muted">独立工具 · 不写入引擎</span>' : '') +
         (sha ? '<span class="wj-badge">已校验哈希</span>' : '') +
         '</div>' +
         '<div class="wj-meta"><span>大小 ' + kb(bytes) + '</span><span>版本 ' + esc(it.version || idx.version || "1.0.0") + '</span>' +
@@ -258,10 +261,12 @@
         desc +
         (it.readme ? '<div class="wj-desc">说明：<a href="#" data-act="work-readme" data-slug="' + esc(it.slug) + '" style="color:var(--wj-gold-soft)">查看 README</a></div>' : '') +
         '<div class="wj-actions">' +
-        (inst
-          ? '<button type="button" class="wj-btn" data-act="work-install" data-slug="' + esc(it.slug) + '">重新下载安装</button>' +
-            '<button type="button" class="wj-btn danger" data-act="work-remove" data-slug="' + esc(it.slug) + '">移除标记</button>'
-          : '<button type="button" class="wj-btn primary" data-act="work-install" data-slug="' + esc(it.slug) + '">⚡ 一键下载安装</button>') +
+        (it.kind === "assistant"
+          ? '<button type="button" class="wj-btn primary" data-act="work-open" data-slug="' + esc(it.slug) + '">▶ 下载并打开工具</button>'
+          : inst
+            ? '<button type="button" class="wj-btn" data-act="work-install" data-slug="' + esc(it.slug) + '">重新下载安装</button>' +
+              '<button type="button" class="wj-btn danger" data-act="work-remove" data-slug="' + esc(it.slug) + '">移除标记</button>'
+            : '<button type="button" class="wj-btn primary" data-act="work-install" data-slug="' + esc(it.slug) + '">⚡ 一键下载安装</button>') +
         '<button type="button" class="wj-btn spacer" data-act="work-download" data-slug="' + esc(it.slug) + '">下载文件</button>' +
         '</div></div>';
     });
@@ -299,7 +304,13 @@
   /* ---------- 官方包 / 单世界操作 ---------- */
   function onProgress(p, label) {
     if (!p) return;
-    if (p.stage === "download") {
+    if (p.stage === "range") {
+      var pct = p.totalBytes ? Math.floor(p.doneBytes * 100 / p.totalBytes) : 0;
+      status("正在" + (p.resumed ? "断点续传" : "分片下载") + "「" +
+        (label || (p.world && p.world.n) || (p.pkg && p.pkg.name) || "") + "」… " +
+        pct + "%（" + kb(p.doneBytes) + " / " + kb(p.totalBytes) + "，通道 " + p.channel +
+        "，分片 " + p.chunksDone + "/" + p.chunksTotal + "；失败可从断点继续）");
+    } else if (p.stage === "download") {
       status("正在下载「" + (label || (p.world && p.world.n) || (p.pkg && p.pkg.name) || "") + "」…（" +
         kb((p.world && p.world.bytes) || (p.pkg && p.pkg.bytes) || 0) + "）");
     } else if (p.stage === "store") status("正在写入本机缓存…");
@@ -315,7 +326,7 @@
       status("安装完成。", "ok");
       render();
     } catch (e) {
-      status("安装失败：" + (e && e.message), "err");
+      status("安装失败：" + (e && e.message) + "。已下载分片保留，点「重试」将从断点继续；无 Range 通道则重试整包。", "err");
       toast("安装失败：" + (e && e.message), "error");
     } finally { S.busy = false; render(); }
   }
@@ -338,7 +349,7 @@
       toast(res.fallback ? "「" + name + "」暂无独立包，已用整包兜底安装" : "已安装单世界「" + name + "」", "success");
       status(res.fallback ? "已用整包兜底安装「" + name + "」。" : "单世界「" + name + "」安装完成。", "ok");
     } catch (e) {
-      status("单世界安装失败：" + (e && e.message), "err");
+      status("单世界安装失败：" + (e && e.message) + "。已下载分片保留，点「重试」将从断点继续；无 Range 通道则重试整包。", "err");
       toast("单世界安装失败：" + (e && e.message), "error");
     } finally { S.busy = false; render(); }
   }
@@ -385,14 +396,29 @@
     return S.shareItems.filter(function (it) { return it.slug === slug; })[0] ||
       (S.indexById["work@" + slug] ? { slug: slug, title: S.indexById["work@" + slug].name, kind: S.indexById["work@" + slug].kind } : null);
   }
+  function resolveWorkAsset(item, slug) {
+    var idx = S.indexById["work@" + slug] || {};
+    return item.package || item.file || idx.file ||
+      (window.GithubClient && window.GithubClient.worksPath ? window.GithubClient.worksPath(slug, "package.zip") : "");
+  }
+  async function fetchWorkAsset(item, slug) {
+    return await window.GithubClient.getWorkAssetBytes(resolveWorkAsset(item, slug));
+  }
+  function assetFileName(item, slug, bytes) {
+    if (window.YJWorkshopAdapters && window.YJWorkshopAdapters.fileNameOf) {
+      try { return window.YJWorkshopAdapters.fileNameOf(item, bytes); } catch (e) {}
+    }
+    var p = resolveWorkAsset(item, slug);
+    var ext = String(p.split(".").pop() || "zip");
+    return (item.title || slug) + "." + ext;
+  }
   async function doWorkDownload(slug) {
     var item = findShareItem(slug);
     if (!item) return;
     try {
-      var r = await window.GithubClient.getWorkPackageBytes(slug);
+      var r = await fetchWorkAsset(item, slug);
       if (!r.ok) throw new Error(r.error || "下载失败");
-      var ext = String((item.package || "").split(".").pop() || "zip");
-      downloadBlob(new Blob([r.bytes], { type: "application/octet-stream" }), (item.title || slug) + "." + ext);
+      downloadBlob(new Blob([r.bytes], { type: "application/octet-stream" }), assetFileName(item, slug, r.bytes));
       toast("已下载「" + (item.title || slug) + "」到本机。", "success");
     } catch (e) {
       status("下载失败：" + (e && e.message), "err");
@@ -406,7 +432,7 @@
     S.busy = true;
     status("正在下载「" + (item.title || slug) + "」…");
     try {
-      var r = await window.GithubClient.getWorkPackageBytes(slug);
+      var r = await fetchWorkAsset(item, slug);
       if (!r.ok) throw new Error(r.error || "下载失败");
       var bytes = r.bytes;
       var text = "";
@@ -418,43 +444,55 @@
       }
       var kind = item.kind || (S.indexById["work@" + slug] || {}).kind || "assistant";
       var msg = "";
-      if (kind === "preset" && text.trim().charAt(0) === "{") {
-        await ensureScript("js/preset-io.js?v=7.8.8");
+      var installed = false;
+      if (["map", "save", "character", "assistant"].indexOf(kind) >= 0) {
+        /* 四类真导入 / 诚实打开适配器：只有确认写入引擎才 installed=true */
+        var A = window.YJWorkshopAdapters;
+        if (!A || !A.install) throw new Error("玩家分享适配器未就绪（js/workshop-adapters.js）");
+        var res = await A.install(kind, item, bytes);
+        if (!res || !res.ok) throw new Error((res && res.msg) || "导入失败");
+        msg = res.msg;
+        installed = !!res.installed;
+      } else if (kind === "preset" && text.trim().charAt(0) === "{") {
+        await ensureScript("js/preset-io.js?v=7.8.9");
         window.YunjingPresetIO.importText(text, item.title || slug);
         msg = "已导入预设「" + item.title + "」（可在预设面板替换或还原内置）";
+        installed = true;
       } else if (kind === "regex" && text.trim().charAt(0) === "{") {
-        await ensureScript("js/regex-io.js?v=7.8.8");
+        await ensureScript("js/regex-io.js?v=7.8.9");
         window.YunjingRegexIO.importText(text, item.title || slug);
         msg = "已导入正则「" + item.title + "」（可在正则面板启停）";
+        installed = true;
       } else if (kind === "worldbook" && text.trim().charAt(0) === "{") {
         var data = JSON.parse(text);
         var dlc = data.id && data.name ? data : {
           id: "share-" + slug, name: item.title || slug,
           description: item.summary || "", knowledgeItems: data.knowledgeItems || data.items || []
         };
-        await ensureScript("js/dlc-manager.js?v=7.8.8");
-        if (window.StoryDLCManager && window.StoryDLCManager.importDLC) {
-          window.StoryDLCManager.importDLC(dlc);
+        await ensureScript("js/dlc-manager.js?v=7.8.9");
+        var mgr = window.storyDLCManager || window.StoryDLCManager;
+        if (mgr && mgr.importDLC) {
+          mgr.importDLC(dlc);
           msg = "已导入世界书「" + item.title + "」（默认未激活，可在知识包面板启用）";
+          installed = true;
         } else throw new Error("知识包模块未就绪");
       } else {
-        /* 地图/存档/角色/辅助器或 zip 二进制：诚实下载文件并给出对应导入路径，不伪造"已安装" */
-        var ext = String((item.package || "").split(".").pop() || "zip");
-        downloadBlob(new Blob([bytes], { type: "application/octet-stream" }), (item.title || slug) + "." + ext);
+        /* 非 JSON 的兜底：诚实下载文件并给出对应手动路径，不伪造"已安装" */
+        downloadBlob(new Blob([bytes], { type: "application/octet-stream" }), assetFileName(item, slug, bytes));
         var guide = {
           map: "请在舆图面板按对应世界的分区导入",
-          save: "请在「续梦 → 导入存档」中选择该文件（导入前会先备份）",
-          character: "请在角色设定台导入该角色卡",
-          assistant: "请用浏览器直接打开该单文件 HTML 工具"
+          save: "请在「创作室 → 书架 → 导入单档」中选择该文件",
+          character: "请在角色卡互通面板导入该角色卡",
+          assistant: "请用浏览器直接打开该单文件 HTML 工具",
+          worldbook: "请在知识包面板导入 DLC JSON",
+          preset: "请在预设面板导入预设 JSON",
+          regex: "请在正则面板导入正则 JSON"
         }[kind] || "请按该分类 README 手动导入";
         msg = "已下载「" + (item.title || slug) + "」；" + guide;
       }
       var inst = readWorkInstalled();
-      inst[slug] = { kind: kind, at: Date.now(), size: bytes.length };
-      if (msg.indexOf("已下载") === 0) {
-        /* 下载类作品只记下载痕迹，不谎称已装进引擎 */
-        delete inst[slug];
-      }
+      if (installed) inst[slug] = { kind: kind, at: Date.now(), size: bytes.length };
+      else delete inst[slug];
       writeWorkInstalled(inst);
       status(msg, "ok");
       toast(msg, "success");
@@ -646,7 +684,7 @@
       if (act === "clear-failed") { S.lastFailedIds = []; return render(); }
       if (act === "reload-registry") return loadData();
       if (act === "open-publish") return openPublish();
-      if (act === "work-install") return doWorkInstall(slug);
+      if (act === "work-install" || act === "work-open") return doWorkInstall(slug);
       if (act === "work-download") return doWorkDownload(slug);
       if (act === "work-remove") {
         var inst = readWorkInstalled(); delete inst[slug]; writeWorkInstalled(inst);

@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "7.8.8",
-  "releaseTag": "v7.8.8",
+  "version": "7.8.9",
+  "releaseTag": "v7.8.9",
   "releasePage": "https://github.com/AYun07/yunjing/releases/latest",
-  "publishedAt": "2026-12-19T04:10:38.970Z",
+  "publishedAt": "2026-12-25T10:46:00.000Z",
   "note": "国内直连更新元数据。downloadUrls 为国内可直连镜像候选，按序尝试并强制 SHA-256 校验。",
   "mirrors": [
     "https://ghproxy.net/",

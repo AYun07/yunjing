@@ -343,7 +343,13 @@
         var res = await D.install(pkgId, {
           onProgress: function (p) {
             if (!p) return;
-            if (p.stage === "download") self.status("正在下载「" + p.pkg.name + "」…（" + kb(p.pkg.bytes) + "）");
+            if (p.stage === "range") {
+              var pct = p.totalBytes ? Math.floor(p.doneBytes * 100 / p.totalBytes) : 0;
+              self.status("正在" + (p.resumed ? "断点续传" : "分片下载") + "「" + p.pkg.name +
+                "」… " + pct + "%（" + kb(p.doneBytes) + " / " + kb(p.totalBytes) +
+                "，通道 " + p.channel + "，分片 " + p.chunksDone + "/" + p.chunksTotal + "）");
+            }
+            else if (p.stage === "download") self.status("正在下载「" + p.pkg.name + "」…（" + kb(p.pkg.bytes) + "）");
             else if (p.stage === "store") self.status("正在写入本机缓存…");
             else if (p.stage === "inject") self.status("正在装载世界内容…");
             else if (p.channel) self.status("下载通道：" + p.channel);
@@ -419,7 +425,13 @@
           onProgress: function (p) {
             if (!p) return;
             var name = (p.world && p.world.n) || genre;
-            if (p.stage === "download") self.status("正在下载「" + name + "」…（" + kb((p.world && p.world.bytes) || p.pkg.bytes) + "）");
+            if (p.stage === "range") {
+              var pct = p.totalBytes ? Math.floor(p.doneBytes * 100 / p.totalBytes) : 0;
+              self.status("正在" + (p.resumed ? "断点续传" : "分片下载") + "「" + name +
+                "」… " + pct + "%（" + kb(p.doneBytes) + " / " + kb(p.totalBytes) +
+                "，通道 " + p.channel + "，分片 " + p.chunksDone + "/" + p.chunksTotal + "）");
+            }
+            else if (p.stage === "download") self.status("正在下载「" + name + "」…（" + kb((p.world && p.world.bytes) || p.pkg.bytes) + "）");
             else if (p.stage === "store") self.status("正在写入本机缓存…");
             else if (p.stage === "inject") self.status("正在装载世界内容…");
             else if (p.channel) self.status("下载通道：" + p.channel);

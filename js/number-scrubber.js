@@ -225,7 +225,7 @@
   }
 
   return {
-    version: "7.8.8",
+    version: "7.8.9",
     legalNumbers: legalNumbers,
     legalMoney: legalMoney,
     legalPairs: legalPairs,

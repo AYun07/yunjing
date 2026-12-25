@@ -285,6 +285,134 @@ console.log("\n[6] UI 入口契约（js/dlc-content-ui.js）");
   }
 }
 
+/* ---------- 7. Range 断点续传（206 分片 / 中断恢复 / 200 回退 / 校验隔离） ---------- */
+console.log("\n[7] Range 分片断点续传与缓存隔离");
+{
+  /* 可控 Range 沙箱：主缓存与分片暂存仓物理隔离，支持逐片失败一次后恢复 */
+  function makeRangeEnv(opts = {}) {
+    const state = {
+      store: new Map(), caches: new Map(), injected: [], fetchLog: [], rangeLog: [],
+      failActive: opts.failAtChunk != null
+    };
+    const openNamed = async (name) => {
+      if (!state.caches.has(name)) state.caches.set(name, new Map());
+      const box = state.caches.get(name);
+      return {
+        put: async (url, res) => { box.set(url, await res.arrayBuffer()); },
+        match: async (url) => (box.has(url) ? new Response(box.get(url)) : undefined),
+        delete: async (url) => box.delete(typeof url === "string" ? url : url.url),
+        keys: async () => Array.from(box.keys()).map((url) => ({ url }))
+      };
+    };
+    const env = {
+      console: { log() {}, warn() {}, error() {} },
+      TextEncoder: globalThis.TextEncoder, TextDecoder: globalThis.TextDecoder,
+      AbortController: globalThis.AbortController,
+      setTimeout, clearTimeout,
+      Response: globalThis.Response,
+      localStorage: {
+        getItem: (k) => (state.store.has(k) ? state.store.get(k) : null),
+        setItem: (k, v) => state.store.set(k, String(v)),
+        removeItem: (k) => state.store.delete(k)
+      },
+      caches: { open: openNamed },
+      document: {
+        head: { appendChild: (s) => state.injected.push(s.textContent) },
+        documentElement: null,
+        createElement: () => ({ setAttribute() {}, textContent: "" })
+      },
+      fetch: async (url, init = {}) => {
+        state.fetchLog.push(url);
+        const rel = relOf(url);
+        if (!rel) return { ok: false, status: 404, text: async () => "" };
+        const buf = rel === "dlc/registry.json"
+          ? Buffer.from(JSON.stringify(opts.regData || registry), "utf8")
+          : fs.existsSync(path.join(ROOT, rel)) ? fs.readFileSync(path.join(ROOT, rel)) : null;
+        if (!buf) return { ok: false, status: 404, text: async () => "" };
+        const range = init.headers && init.headers.Range;
+        if (!range || opts.ignoreRange) {
+          return { ok: true, status: 200, arrayBuffer: async () => buf, text: async () => buf.toString("utf8") };
+        }
+        const m = String(range).match(/^bytes=(\d+)-(\d+)$/);
+        if (!m) return { ok: false, status: 400 };
+        const start = Number(m[1]), end = Math.min(Number(m[2]), buf.length - 1);
+        state.rangeLog.push({ url, start, end });
+        /* 可控中断：所有通道在指定分片之后失败，逼出"保留断点 → 下次调用从断点续传" */
+        if (state.failActive && start >= opts.failAtChunk * CHUNK) {
+          return { ok: false, status: 503 };
+        }
+        let slice = buf.subarray(start, end + 1);
+        if (opts.tamperChunk != null && start === opts.tamperChunk * CHUNK && !url.startsWith("https://")) {
+          const bad = Buffer.from(slice);
+          bad[0] = bad[0] ^ 0xff;
+          slice = bad;
+        }
+        return { ok: true, status: 206, arrayBuffer: async () => slice };
+      }
+    };
+    env.window = env; env.globalThis = env;
+    vm.createContext(env);
+    vm.runInContext(runtimeSrc, env, { filename: "js/dlc-registry.js" });
+    return { env, state, D: env.window.DLCR };
+  }
+  const CHUNK = 256 * 1024;
+  const shardFile = worldOf(GENRE).file;
+  const shardCode = fs.readFileSync(path.join(ROOT, shardFile), "utf8");
+
+  /* ① 正常 206 分片下载 → 合并文本与整文件逐字节一致，最终缓存写入、暂存清空 */
+  {
+    const e = makeRangeEnv();
+    const r = await e.D.installWorld(GENRE);
+    const finalCache = e.state.caches.get("yj-dlc-v1") || new Map();
+    const partsCache = e.state.caches.get("yj-dlc-parts-v1") || new Map();
+    ok("206 分片合并后注入正文与磁盘完全一致", e.state.injected[e.state.injected.length - 1] === shardCode);
+    ok("206 分片数等于 ceil(bytes/256KB)", e.state.rangeLog.length === Math.ceil(worldOf(GENRE).bytes / CHUNK));
+    ok("最终缓存写入正确、暂存仓已清空", finalCache.size === 1 && partsCache.size === 0);
+    ok("安装索引正确写入", r && !r.reused && e.D.isWorldInstalled(GENRE));
+  }
+
+  /* ② 中途失败一次 → 重试从断点继续（已下分片不重复请求），最终仍校验通过 */
+  {
+    const e = makeRangeEnv({ failAtChunk: 1 });
+    let threw = false;
+    try { await e.D.installWorld(GENRE); } catch (err) { threw = true; }
+    const afterFirst = e.state.rangeLog.length;
+    const partsCache = e.state.caches.get("yj-dlc-parts-v1") || new Map();
+    ok("中断时已下分片保留在暂存仓", threw && partsCache.size >= 2 && !e.D.isWorldInstalled(GENRE));
+    e.state.failActive = false;
+    await e.D.installWorld(GENRE);
+    const resumedStarts = e.state.rangeLog.slice(afterFirst).map((x) => x.start);
+    ok("重试从断点继续，不重下已成功分片", resumedStarts[0] === CHUNK && !resumedStarts.includes(0),
+      "resumedStarts=" + resumedStarts.slice(0, 3).join(","));
+    ok("断点续传完成后正文一致且暂存清空",
+      e.state.injected[e.state.injected.length - 1] === shardCode &&
+      e.D.isWorldInstalled(GENRE) &&
+      (e.state.caches.get("yj-dlc-parts-v1") || new Map()).size === 0);
+  }
+
+  /* ③ 镜像忽略 Range 返回 200 → 自动回退整包下载，仍成功安装 */
+  {
+    const e = makeRangeEnv({ ignoreRange: true });
+    const r = await e.D.installWorld(GENRE);
+    ok("镜像返回 200（忽略 Range）时回退整包成功", r && e.D.isWorldInstalled(GENRE) &&
+      e.state.rangeLog.length === 0 && e.state.injected[e.state.injected.length - 1] === shardCode);
+  }
+
+  /* ④ 分片被篡改 → SHA-256 不通过，清暂存并换干净通道，坏内容不落缓存/索引 */
+  {
+    const e = makeRangeEnv({ tamperChunk: 0 });
+    const r = await e.D.installWorld(GENRE);
+    const finalCache = (e.state.caches.get("yj-dlc-v1") || new Map())
+      .get(`https://yj.local/dlc/${PKG}/${GENRE}.js`);
+    const partsCache = e.state.caches.get("yj-dlc-parts-v1") || new Map();
+    ok("分片篡改被 SHA-256 拦截并换通道成功", r && r.channel !== "本机同源" &&
+      e.D.isWorldInstalled(GENRE));
+    ok("坏片不落最终缓存、暂存已清空", partsCache.size === 0 &&
+      Buffer.from(finalCache).toString("utf8") === shardCode &&
+      e.state.injected.every((c) => c === shardCode));
+  }
+}
+
 console.log(`\n──────────────────────────────────────────────`);
 console.log(`  合计 ${passed + failed} ｜ 通过 ${passed} ｜ 失败 ${failed}`);
 process.exit(failed ? 1 : 0);

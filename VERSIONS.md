@@ -2,10 +2,10 @@
 
 > 每个版本都已打 **git 标签**，并在 [Releases](https://github.com/AYun07/yunjing/releases) 建了对应发布页。每版的 **完整内容包** = `https://github.com/AYun07/yunjing/archive/refs/tags/<版本>.zip`（或发布页 Assets 里的 Source code (zip)），下载解压就是那一版 100% 的可运行工程。点击「📂 该版文件」看在线文件树；点击「🔍 与上一版差异」在 GitHub 直接对比改了什么。
 
-> 共 **142** 个版本，从 `v3.55.7` 到 `v7.8.8`。带 `*` 标记的版本与下一版同批发布、共用同一份快照。
+> 共 **142** 个版本，从 `v3.55.7` 到 `v7.8.9`。带 `*` 标记的版本与下一版同批发布、共用同一份快照。
 >
-> **版本分层（v7.8.8 口径）**：首行 **v7.8.8 为当前版本**；其余 **141 个版本均为旧版本**，已归档，每版仍保留独立 tag、发布页与完整内容包。旧版本完整清单同时列在 [README](README.md) 的「版本列表」一节。
-> 当前口径（v7.8.8）：以下速查表首行即当前版本，历史条目中的版本号保持各自发布当时的史实。
+> **版本分层（v7.8.9 口径）**：首行 **v7.8.9 为当前版本**；其余 **141 个版本均为旧版本**，已归档，每版仍保留独立 tag、发布页与完整内容包。旧版本完整清单同时列在 [README](README.md) 的「版本列表」一节。
+> 当前口径（v7.8.9）：以下速查表首行即当前版本，历史条目中的版本号保持各自发布当时的史实。
 
 > **版本号规则（v3.87.0 起执行）**：功能批次升次版号（3.x.0），修 bug 升修订号（3.x.y）；`git tag` / `window.YJ_VER` / `sw.js SW_VER` / 页面标题 / 本文件条目四者必须同号；静态资源 `?v=` 参数一律等于当前版本号，不再保留历史世代的号。
 
@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 完整包（zip） | 发布页 |
 |---|---|---|---|
+| **v7.8.9** | 2026-12-25 | [下载](https://github.com/AYun07/yunjing/archive/refs/tags/v7.8.9.zip) | [查看](https://github.com/AYun07/yunjing/releases/tag/v7.8.9) |
 | **v7.8.8** | 2026-12-18 | [下载](https://github.com/AYun07/yunjing/archive/refs/tags/v7.8.8.zip) | [查看](https://github.com/AYun07/yunjing/releases/tag/v7.8.8) |
 | **v7.8.0** | 2026-12-15 | [下载](https://github.com/AYun07/yunjing/archive/refs/tags/v7.8.0.zip) | [查看](https://github.com/AYun07/yunjing/releases/tag/v7.8.0) |
 | v7.7.1 | 2026-12-14 | [下载](https://github.com/AYun07/yunjing/archive/refs/tags/v7.7.1.zip) | [查看](https://github.com/AYun07/yunjing/releases/tag/v7.7.1) |
@@ -161,6 +162,14 @@
 | **v3.55.9** | 2026-10-30 | [下载](https://github.com/AYun07/yunjing/archive/refs/tags/v3.55.9.zip) | [查看](https://github.com/AYun07/yunjing/releases/tag/v3.55.9) |
 | **v3.55.8** | 2026-10-30 | [下载](https://github.com/AYun07/yunjing/archive/refs/tags/v3.55.8.zip) | [查看](https://github.com/AYun07/yunjing/releases/tag/v3.55.8) |
 | **v3.55.7** | 2026-10-29 | [下载](https://github.com/AYun07/yunjing/archive/refs/tags/v3.55.7.zip) | [查看](https://github.com/AYun07/yunjing/releases/tag/v3.55.7) |
+
+---
+
+## v7.8.9 · 2026-12-25 —— 万象工坊正式上线：对外内容统一入口 + 单世界分片下载 + 四类玩家分享真导入 + 断点续传
+
+新增「万象工坊」大页面，把同人世界/DLC/插件/玩家分享四类内容统一归口；大世界支持按大类下载全部或单独下载某一世界，新增 33 个单世界分片，走多通道镜像 + SHA-256 校验 + 断点续传；玩家分享地图/存档/角色/辅助器四类实现真导入适配；工坊索引 CI 自动校验，PR 新增作品后可自动刷新清单；同时清除 Git 历史中遗留密钥，全仓 0 字面密钥。
+
+- [📂 该版文件（完整快照）](https://github.com/AYun07/yunjing/tree/v7.8.9) [🔍 与 v7.8.8 差异](https://github.com/AYun07/yunjing/compare/v7.8.8...v7.8.9) [⬇ 完整包 zip](https://github.com/AYun07/yunjing/archive/refs/tags/v7.8.9.zip)
 
 ---
 

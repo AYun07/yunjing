@@ -278,9 +278,9 @@
             .tag-filter { font-size: 10.5px; padding: 4px 11px; }
         }
     </style>
-    <link rel="stylesheet" href="../css/yunjing-theme.css?v=7.8.8">
-  <link rel="stylesheet" href="../css/desktop-shell.css?v=7.8.8">
-  <script src="../js/desktop-shell.js?v=7.8.8"></script>
+    <link rel="stylesheet" href="../css/yunjing-theme.css?v=7.8.9">
+  <link rel="stylesheet" href="../css/desktop-shell.css?v=7.8.9">
+  <script src="../js/desktop-shell.js?v=7.8.9"></script>
 </head>
 
 <body class="page-changelog">
@@ -317,6 +317,24 @@
         <div class="log-empty" id="logEmpty">此标签下暂无版本记录</div>
 
         <!-- ==================== 版本条目（新→旧） ==================== -->
+            <article class="log-entry" data-tags="版本 发布 新功能 稳定 安全" style="--entry-hue:#2e8b57;">
+            <div class="entry-head">
+                <span class="entry-ver">v7.8.9</span>
+                <span class="entry-date">2026-12-25</span>
+                <span class="entry-badge new">当前版本</span>
+            </div>
+            <h3 class="entry-title">万象工坊正式上线：对外内容统一入口 + 单世界分片下载 + 四类玩家分享真导入 + 断点续传</h3>
+            <p class="entry-lead">新增「万象工坊」大页面，把同人世界/DLC/插件/玩家分享四类内容统一归口；大世界支持按大类下载全部或单独下载某一世界，新增 33 个单世界分片，走多通道镜像 + SHA-256 校验 + 断点续传；玩家分享地图/存档/角色/辅助器四类实现真导入适配；工坊索引 CI 自动校验，PR 新增作品后可自动刷新清单；同时清除 Git 历史中遗留密钥，全仓 0 字面密钥。</p>
+            <div class="ver-diff">
+                <div><b>① 万象工坊大页面（workshop.html）</b>：同人世界、DLC/扩展包、插件、玩家分享四个一级 Tab，玩家分享再分地图/存档/角色/世界书/预设/正则/辅助器七个二级类；入口归一到大厅工具条与造物中枢，?goto=dlc/workshop 前端重定向。</div>
+                <div><b>② GitHub「工坊」目录</b>：新增工坊/ 顶层分类目录 + 13 个分类 README + index.json（55 条清单），appVersion 纳入版本同源；community/works/ 保持单一写入点，工坊仅作清单索引。</div>
+                <div><b>③ 大世界按类/按世界下载</b>：大类卡片「下载全部 N 个包（M 个世界）」，世界折叠列表「单独下载」；build-dlc.mjs 产出 33 个单世界分片，registry 升 yj-dlc-registry/2，批量下载失败单项不中断，完成后「重试失败项」。</div>
+                <div><b>④ 四类玩家分享真导入</b>：地图/存档/角色走 AtlasUserData.importJSON / SaveSlots._importPkg / CardIO.normalize，成功才标「已安装」；全量备份诚实降级为「创作室→书架→全量恢复」，绝不一键覆盖；辅助器走「下载到本机 + 沙箱运行」，不伪造已安装标记。</div>
+                <div><b>⑤ 断点续传（Range 分片）</b>：raw.githubusercontent / ghproxy.net 均返回 206 Partial Content，按 256KB 分片下载，断点续传，合并后 UTF-8 解码 + SHA-256 校验，失败自动换通道重试。</div>
+                <div><b>⑥ 密钥清除</b>：Git 历史中遗留密钥彻底清除（618 提交重写），全仓 0 字面密钥；CI 新增 ⑧ 密钥泄露扫揍闸。</div>
+                <div><b>⑦ 端点/公告/授权修复</b>：部分端点无法获取模型报错→友好降级+手填可用；客户端更新公告从 7.7.0 跳至 7.8.8 并去掉「内容同步」概念；授权项目文件夹改用 Electron 原生目录选择桥，失败给出行动指引而非裸异常。</div>
+            </div>
+        </article>
             <article class="log-entry" data-tags="版本 体验 稳定 数据" style="--entry-hue:#46a39a;">
             <div class="entry-head">
                 <span class="entry-ver">v7.8.8</span>
@@ -1551,7 +1569,7 @@
                 <span class="entry-date">2026-11-06</span>
             </div>
             <h3 class="entry-title">版本同源根因修复 · 静态文案与缓存参数不再漏网</h3>
-            <p class="entry-text">静态残留清零：index.html 页脚徽标 v3.93.0、studio.html 顶栏徽标 v3.87.0、QUICKSTART.txt 标题、changelog 页 CSS ?v=7.8.8 全部纳入同源，JS 未执行时也不会显示旧号 防复发：release.mjs 新增四条同源替换规则，以后每次发版自动同步，不再靠人工记得改这几处 全量同源：170 处 ?v= 参数、YJ_VER / SW_VER / 页面标题 / 版本徽标 / README / VERSIONS / changelog 统一到 3.96.1 本版只收口版本同源缺陷，不含功能改动；v3.96.0 的地图焕新与资料库布满成果原样保留</p>
+            <p class="entry-text">静态残留清零：index.html 页脚徽标 v3.93.0、studio.html 顶栏徽标 v3.87.0、QUICKSTART.txt 标题、changelog 页 CSS ?v=7.8.9 全部纳入同源，JS 未执行时也不会显示旧号 防复发：release.mjs 新增四条同源替换规则，以后每次发版自动同步，不再靠人工记得改这几处 全量同源：170 处 ?v= 参数、YJ_VER / SW_VER / 页面标题 / 版本徽标 / README / VERSIONS / changelog 统一到 3.96.1 本版只收口版本同源缺陷，不含功能改动；v3.96.0 的地图焕新与资料库布满成果原样保留</p>
                     <p class="ver-diff"><b>相比 v3.96.0 的变化</b>：版本同源根因修复 · 静态文案与缓存参数不再漏网；静态残留清零：index.html 页脚徽标 v3.93.0、studio.html 顶栏徽标 v3.87.0、QUICKSTART.txt… · <a href="https://github.com/AYun07/yunjing/compare/v3.96.0...v3.96.1" target="_blank" rel="noopener">看代码差异 ↗</a></p>
         </article>
         <article class="log-entry" data-tags="版本 地图 资料库 优化 体验" style="--entry-hue:#4f8fb8;">
