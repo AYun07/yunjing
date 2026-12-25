@@ -202,7 +202,30 @@
      community/packages/ 与「二创投稿」Issues 仅历史只读，不再写入、不删除。 */
   var WORKS_DIR = 'community/works';
   var PACKAGE_DIR = 'community/packages'; // 兼容常量：历史只读，不再作为写入目标
+  var WORKSHOP_INDEX = '工坊/index.json'; // 工坊总清单（只读归并产物，不物理写作品）
   var K_WORKS_CACHE = 'yj_works_cache';
+  var K_WORKSHOP_INDEX_CACHE = 'yj_workshop_index_cache';
+
+  /* 玩家分享二级分类 kind 枚举 + 旧值别名（DOC1 §2.3）：
+   * 读取层映射，存量 catalog.json 的 plugin/dlc 无需改写。 */
+  var KIND_ALIAS = { plugin: 'assistant', dlc: 'worldbook' };
+  var KINDS = ['map', 'save', 'character', 'worldbook', 'preset', 'regex', 'assistant'];
+  var SUB_OF_KIND = {
+    map: '地图', save: '存档', character: '角色', worldbook: '世界书',
+    preset: '预设', regex: '正则', assistant: '辅助器'
+  };
+  function normalizeKind(raw) {
+    var k = String(raw || '').trim().toLowerCase();
+    var mapped = KIND_ALIAS[k] || k;
+    return KINDS.indexOf(mapped) >= 0 ? mapped : 'assistant';
+  }
+  function subCategoryOfKind(raw) { return SUB_OF_KIND[normalizeKind(raw)] || '辅助器'; }
+  function withKind(it) {
+    var o = Object.assign({}, it);
+    o.kind = normalizeKind(it.kind);
+    o.subCategory = SUB_OF_KIND[o.kind];
+    return o;
+  }
   /** 把作品包 base64 传到唯一包体目录（contents API：存在则带 sha 覆盖，不存在则新建）。
    *  返回 {ok,path,html_url,rawUrl,error}。文件名由调用方给（含时间戳，唯一不撞）。 */
   async function uploadPackageFile(fileName, b64, commitMsg) {
@@ -237,11 +260,11 @@
   function worksCacheSet(items) { try { store().setItem(K_WORKS_CACHE, JSON.stringify({ at: Date.now(), items: items || [] })); } catch(e){console.warn("[swallowed] github-client",e)} }
 
   /** 列作品清单：读 catalog.json（多线路），按 createdAt 倒序；失败回退本机缓存。
+   *  返回的每条均已做 kind 别名映射（plugin→assistant、dlc→worldbook）并补 subCategory。
    *  返回 {ok, items, cached, error}。 */
   async function listWorks() {
     var r = repo();
-    var path = worksPath('', 'catalog.json').replace(/\/$/, ''); // community/works/catalog.json
-    path = WORKS_DIR + '/catalog.json';
+    var path = WORKS_DIR + '/catalog.json';
     var apiPath = '/repos/' + encodeURIComponent(r.owner) + '/' + encodeURIComponent(r.repo) +
       '/contents/' + path.split('/').map(encodeURIComponent).join('/');
     var res = await read(apiPath);
@@ -250,6 +273,7 @@
         var txt = decodeBase64Content(res.data.content);
         var obj = JSON.parse(txt);
         var items = Array.isArray(obj) ? obj : (Array.isArray(obj.items) ? obj.items : []);
+        items = items.map(withKind);
         items.sort(function (a, b) { return String(b.createdAt || '').localeCompare(String(a.createdAt || '')); });
         worksCacheSet(items);
         return { ok: true, items: items, cached: false };
@@ -257,8 +281,9 @@
     }
     var c = worksCacheGet();
     if (c && c.items) {
-      c.items.sort(function (a, b) { return String(b.createdAt || '').localeCompare(String(a.createdAt || '')); });
-      return { ok: true, items: c.items, cached: true, error: res.error || '清单解析失败，显示本机缓存' };
+      var citems = c.items.map(withKind);
+      citems.sort(function (a, b) { return String(b.createdAt || '').localeCompare(String(a.createdAt || '')); });
+      return { ok: true, items: citems, cached: true, error: res.error || '清单解析失败，显示本机缓存' };
     }
     // v7.4.1：网络与本机缓存都没有时，读随包内置的基线清单（同源静态文件，断网/客户端均可读），
     // 让创意工坊板块正常打开（哪怕是空态），不再因 GitHub 超时而整个板块报错。
@@ -267,10 +292,50 @@
       if (lr && lr.ok) {
         var lo = await lr.json();
         var litems = Array.isArray(lo) ? lo : (Array.isArray(lo.items) ? lo.items : []);
-        return { ok: true, items: litems, cached: false, local: true };
+        return { ok: true, items: litems.map(withKind), cached: false, local: true };
       }
     } catch(e){console.warn("[swallowed] github-client",e)}
     return { ok: false, error: res.error || '无法读取作品清单', items: [] };
+  }
+
+  /** 读「工坊/index.json」总清单（yj-workshop-index/1）：
+   *  镜像优先（ghproxy.net / ghfast.top，与 update-latest.json 同套）→ raw → 本机同源，
+   *  失败回退本机缓存。只读，不写工坊目录，避免与 community/works/ 双写漂移。
+   *  返回 {ok, index, items, cached, error}。 */
+  async function loadWorkshopIndex() {
+    var encoded = WORKSHOP_INDEX.split('/').map(encodeURIComponent).join('/');
+    /* 本机同源排第一：随包自带，零延迟、断网/弱网也能秒开；
+       镜像与 raw 用于客户端部署未带 工坊/ 目录时取仓库最新版。 */
+    var bases = [
+      WORKSHOP_INDEX, /* 本机同源：浏览器自动编码中文路径 */
+      'https://ghproxy.net/https://raw.githubusercontent.com/' + encodeURIComponent(repo().owner) + '/' +
+        encodeURIComponent(repo().repo) + '/main/' + encoded,
+      'https://ghfast.top/https://raw.githubusercontent.com/' + encodeURIComponent(repo().owner) + '/' +
+        encodeURIComponent(repo().repo) + '/main/' + encoded,
+      'https://raw.githubusercontent.com/' + encodeURIComponent(repo().owner) + '/' +
+        encodeURIComponent(repo().repo) + '/main/' + encoded
+    ];
+    var lastErr = null;
+    for (var i = 0; i < bases.length; i++) {
+      try {
+        var r = await once(bases[i] + (bases[i] === WORKSHOP_INDEX ? '?_=' + Date.now() : ''),
+          { method: 'GET', headers: { 'Accept': 'application/json' } }, 12000);
+        if (r.ok) {
+          var idx = await r.json();
+          if (!idx || !Array.isArray(idx.items)) throw new Error('工坊清单格式不对');
+          try { store().setItem(K_WORKSHOP_INDEX_CACHE, JSON.stringify(idx)); } catch(e){console.warn("[swallowed] github-client",e)}
+          return { ok: true, index: idx, items: idx.items, cached: false, line: bases[i] };
+        }
+        lastErr = 'HTTP ' + r.status;
+      } catch (e) { lastErr = (e && e.message) || '网络错误'; }
+    }
+    try {
+      var cached = JSON.parse(store().getItem(K_WORKSHOP_INDEX_CACHE) || 'null');
+      if (cached && Array.isArray(cached.items)) {
+        return { ok: true, index: cached, items: cached.items, cached: true, error: lastErr || '使用本机缓存' };
+      }
+    } catch(e){console.warn("[swallowed] github-client",e)}
+    return { ok: false, items: [], error: lastErr || '无法读取工坊清单' };
   }
 
   /** 读作品子文件夹里的文本文件（README.md / meta.json） */
@@ -370,6 +435,7 @@
     items = items.filter(function (it) { return it.slug !== slug; });
     items.push({
       slug: slug, title: info.title || slug, author: info.author || '',
+      kind: normalizeKind(info.kind || 'assistant'),
       createdAt: info.createdAt || new Date().toISOString(),
       summary: info.summary || '', size: info.size || 0, hash: info.hash || '',
       readme: worksPath(slug, 'README.md'), package: worksPath(slug, 'package.zip')
@@ -419,9 +485,9 @@
     return { ok: false, error: r.error || '无法读取用户信息' };
   }
 
-  /** 校验 token 范围提示（v6.5.1：包体走仓库 community/packages/，需 Contents + Issues 写） */
+  /** 校验 token 范围提示（单一写入点：community/works/；工坊/ 仅作索引） */
   function scopeHint() {
-    return '需要 fine-grained token，勾选 Contents(读+写)；或 classic token 的 public_repo 权限。作品统一存仓库 community/works/ 唯一文件夹，浏览/下载无需 token，仅发布需要。';
+    return '需要 fine-grained token，勾选 Contents(读+写)；或 classic token 的 public_repo 权限。作品统一存仓库 community/works/ 唯一文件夹（工坊/ 仅作分类索引），浏览/下载无需 token，仅发布需要。';
   }
 
   globalThis.GithubClient = {
@@ -432,7 +498,10 @@
     whoami: whoami, scopeHint: scopeHint, LABEL: LABEL,
     downloadGistRaw: downloadGistRaw, createPrivateGist: createPrivateGist, parseVolumes: parseVolumes,
     uploadPackageFile: uploadPackageFile, PACKAGE_DIR: PACKAGE_DIR,
-    WORKS_DIR: WORKS_DIR, worksPath: worksPath, listWorks: listWorks, readWorkFile: readWorkFile,
+    WORKS_DIR: WORKS_DIR, WORKSHOP_INDEX: WORKSHOP_INDEX,
+    KINDS: KINDS, KIND_ALIAS: KIND_ALIAS, normalizeKind: normalizeKind, subCategoryOfKind: subCategoryOfKind,
+    loadWorkshopIndex: loadWorkshopIndex,
+    worksPath: worksPath, listWorks: listWorks, readWorkFile: readWorkFile,
     getPackageUrl: getPackageUrl, putWorkFile: putWorkFile, publishWork: publishWork,
     getWorkPackageBytes: getWorkPackageBytes, decodeBase64Content: decodeBase64Content,
     _read: read, _write: write

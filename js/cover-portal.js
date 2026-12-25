@@ -202,12 +202,12 @@
           '<div style="font-size:30px;margin-bottom:10px">📦</div>' +
           '<div style="font-size:14px;color:#c9a86a">这一类世界目前还没有装到本机</div>' +
           '<div style="font-size:12.5px;opacity:.75;margin-top:6px">' +
-            '去「造物 · 万象工坊」的「DLC 与扩展包」勾选下载对应扩展包，' +
+            '去万象工坊 → 同人世界单独下载或按大类下载全部，' +
             '装完刷新后这里会自动出现、可直接入场。</div>' +
-          '<a href="xiaoyun.html?goto=dlc" ' +
+          '<a href="workshop.html?goto=workshop&amp;tab=worlds" ' +
             'style="display:inline-block;margin-top:16px;padding:9px 18px;border-radius:10px;' +
             'border:1px solid rgba(201,168,106,.55);background:rgba(201,168,106,.16);' +
-            'color:#f0d9a8;text-decoration:none;font-size:13px">去工坊下载扩展包 →</a>' +
+            'color:#f0d9a8;text-decoration:none;font-size:13px">去万象工坊 → 同人世界</a>' +
         '</div>';
       return;
     }

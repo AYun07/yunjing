@@ -88,10 +88,9 @@
     <button class="entry" data-active="1" data-go="new" title="踏云 · 开启新篇：选择一个世界，开始新的创作"><span class="bar"></span><span class="mark">◆</span><span class="name">踏云</span><span class="sub">开启新篇</span></button>
     <button class="entry" data-go="continue" title="续梦 · 再续前尘：读取本机存档，继续上次的旅程"><span class="bar"></span><span class="mark">◆</span><span class="name">续梦</span><span class="sub">再续前尘</span></button>
     <button class="entry" data-go="settings" title="观星 · 天地设置：配置模型接口、阅读外观与全局开关"><span class="bar"></span><span class="mark">◆</span><span class="name">观星</span><span class="sub">天地设置</span></button>
-    <button class="entry" data-go="forge" title="造物 · 万象工坊：打开小云开发界面，开发新模块"><span class="bar"></span><span class="mark">◆</span><span class="name">造物</span><span class="sub">万象工坊</span></button>
-    <!-- v7.8.x · 彻底移除主题工坊 + 扩展包并入工坊：原第 5 入口「扩展包」已撤下。
-         世界扩展包 / 玩家插件上传统一收敛到「造物 · 万象工坊」（xiaoyun.html 的
-         「DLC 与扩展包」卡）。片头恢复 4 入口：踏云 / 续梦 / 观星 / 造物。 -->
+    <button class="entry" data-go="forge" title="造物中枢：打开小云开发界面，开发新模块"><span class="bar"></span><span class="mark">◆</span><span class="name">造物</span><span class="sub">造物中枢</span></button>
+    <!-- v7.8.9 · 入口归一（DOC1）：「万象工坊」名字让给内容分发大页面 workshop.html，
+         本页保持 4 入口（踏云/续梦/观星/造物），万象工坊入口见大厅工具条与「踏云」未装世界引导。 -->
   </nav>
   <div class="hint">点选入口进入 · 横竖屏自适应</div>
   <div id="deniedTip" style="display:none;position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:20;
@@ -137,9 +136,8 @@
   document.getElementById('menu').addEventListener('click', function(e){
     var btn = e.target.closest('.entry');
     if(!btn) return;
-    /* v7.8.x · 第 5 入口「扩展包」已撤下（并入「造物 · 万象工坊」）。
-       片头 4 入口：踏云=新档(被 cover-portal 接管)、续梦=读档、观星=设置、造物=小云工坊。
-       不再有就地打开扩展包面板的分支；扩展包管理统一在 xiaoyun.html 的「DLC 与扩展包」卡。 */
+    /* v7.8.9 · 入口归一：片头 4 入口不变（踏云=新档、续梦=读档、观星=设置、造物=造物中枢）。
+       万象工坊内容分发统一在 workshop.html；从「踏云」未装世界引导或大厅工具条进入。 */
     location.href = TARGET[btn.dataset.go] || 'index.html';
   });
   // 键盘上下选择 + 回车，方便无鼠标场景
@@ -159,7 +157,7 @@
 <!-- v6.6.1 封面瘦身：首屏只加载封面自身所需脚本；atlas 舆图/资料库数据层改为点「踏云」时按需加载 -->
 <script src="js/world-catalog.js?v=7.8.8"></script>
 <!-- v7.8.x · 扩展包并入工坊：封面页不再独立加载扩展包面板（dlc-content-ui.js，已收敛到
-     「造物 · 万象工坊」xiaoyun.html）。dlc-registry.js 必须早于 cover-portal.js：
+     「万象工坊」workshop.html）。dlc-registry.js 必须早于 cover-portal.js：
      世界选择器据此判断「主体 6 界恒显 / 扩展包世界是否已装」，加载顺序颠倒会造成
      DLCR 未就绪的时序窗口，疑似原著世界漏显的成因之一。 -->
 <script src="js/dlc-registry.js?v=7.8.8"></script>

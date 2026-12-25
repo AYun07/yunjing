@@ -149,6 +149,9 @@ fix('client/capacitor-app/capacitor.config.json',
 /* dlc/registry.json 由 scripts/dlc/build-dlc.mjs 生成（appVersion 取自 package.json），
    所以正确做法是重跑构建脚本，而不是手改 JSON —— 手改会被下次构建覆盖掉。 */
 fix('dlc/registry.json', (s) => s.replace(/("appVersion"\s*:\s*")[\d.]+(")/, `$1${VER}$2`), 'DLC registry appVersion');
+/* 工坊/index.json 由 scripts/build-workshop-index.mjs 从 registry + catalog 归并生成，
+   同样含 appVersion，必须纳入同步范围防止版本漂移（DOC2 §8 #8）。 */
+fix('工坊/index.json', (s) => s.replace(/("appVersion"\s*:\s*")[\d.]+(")/, `$1${VER}$2`), '工坊总清单 appVersion');
 
 /* ---------- 7. VERSIONS.md（只动「当前版本」相关锚点，历史条目保持史实）---------- */
 fix('VERSIONS.md', (s) => {

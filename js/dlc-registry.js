@@ -1,4 +1,4 @@
-/* 云境 · DLC 内容管理器（v7.7.1 新增）
+/* 云境 · DLC 内容管理器（v7.7.1 新增；v7.8.9 升级单世界粒度与镜像校验）
  *
  * 职责：管理「世界内容 DLC」的下载、安装、启用、卸载。
  *
@@ -7,71 +7,53 @@
  *   · 本文件 dlc-registry.js → 管「官方世界内容包」（从 GitHub 仓库下载，id 来自 registry.json）
  *
  * 设计要点：
- *   1) 分发：包体放在 GitHub 仓库的 dlc/packages/ 下，走 raw.githubusercontent.com
- *      与 jsDelivr 双通道 + 指数退避重试（复用 github-client.js 的多线路思路）。
- *   2) 形态：每个包是**单个自包含 JS 文件**（世界 config + 知识库 + CSS 全部内联），
- *      安装 = 下载文本 → 存 Cache Storage → 注入 <script> → 世界即刻可用。
+ *   1) 分发：包体放在 GitHub 仓库的 dlc/packages/ 下，走
+ *      本机同源 → ghproxy.net → ghfast.top → raw → jsDelivr 多通道 + 指数退避重试，
+ *      与 update-latest.json 的镜像策略统一；下载后强制 SHA-256 校验（DOC2 / DOC3）。
+ *   2) 形态：整包与单世界分片都是**单个自包含 JS 文件**（世界 config + 知识库 + CSS + 元信息内联），
+ *      安装 = 下载文本 → 校验 → 存 Cache Storage → 注入 <script> → 世界即刻可用。
  *      不需要解压、不需要 zip 解包器。
  *   3) 存储：Cache Storage（yj-dlc-v1）存包体原文。理由：
  *        · 容量比 localStorage 大得多（几个 MB 级的包不会撑爆 5MB 限额）
  *        · 天然可被 Service Worker 缓存，离线可用
  *        · 存的是 Response 对象，可直接取出 text() 注入
- *   4) 已装世界：安装后写入 yunjing.dlcInstalled 索引，studio.html 启动时据此
- *      把已装世界的 config/ext/css 从 Cache 注入，而不是去请求不存在的
- *      configs/<genre>-config.js。
+ *   4) 已装索引：包级 yunjing.dlcInstalled（现有，不变）+ 世界级 yunjing.dlcWorldInstalled（新增）。
+ *      单世界下载写世界级索引；整包下载仍写包级索引；两者并存、按高版本取准（DOC3 §4.3）。
+ *   5) 兼容：读取层同时兼容 yj-dlc-registry/1（无 version/sha256/分片）与 /2。
+ *      旧 /1 世界无分片时，installWorld 退回整包安装（方案 A 兜底）。
  */
 (function () {
   "use strict";
 
   var CACHE_NAME = "yj-dlc-v1";
-  var LS_INSTALLED = "yunjing.dlcInstalled";   // { [pkgId]: {version, bytes, at, genres} }
-  var LS_REGISTRY = "yunjing.dlcRegistry";     // 上次拉到的 registry 缓存
+  var LS_INSTALLED = "yunjing.dlcInstalled";        // { [pkgId]: {version, bytes, at, genres, file, channel} }
+  var LS_WORLD_INSTALLED = "yunjing.dlcWorldInstalled"; // { [genre]: {pkgId, version, bytes, at, file, channel} }
+  var LS_REGISTRY = "yunjing.dlcRegistry";          // 上次拉到的 registry 缓存
   var LS_REGISTRY_AT = "yunjing.dlcRegistryAt";
 
-  /* 分发通道：按顺序尝试，第一个成功的胜出。
-   *
-   * 顺序说明（实测得出，别随手换）：
-   *   ① raw.githubusercontent —— 官方源，最权威，对大仓库没有大小限制（文件 <100MB 即可）。
-   *      代价：CDN 缓存更新有延迟，所以文件名带内容哈希时可绕过；本项目用 registry 里的
-   *      版本号做判断。
-   *   ② 本机同源 —— 打本地 HTTP 服务时用（开发/自建部署走这条，零网络依赖）。
-   *   ③ jsDelivr —— 镜像兜底。**但本仓库总体积超过 jsDelivr 的 50MB 限制**，
-   *      实测返回 403（"Package size exceeded the configured limit of 50 MB"），
-   *      所以只能放最后当兜底，不能指望它能用。
+  /* 镜像列表与 update-latest.json 同套（DOC2 §5.1 / DOC3 §3.3） */
+  var MIRRORS = ["https://ghproxy.net/", "https://ghfast.top/"];
+  function rawUrl(file, tag) {
+    return "https://raw.githubusercontent.com/AYun07/yunjing/" + (tag || "main") + "/" + file;
+  }
+
+  /* 通道顺序（实测得出，别随手换）：
+   *   ① 本机同源 —— 随包自带文件，零延迟；弱网/离线时不至于被 raw 超时拖垮启动判定。
+   *   ② ghproxy.net —— 国内直连镜像（update-latest.json 同款）
+   *   ③ ghfast.top  —— 备用镜像
+   *   ④ raw.githubusercontent —— 官方源兜底，无大小限制
+   *   ⑤ jsDelivr —— 末位兜底。本仓库总体积超过 jsDelivr 的 50MB 限制，实测 403，
+   *      保留仅为兼容既有 window.YJ_DLC_CHANNELS 配置，不指望它可用。
+   * 可用 window.YJ_DLC_CHANNELS = ["本机同源", ...] 覆盖通道顺序。
    */
-  /* v7.8.0 · 通道顺序改为「本机同源 → raw.githubusercontent → jsDelivr」。
-   *
-   * 为什么要改（实测踩到的坑）：
-   *   原来 raw 排第一。在无外网/弱网环境里，raw 每次都要走完「超时 → 重试 → 指数退避」
-   *   才轮到本机同源，一次注册表拉取就可能超过 6 秒 —— 而 studio.html 的启动判定
-   *   恰好有 6 秒超时，于是：注册表没拿到 → core 名单为空 → 世界被误判成「不存在」→
-   *   玩家既进不了世界，也看不到引导页（实测表现为页面停在「加载中…」）。
-   *
-   * 同源为什么可以排第一：
-   *   dlc/registry.json 与 dlc/packages/ 都是主体自带的文件，与页面同源、必然可达、
-   *   零延迟。版本更新由 registry 里的 version 字段控制（install 会比对版本，
-   *   一致才复用），不会因为走同源就永远停在旧版本。
-   *   raw 保留在第二位，用于拿 GitHub 上的更新版；jsDelivr 仍是末位兜底
-   *   （实测本仓库超 jsDelivr 50MB 限制，会 403）。 */
   var CHANNELS = [
-    {
-      name: "本机同源",
-      build: function (file) { return file; }
-    },
-    {
-      name: "raw.githubusercontent",
-      build: function (file, tag) {
-        return "https://raw.githubusercontent.com/AYun07/yunjing/" + (tag || "main") + "/" + file;
-      },
-      crossOrigin: "anonymous"
-    },
-    {
-      name: "jsDelivr",
-      build: function (file, tag) {
-        return "https://cdn.jsdelivr.net/gh/AYun07/yunjing@" + (tag || "main") + "/" + file;
-      },
-      crossOrigin: "anonymous"
-    }
+    { name: "本机同源", build: function (file) { return file; } },
+    { name: "ghproxy.net", build: function (file, tag) { return MIRRORS[0] + rawUrl(file, tag); }, crossOrigin: "anonymous" },
+    { name: "ghfast.top", build: function (file, tag) { return MIRRORS[1] + rawUrl(file, tag); }, crossOrigin: "anonymous" },
+    { name: "raw.githubusercontent", build: function (file, tag) { return rawUrl(file, tag); }, crossOrigin: "anonymous" },
+    { name: "jsDelivr", build: function (file, tag) {
+      return "https://cdn.jsdelivr.net/gh/AYun07/yunjing@" + (tag || "main") + "/" + file;
+    }, crossOrigin: "anonymous" }
   ];
 
   function log(...a) { console.log("[dlc]", ...a); }
@@ -93,16 +75,109 @@
 
   function readInstalled() {
     try {
-      var raw = lsGet(LS_INSTALLED, "{}");
-      var obj = JSON.parse(raw);
+      var obj = JSON.parse(lsGet(LS_INSTALLED, "{}"));
       return (obj && typeof obj === "object") ? obj : {};
     } catch (e) { return {}; }
   }
   function writeInstalled(obj) {
     return lsSet(LS_INSTALLED, JSON.stringify(obj || {}));
   }
+  function readWorldInstalled() {
+    try {
+      var obj = JSON.parse(lsGet(LS_WORLD_INSTALLED, "{}"));
+      return (obj && typeof obj === "object") ? obj : {};
+    } catch (e) { return {}; }
+  }
+  function writeWorldInstalled(obj) {
+    return lsSet(LS_WORLD_INSTALLED, JSON.stringify(obj || {}));
+  }
 
-  /* ---------- fetch 封装：多通道 + 指数退避 ---------- */
+  /* ---------- SHA-256 校验（纯 JS 实现，http 非安全上下文 / APK WebView 也可用） ---------- */
+  /* 为什么不直接用 crypto.subtle：它在 http 非安全上下文里是 undefined，
+   * 而云境的本地服务与 APK WebView 常以 http://127.0.0.1 访问；
+   * 强制 SHA-256 校验不能因环境缺 API 而静默跳过。 */
+  var SHA256_K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ];
+  function rotr(x, n) { return ((x >>> n) | (x << (32 - n))) >>> 0; }
+  function utf8Bytes(str) {
+    if (typeof TextEncoder !== "undefined") return Array.prototype.slice.call(new TextEncoder().encode(str));
+    var s = unescape(encodeURIComponent(str)), out = [];
+    for (var i = 0; i < s.length; i++) out.push(s.charCodeAt(i));
+    return out;
+  }
+  function sha256Hex(str) {
+    var bytes = utf8Bytes(String(str));
+    var bitLen = bytes.length * 8;
+    bytes.push(0x80);
+    while ((bytes.length % 64) !== 56) bytes.push(0);
+    var hi = Math.floor(bitLen / 4294967296), lo = bitLen >>> 0;
+    bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255,
+      (lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+    var h = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+      0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    var w = new Array(64);
+    for (var off = 0; off < bytes.length; off += 64) {
+      for (var t = 0; t < 16; t++) {
+        w[t] = ((bytes[off + t * 4] << 24) | (bytes[off + t * 4 + 1] << 16) |
+          (bytes[off + t * 4 + 2] << 8) | bytes[off + t * 4 + 3]) >>> 0;
+      }
+      for (t = 16; t < 64; t++) {
+        var s0 = rotr(w[t - 15], 7) ^ rotr(w[t - 15], 18) ^ (w[t - 15] >>> 3);
+        var s1 = rotr(w[t - 2], 17) ^ rotr(w[t - 2], 19) ^ (w[t - 2] >>> 10);
+        w[t] = (w[t - 16] + s0 + w[t - 7] + s1) >>> 0;
+      }
+      var a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], hh = h[7];
+      for (t = 0; t < 64; t++) {
+        var S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        var ch = (e & f) ^ ((~e) & g);
+        var t1 = (hh + S1 + ch + SHA256_K[t] + w[t]) >>> 0;
+        var S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        var t2 = (S0 + maj) >>> 0;
+        hh = g; g = f; f = e; e = (d + t1) >>> 0;
+        d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      h[0] = (h[0] + a) >>> 0; h[1] = (h[1] + b) >>> 0;
+      h[2] = (h[2] + c) >>> 0; h[3] = (h[3] + d) >>> 0;
+      h[4] = (h[4] + e) >>> 0; h[5] = (h[5] + f) >>> 0;
+      h[6] = (h[6] + g) >>> 0; h[7] = (h[7] + hh) >>> 0;
+    }
+    return h.map(function (x) { return ("00000000" + x.toString(16)).slice(-8); }).join("");
+  }
+  function normalizeSha(s) { return String(s || "").replace(/^sha256:/i, "").trim().toLowerCase(); }
+  function verifySha(text, expected) {
+    var exp = normalizeSha(expected);
+    if (!exp) return true;   // /1 旧注册表无哈希：保持向后兼容，不误拦
+    return sha256Hex(text) === exp;
+  }
+
+  /* ---------- 版本比较（缺失按 appVersion / "1" 兜底） ---------- */
+  function versionOf(v, reg) { return v || (reg && reg.appVersion) || "1"; }
+  function verCompare(a, b) {
+    var pa = String(a || "1").split(".").map(Number);
+    var pb = String(b || "1").split(".").map(Number);
+    var n = Math.max(pa.length, pb.length);
+    for (var i = 0; i < n; i++) {
+      var x = isNaN(pa[i]) ? 0 : pa[i], y = isNaN(pb[i]) ? 0 : pb[i];
+      if (x > y) return 1;
+      if (x < y) return -1;
+    }
+    return 0;
+  }
+
+  /* ---------- 缓存 key（整包与分片互不冲突，DOC3 §4.3） ---------- */
+  function pkgCacheUrl(pkgId) { return "https://yj.local/dlc/" + pkgId + ".js"; }
+  function worldCacheUrl(pkgId, genre) { return "https://yj.local/dlc/" + pkgId + "/" + genre + ".js"; }
+
+  /* ---------- fetch 封装：多通道 + 指数退避 + SHA-256 校验 ---------- */
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
   async function fetchText(url, opts) {
@@ -124,18 +199,15 @@
   }
 
   /**
-   * 按通道依次尝试拉文本，任一通道成功即返回。
+   * 按通道依次尝试拉文本，任一通道成功且 SHA-256 校验通过即返回。
    * @param {string} file   仓库内相对路径，如 dlc/registry.json
-   * @param {object} opts   { timeout, retries, onProgress }
+   * @param {object} opts   { timeout, retries, sha256, onProgress }
    */
   async function fetchViaChannels(file, opts) {
     opts = opts || {};
     var timeout = opts.timeout || 20000;
     var retries = opts.retries == null ? 2 : opts.retries;
     var lastErr = null;
-    /* 通道顺序可覆盖：自建部署 / 本地开发时同源文件就在服务器上，
-     * 让它优先可省掉外网往返（离线或内网环境尤其重要）。
-     * 覆盖方式：window.YJ_DLC_CHANNELS = ["本机同源", ...] */
     var channels = CHANNELS;
     try {
       if (window.YJ_DLC_CHANNELS && window.YJ_DLC_CHANNELS.length) {
@@ -152,10 +224,16 @@
           if (opts.onProgress) opts.onProgress({ channel: ch.name, attempt: attempt, url: url });
           var txt = await fetchText(url, { timeout: timeout });
           if (!txt || txt.length < 8) throw new Error("内容过短");
+          if (opts.sha256 && !verifySha(txt, opts.sha256)) {
+            throw new Error("SHA-256 校验不通过（通道 " + ch.name + "）");
+          }
           return { text: txt, channel: ch.name, url: url };
         } catch (e) {
           lastErr = e;
+          var shaFail = /SHA-256/.test(e && e.message || "");
           warn("通道 " + ch.name + " 第 " + (attempt + 1) + " 次失败：", e && e.message);
+          /* 镜像缓存旧版或内容被篡改时，立刻换下一通道，不浪费重试次数 */
+          if (shaFail) break;
           if (attempt < retries) await sleep(400 * Math.pow(2, attempt));
         }
       }
@@ -194,19 +272,15 @@
 
   /* ---------- 核心：DLCRegistry ---------- */
   var DLCR = {
-    registry: null,        // registry.json 解析结果
+    registry: null,        // registry.json 解析结果（兼容 /1 与 /2）
     registryAt: 0,
-    installed: {},         // { [pkgId]: {version,bytes,at,genres,file} }
+    installed: {},         // 包级 { [pkgId]: {version,bytes,at,genres,file} }
+    worldInstalled: {},    // 世界级 { [genre]: {pkgId,version,bytes,at,file,channel} }
 
     /* 拉取注册表（带本地缓存，失败时用缓存兜底） */
     async loadRegistry(opts) {
       opts = opts || {};
       if (this.registry && !opts.force) return this.registry;
-      var at = Number(lsGet(LS_REGISTRY_AT, 0)) || 0;
-      var age = Date.now() - at;
-      var maxAge = opts.maxAge || 6 * 60 * 60 * 1000;   // 6 小时
-      if (this.registry && age < maxAge) return this.registry;
-
       try {
         var res = await fetchViaChannels("dlc/registry.json", {
           timeout: opts.timeout || 15000,
@@ -218,11 +292,10 @@
         this.registryAt = Date.now();
         lsSet(LS_REGISTRY, res.text);
         lsSet(LS_REGISTRY_AT, String(this.registryAt));
-        log("注册表已更新：", parsed.packages.length, "个包（通道 " + res.channel + "）");
+        log("注册表已更新：", parsed.packages.length, "个包（", parsed.schema || "yj-dlc-registry/1", "，通道 " + res.channel + "）");
         return parsed;
       } catch (e) {
         warn("拉取注册表失败：", e && e.message);
-        // 兜底：用上次缓存的注册表
         var cached = lsGet(LS_REGISTRY, "");
         if (cached) {
           try {
@@ -231,40 +304,143 @@
             return this.registry;
           } catch (e2) { /* 落到下面的空注册表 */ }
         }
-        this.registry = { schema: "yj-dlc-registry/1", packages: [], core: { genres: [] }, offline: true };
+        this.registry = {
+          schema: "yj-dlc-registry/2",
+          appVersion: "0.0.0",
+          mirrors: MIRRORS.slice(),
+          packages: [],
+          core: { genres: [] },
+          offline: true
+        };
         return this.registry;
       }
     },
 
-    /* 已安装列表 */
+    /* ---------- 已安装列表与状态查询（唯一真相：包级 ∪ 世界级） ---------- */
     installedList() {
       this.installed = readInstalled();
+      this.worldInstalled = readWorldInstalled();
       return this.installed;
+    },
+    worldInstalledList() {
+      this.worldInstalled = readWorldInstalled();
+      return this.worldInstalled;
     },
     isInstalled(pkgId) {
       return !!readInstalled()[pkgId];
     },
-    /* 某世界是否已装（DLC 世界可玩的关键判断） */
+    isWorldShardInstalled(genre) {
+      return !!readWorldInstalled()[genre];
+    },
+    /* 某世界是否已装（DLC 世界可玩的关键判断；包级/世界级去重为 1） */
     isWorldInstalled(genre) {
       var inst = readInstalled();
       for (var id in inst) {
         var p = inst[id];
         if (p && p.genres && p.genres.indexOf(genre) >= 0) return true;
       }
-      return false;
+      return !!readWorldInstalled()[genre];
     },
-    /* 已安装包覆盖的全部世界 */
+    /* 已安装包覆盖的全部世界（去重 union） */
     installedGenres() {
       var out = [];
+      var seen = {};
       var inst = readInstalled();
       for (var id in inst) {
         var p = inst[id];
-        if (p && p.genres) out = out.concat(p.genres);
+        if (p && p.genres) p.genres.forEach(function (g) { if (!seen[g]) { seen[g] = 1; out.push(g); } });
       }
+      var wInst = readWorldInstalled();
+      for (var g2 in wInst) { if (!seen[g2]) { seen[g2] = 1; out.push(g2); } }
       return out;
     },
+    /* 世界的来源明细：bundle（整包）/ shard（单世界分片）/ dual（双来源） */
+    worldSources(genre) {
+      var inst = readInstalled();
+      var wInst = readWorldInstalled();
+      var found = this.findWorld(genre);
+      var bundle = null;
+      for (var id in inst) {
+        var p = inst[id];
+        if (p && p.genres && p.genres.indexOf(genre) >= 0) {
+          bundle = { pkgId: id, version: p.version || "1", bytes: p.bytes || 0 };
+          break;
+        }
+      }
+      var shard = wInst[genre] || null;
+      var wVer = found && found.world ? versionOf(found.world.version, this.registry) : null;
+      return {
+        bundle: bundle,
+        shard: shard,
+        installed: !!(bundle || shard),
+        dual: !!(bundle && shard),
+        targetVersion: wVer,
+        highestVersion: bundle || shard
+          ? (verCompare(bundle ? bundle.version : "1", shard ? shard.version : "1") >= 0
+            ? (bundle ? bundle.version : shard.version)
+            : shard.version)
+          : null
+      };
+    },
+    /* 卡片安装状态（DOC1 §3.3）：installed / not-installed / update-available */
+    installStateOf(pkgId) {
+      var inst = readInstalled();
+      var reg = this.registry || {};
+      var pkg = (reg.packages || []).filter(function (p) { return p.id === pkgId; })[0];
+      var cur = inst[pkgId];
+      if (!cur) return "not-installed";
+      if (pkg && pkg.version && verCompare(versionOf(cur.version, reg), versionOf(pkg.version, reg)) < 0) {
+        return "update-available";
+      }
+      return "installed";
+    },
+    /* 卡片更新状态（DOC1 §3.3）：up-to-date / has-update / unknown */
+    updateStateOf(pkgId) {
+      var inst = readInstalled();
+      var reg = this.registry || {};
+      var pkg = (reg.packages || []).filter(function (p) { return p.id === pkgId; })[0];
+      var cur = inst[pkgId];
+      if (!cur || !pkg || !pkg.version) return "unknown";
+      return verCompare(versionOf(cur.version, reg), versionOf(pkg.version, reg)) < 0
+        ? "has-update" : "up-to-date";
+    },
+    /* 单世界粒度状态（包级 ∪ 世界级去重后取高版本） */
+    worldInstallStateOf(genre) {
+      var src = this.worldSources(genre);
+      if (!src.installed) return "not-installed";
+      if (src.targetVersion && src.highestVersion &&
+          verCompare(versionOf(src.highestVersion), versionOf(src.targetVersion)) < 0) {
+        return "update-available";
+      }
+      return "installed";
+    },
+    worldUpdateStateOf(genre) {
+      var src = this.worldSources(genre);
+      if (!src.installed || !src.targetVersion || !src.highestVersion) return "unknown";
+      return verCompare(versionOf(src.highestVersion), versionOf(src.targetVersion)) < 0
+        ? "has-update" : "up-to-date";
+    },
 
-    /* 下载并安装一个包 */
+    /* 在注册表里定位某世界属于哪个包、有无独立分片 */
+    findWorld(genre) {
+      var reg = this.registry || { packages: [] };
+      for (var i = 0; i < (reg.packages || []).length; i++) {
+        var pkg = reg.packages[i];
+        var worlds = pkg.worlds || [];
+        for (var j = 0; j < worlds.length; j++) {
+          if (worlds[j].g === genre) {
+            return { pkg: pkg, world: worlds[j], shardFile: worlds[j].file || null };
+          }
+        }
+        /* /1 旧包可能只有 genres 没有 worlds 明细 */
+        if ((pkg.genres || []).indexOf(genre) >= 0) {
+          return { pkg: pkg, world: { g: genre }, shardFile: null };
+        }
+      }
+      return null;
+    },
+
+    /* ---------- 下载并安装一个整包 ---------- */
     async install(pkgId, opts) {
       opts = opts || {};
       var reg = await this.loadRegistry({ onProgress: opts.onProgress });
@@ -272,23 +448,26 @@
       if (!pkg) throw new Error("注册表里没有这个包：" + pkgId);
 
       var file = pkg.file;
-      var cacheUrl = "https://yj.local/dlc/" + pkgId + ".js";
+      var cacheUrl = pkgCacheUrl(pkgId);
+      var pkgVer = versionOf(pkg.version, reg);
 
       // 已装且版本一致 → 跳过下载，直接注入
       var inst = readInstalled();
       var cur = inst[pkgId];
-      if (cur && cur.version === pkg.version && !opts.force) {
+      if (cur && versionOf(cur.version, reg) === pkgVer && !opts.force) {
         var cached = await cacheGet(cacheUrl);
-        if (cached) {
+        if (cached && verifySha(cached, pkg.sha256)) {
           log("包已安装且版本一致，直接注入：", pkgId);
           if (opts.onProgress) opts.onProgress({ stage: "inject", pkg: pkg });
           this.inject(cached);
+          await this.reconcileWorldUpgrades(pkg, opts);
           return { pkg: pkg, reused: true };
         }
       }
 
       if (opts.onProgress) opts.onProgress({ stage: "download", pkg: pkg, bytes: pkg.bytes });
       var res = await fetchViaChannels(file, {
+        sha256: pkg.sha256,
         timeout: opts.timeout || 60000,
         retries: opts.retries,
         onProgress: opts.onProgress
@@ -304,7 +483,7 @@
 
       inst = readInstalled();
       inst[pkgId] = {
-        version: pkg.version || reg.appVersion || "1",
+        version: pkgVer,
         bytes: code.length,
         at: Date.now(),
         genres: pkg.genres || [],
@@ -312,8 +491,126 @@
         channel: res.channel
       };
       writeInstalled(inst);
-      log("已安装：", pkgId, "（", pkg.genres.length, "个世界，", (code.length / 1024).toFixed(0), "KB）");
-      return { pkg: pkg, reused: false, bytes: code.length };
+      /* 升级规则（DOC3 §4.3）：若已装的单世界分片版本高于本整包，重新注入高版本分片 */
+      await this.reconcileWorldUpgrades(pkg, opts);
+      log("已安装：", pkgId, "（", (pkg.genres || []).length, "个世界，", (code.length / 1024).toFixed(0), "KB）");
+      return { pkg: pkg, reused: false, bytes: code.length, channel: res.channel };
+    },
+
+    /* 整包装完后，按「取高版本」把高于整包版本的单世界分片重新注入（DOC3 §4.3）。
+     * 注意比较基准是**刚装的整包版本**，不是注册表里的 world.version —— 否则
+     * 「先单下 7.8.9 分片、后装 7.8.8 整包」时两者相等会被误跳过，导致旧整包覆盖新分片。 */
+    async reconcileWorldUpgrades(pkg, opts) {
+      var reg = this.registry || {};
+      var pkgVer = versionOf(pkg.version, reg);
+      var wInst = readWorldInstalled();
+      var upgraded = [];
+      for (var i = 0; i < (pkg.worlds || []).length; i++) {
+        var w = pkg.worlds[i];
+        var rec = wInst[w.g];
+        if (!rec || !w.file) continue;
+        var recVer = versionOf(rec.version, reg);
+        var targetVer = versionOf(w.version, reg);
+        if (verCompare(recVer, pkgVer) <= 0 && verCompare(targetVer, pkgVer) <= 0) continue;
+        var url = worldCacheUrl(rec.pkgId || pkg.id, w.g);
+        try {
+          var code = await cacheGet(url);
+          if (!code || !verifySha(code, w.sha256) || verCompare(recVer, targetVer) < 0) {
+            var res = await fetchViaChannels(w.file, {
+              sha256: w.sha256,
+              timeout: opts.timeout || 60000,
+              onProgress: opts.onProgress
+            });
+            code = res.text;
+            await cachePut(url, code);
+            wInst = readWorldInstalled();
+            if (wInst[w.g]) {
+              wInst[w.g] = Object.assign({}, wInst[w.g], {
+                version: targetVer, bytes: code.length, at: Date.now(),
+                file: w.file, channel: res.channel
+              });
+              writeWorldInstalled(wInst);
+            }
+          }
+          this.inject(code);
+          upgraded.push(w.g);
+        } catch (e) { warn("高版本分片注入失败：", w.g, e && e.message); }
+      }
+      if (upgraded.length) log("按高版本重新注入世界分片：", upgraded.join(", "));
+      return upgraded;
+    },
+
+    /* ---------- 下载并安装单个世界（方案 B；无分片时退回方案 A 整包兜底） ---------- */
+    async installWorld(genre, opts) {
+      opts = opts || {};
+      var reg = await this.loadRegistry({ onProgress: opts.onProgress });
+      var found = this.findWorld(genre);
+      if (!found) throw new Error("注册表里没有这个世界：" + genre);
+      var pkg = found.pkg, world = found.world;
+      var wVer = versionOf(world.version, reg);
+      var inst = readInstalled();
+      var wInst = readWorldInstalled();
+      var curW = wInst[genre];
+      var curP = inst[pkg.id];
+
+      /* 升级规则（DOC3 §4.3）：整包版本不低于分片版本时，世界已随整包可用，不重复下载 */
+      if (curP && verCompare(versionOf(curP.version, reg), wVer) >= 0 && !opts.force) {
+        return { world: world, pkg: pkg, reused: true, source: "bundle", fallback: false };
+      }
+      /* 单世界分片已装且版本一致 → 校验缓存后直接注入 */
+      if (curW && versionOf(curW.version, reg) === wVer && !opts.force) {
+        var cachedUrl = worldCacheUrl(curW.pkgId || pkg.id, genre);
+        var cached = await cacheGet(cachedUrl);
+        if (cached && verifySha(cached, world.sha256)) {
+          if (opts.onProgress) opts.onProgress({ stage: "inject", pkg: pkg, world: world });
+          this.inject(cached);
+          return { world: world, pkg: pkg, reused: true, source: "shard", fallback: false };
+        }
+      }
+
+      /* 方案 A 兜底：/1 旧注册表或该世界尚无独立分片 → 下载整包 */
+      if (!found.shardFile) {
+        if (opts.allowBundleFallback === false) throw new Error("该世界暂无独立分片");
+        var r = await this.install(pkg.id, opts);
+        return {
+          world: world, pkg: pkg, reused: r.reused, fallback: true,
+          source: "bundle", bytes: r.bytes
+        };
+      }
+
+      /* 方案 B：下载单世界独立分片（自带 config+KB+CSS，真省流量） */
+      var cacheUrl = worldCacheUrl(pkg.id, genre);
+      if (opts.onProgress) opts.onProgress({ stage: "download", pkg: pkg, world: world, bytes: world.bytes });
+      var res = await fetchViaChannels(found.shardFile, {
+        sha256: world.sha256,
+        timeout: opts.timeout || 60000,
+        retries: opts.retries,
+        onProgress: opts.onProgress
+      });
+      var code = res.text;
+      if (!code || code.length < 64) throw new Error("世界分片内容异常（过短）");
+
+      if (opts.onProgress) opts.onProgress({ stage: "store", pkg: pkg, world: world, bytes: code.length });
+      await cachePut(cacheUrl, code);
+
+      if (opts.onProgress) opts.onProgress({ stage: "inject", pkg: pkg, world: world });
+      this.inject(code);
+
+      wInst = readWorldInstalled();
+      wInst[genre] = {
+        pkgId: pkg.id,
+        version: wVer,
+        bytes: code.length,
+        at: Date.now(),
+        file: found.shardFile,
+        channel: res.channel
+      };
+      writeWorldInstalled(wInst);
+      log("已安装单世界：", genre, "（", (code.length / 1024).toFixed(0), "KB，通道 " + res.channel + "）");
+      return {
+        world: world, pkg: pkg, reused: false, fallback: false,
+        bytes: code.length, channel: res.channel
+      };
     },
 
     /* 注入包代码到当前页面 */
@@ -331,7 +628,7 @@
       }
     },
 
-    /* 启动时注入所有已装包（离线也能用） */
+    /* 启动时注入所有已装包（离线也能用）；先整包、再高版本分片 */
     async restoreInstalled(opts) {
       opts = opts || {};
       var inst = readInstalled();
@@ -340,8 +637,7 @@
       for (var i = 0; i < ids.length; i++) {
         var id = ids[i];
         try {
-          var cacheUrl = "https://yj.local/dlc/" + id + ".js";
-          var code = await cacheGet(cacheUrl);
+          var code = await cacheGet(pkgCacheUrl(id));
           if (!code) { warn("已装包在缓存中缺失：", id); continue; }
           this.inject(code);
           ok.push(id);
@@ -349,39 +645,65 @@
           warn("恢复已装包失败：", id, e && e.message);
         }
       }
+      /* 世界级分片：仅在其版本高于整包（或整包未装）时注入，避免装了旧分片反而降版本 */
+      var wInst = readWorldInstalled();
+      var wOk = [];
+      for (var g in wInst) {
+        var rec = wInst[g];
+        try {
+          var code2 = await cacheGet(worldCacheUrl(rec.pkgId, g));
+          if (!code2) { warn("已装世界分片在缓存中缺失：", g); continue; }
+          var src = this.worldSources(g);
+          if (src.bundle && verCompare(versionOf(rec.version), versionOf(src.bundle.version)) <= 0) continue;
+          if (!verifySha(code2, (this.findWorld(g) || {}).world && this.findWorld(g).world.sha256)) continue;
+          this.inject(code2);
+          wOk.push(g);
+        } catch (e2) { warn("恢复已装世界分片失败：", g, e2 && e2.message); }
+      }
       if (ok.length) log("已恢复已装 DLC：", ok.join(", "));
-      return ok;
+      if (wOk.length) log("已恢复单世界分片：", wOk.join(", "));
+      return ok.concat(wOk);
     },
 
-    /* 卸载：删缓存 + 移索引（已注入的脚本无法撤销，提示需刷新页面） */
+    /* 卸载整包：删包级缓存 + 移包级索引。
+     * 注意（DOC3 §4.3）：保留 yunjing.dlcWorldInstalled —— 卸载整包不误删单独装的世界。 */
     async uninstall(pkgId) {
-      var cacheUrl = "https://yj.local/dlc/" + pkgId + ".js";
-      try { await cacheDelete(cacheUrl); } catch (e) { warn("删缓存失败：", e && e.message); }
+      try { await cacheDelete(pkgCacheUrl(pkgId)); } catch (e) { warn("删缓存失败：", e && e.message); }
       var inst = readInstalled();
+      var prev = inst[pkgId] || {};
       delete inst[pkgId];
       writeInstalled(inst);
+      var preservedWorlds = ((prev.genres || []).filter(function (g) { return !!readWorldInstalled()[g]; }));
       log("已卸载：", pkgId, "（刷新页面后完全生效）");
-      return true;
+      return { pkgId: pkgId, preservedWorlds: preservedWorlds };
+    },
+
+    /* 卸载单世界：删分片缓存 + 移世界级索引；若整包仍含该世界，世界仍可玩 */
+    async uninstallWorld(genre) {
+      var wInst = readWorldInstalled();
+      var rec = wInst[genre];
+      if (!rec) return { removed: false, stillFromBundle: this.isWorldInstalled(genre) };
+      try { await cacheDelete(worldCacheUrl(rec.pkgId, genre)); } catch (e) { warn("删分片缓存失败：", e && e.message); }
+      delete wInst[genre];
+      writeWorldInstalled(wInst);
+      var stillFromBundle = this.isWorldInstalled(genre);
+      log("已卸载单世界：", genre, stillFromBundle ? "（仍随整包安装）" : "");
+      return { removed: true, stillFromBundle: stillFromBundle, pkgId: rec.pkgId };
     },
 
     /* 某世界属于哪个包 */
     packageOfGenre(genre) {
-      var reg = this.registry || { packages: [] };
-      for (var i = 0; i < (reg.packages || []).length; i++) {
-        var p = reg.packages[i];
-        if ((p.genres || []).indexOf(genre) >= 0) return p;
-      }
-      return null;
+      var found = this.findWorld(genre);
+      return found ? found.pkg : null;
     },
 
     /* 主体世界的兜底名单：registry 还没拉到时用（离线首启）。
-     * free 必须在里面 —— 它是 studio 的默认 genre 与无效 genre 的重定向目标。 */
-    /* v7.8.x 扩展包机制调整：主体名单 = 非原著开放世界 + 云境原创网游。
-     * 遮天（shrouding，辰东原著）移出，寰宇纪元（wangyou，原创）并入。
-     * 克苏鲁（cthulhu）绑定洛夫克拉夫特传统（已有 IP）→ 移出主体进 canon-04（诡秘无限）。 */
+     * free 必须在里面 —— 它是 studio 的默认 genre 与无效 genre 的重定向目标。
+     * v7.8.x 扩展包机制调整：主体名单 = 非原著开放世界 + 云境原创网游。
+     * 克苏鲁（cthulhu）绑定洛夫克拉夫特传统（已有 IP）→ 移出主体进 canon-04。 */
     CORE_FALLBACK: ["free", "earth", "scifi", "wuxia", "freeworld", "wangyou"],
 
-    /* 已装世界 + 主体世界的完整列表（供 studio 的 validGenres 使用） */
+    /* 已装世界 + 主体世界的完整列表（供 studio 的 validGenres 使用，去重 union） */
     availableGenres() {
       var reg = this.registry;
       var core = (reg && reg.core && reg.core.genres && reg.core.genres.length)
@@ -408,10 +730,18 @@
   window.yjDLC = {
     install: function (id, opts) { return DLCR.install(id, opts); },
     uninstall: function (id) { return DLCR.uninstall(id); },
+    installWorld: function (g, opts) { return DLCR.installWorld(g, opts); },
+    uninstallWorld: function (g) { return DLCR.uninstallWorld(g); },
+    worldSources: function (g) { return DLCR.worldSources(g); },
     restore: function (opts) { return DLCR.restoreInstalled(opts); },
     loadRegistry: function (opts) { return DLCR.loadRegistry(opts); },
     isInstalled: function (id) { return DLCR.isInstalled(id); },
     isWorldInstalled: function (g) { return DLCR.isWorldInstalled(g); },
-    availableGenres: function () { return DLCR.availableGenres(); }
+    installStateOf: function (id) { return DLCR.installStateOf(id); },
+    updateStateOf: function (id) { return DLCR.updateStateOf(id); },
+    worldInstallStateOf: function (g) { return DLCR.worldInstallStateOf(g); },
+    worldUpdateStateOf: function (g) { return DLCR.worldUpdateStateOf(g); },
+    availableGenres: function () { return DLCR.availableGenres(); },
+    verifySha: verifySha
   };
 })();

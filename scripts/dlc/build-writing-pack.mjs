@@ -16,6 +16,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -117,13 +118,17 @@ fs.writeFileSync(path.join(OUT, `${PACK_ID}.js`), code, "utf8");
 /* 写注册表条目 */
 const reg = JSON.parse(fs.readFileSync(REGISTRY, "utf8"));
 reg.packages = reg.packages.filter((p) => p.id !== PACK_ID);
+/* registry/2 字段：version / sha256 / granularity，防止重跑本脚本抹掉整包哈希与版本 */
 reg.packages.push({
   id: PACK_ID,
   name: "写作扩展包 · 长篇创作与原创设计",
   desc: "写小说用的创作室：长篇草稿与章节导航、创作周报、人物设定台、原创设计工坊（自设势力/人物/道具/技能）",
+  version: reg.appVersion,
+  sha256: "sha256:" + crypto.createHash("sha256").update(Buffer.from(code, "utf8")).digest("hex"),
   bytes,
   file: `dlc/packages/${PACK_ID}.js`,
   kind: "writing",
+  granularity: "bundle",
   genres: [],
   modules: fileList,
   worlds: [],

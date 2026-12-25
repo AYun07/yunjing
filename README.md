@@ -95,15 +95,24 @@ dlc/packages/*.js      ← 包体本体
 - 仓库：[github.com/AYun07/yunjing](https://github.com/AYun07/yunjing)
 - 清单直链：`https://raw.githubusercontent.com/AYun07/yunjing/main/dlc/registry.json`
 
-### 三通道依次回退
+### 多通道镜像与校验
 
 | 顺序 | 通道 | 说明 |
 |---|---|---|
 | 1 | **本机同源** | 主体自带的 `dlc/` 目录，与页面同源、必然可达、零延迟 |
-| 2 | **raw.githubusercontent** | 拿 GitHub 上的更新版 |
-| 3 | **jsDelivr** | 末位兜底（本仓库体积已超 jsDelivr 的 50MB 限制，可能返回 403） |
+| 2 | **ghproxy.net** | 国内直连镜像（与 `update-latest.json` 同套） |
+| 3 | **ghfast.top** | 备用镜像 |
+| 4 | **raw.githubusercontent** | 官方源兜底，无大小限制 |
+| 5 | **jsDelivr** | 末位兜底（本仓库体积已超 jsDelivr 的 50MB 限制，可能返回 403） |
 
-本机同源排第一是有原因的：在无外网或弱网的环境里，若先走 raw，每次都要等完「超时 → 重试 → 指数退避」才轮得到同源，一次拉取就能拖垮启动判定。版本更新由清单里的 `version` 字段控制（装包时会比对版本，一致才复用缓存），所以走同源不会卡在旧版本。
+本机同源排第一是有原因的：在无外网或弱网的环境里，若先走 raw，每次都要等完「超时 → 重试 → 指数退避」才轮得到同源，一次拉取就能拖垮启动判定。版本更新由清单里的 `version` 字段控制（装包时会比对版本，一致才复用缓存），所以走同源不会卡在旧版本。下载后**强制 SHA-256 校验**（对齐 `update-latest.json`），镜像缓存旧版或内容被篡改时立刻换下一通道；不承诺真断点续传，以多通道重试 + 校验保证可靠。
+
+### 按大类下载全部与单世界单独下载
+
+注册表已升级为 `yj-dlc-registry/2`（读取层兼容 `/1`）：每个世界除了整包，还额外产出一份自带 config + 知识库 + CSS 的独立 JS 分片 `dlc/packages/<包id>/<世界>.js`，记录 `version / bytes / sha256`。扩展包面板里：
+
+- 大类卡片「同人世界」「DLC / 扩展包」可一键**下载全部**未安装内容，按体积降序逐个安装，显示 `已装 i/N`、当前包名与成功/失败数，单失败不中断且可「重试失败项」。
+- 展开包卡片里的「单世界列表」，可**单独下载某一个世界**（优先独立分片，真省流量）；尚无分片的旧包会提示后退回整包安装。已装世界显示「已安装」徽标，可卸载独立分片；整包与分片混装时按高版本取准、卸载整包不误删单独装的世界。
 
 ### 未装的世界会看到什么
 
@@ -119,6 +128,21 @@ dlc/packages/*.js      ← 包体本体
 | `split-atlas-supplement.mjs` | 把舆图补录数据按世界拆成单文件 |
 | `build-dlc.mjs` | 把每个世界打成自包含单文件包，生成 `dlc/registry.json` |
 | `build-writing-pack.mjs` | 把写小说功能打成独立包 |
+
+### 万象工坊：对外内容统一入口
+
+`workshop.html` 是内容分发的统一入口，把散落的官方包、插件与玩家分享收进一个页面：
+
+| 一级分类 | 内容与数据来源 | 能力 |
+|---|---|---|
+| ① 同人世界 | `dlc/registry.json` 中 `canon-*` 包（32 界） | 按大类「下载全部」、单世界「单独下载」独立分片 |
+| ② DLC / 扩展包 | 其余官方包（free-01、writing-suite） | 下载安装 / 卸载、按大类批量 |
+| ③ 插件 | `PluginRuntime` 已发现插件 | 查看 7 个扩展点、能力声明与启停（只放通过运行时校验的插件） |
+| ④ 玩家分享 | `community/works/catalog.json` + `工坊/index.json` | 地图 / 存档 / 角色 / 世界书 / 预设 / 正则 / 辅助器 7 个二级类，一键下载安装、发布作品包 |
+
+- **入口归一**：大厅工具条点「🧭 万象工坊」，未装世界引导也直达「万象工坊 → 同人世界」；原「造物·万象工坊」已改名**造物中枢**（`xiaoyun.html`），负责造物工坊 / 文件桥 / 插件运行时 / 研发中枢。旧 `?goto=dlc` 与 `?goto=workshop` 深链前端重定向到本页对应 Tab（`?tab=worlds|dlc|plugins|share` 或二级 kind）。
+- **单一写入点**：玩家作品实体只写 `community/works/`，`工坊/玩家分享/` 仅作分类索引，总清单由 `scripts/build-workshop-index.mjs` 归并生成；有 token 走 `publishWork` 直推，无 token（含手机/APK）走「导出作品包」+ GitHub PR，两条路径结果一致。
+- **边界**：万象工坊只分发内容，不是第六种安装方式；下载浏览无需 token，发布需玩家自己的 token；零后端、不承诺断点续传，以多通道镜像 + SHA-256 校验与失败重试保证可靠。
 
 ---
 
@@ -229,26 +253,31 @@ dlc/packages/*.js      ← 包体本体
 
 ```text
 云境/
-├── index.html / opening.html / studio.html / settings.html / xiaoyun.html   五张主页面
+├── index.html / opening.html / studio.html / settings.html / xiaoyun.html / workshop.html   六张主页面
+│   （xiaoyun.html = 造物中枢；workshop.html = 万象工坊内容分发大页面）
 ├── sw.js / manifest.webmanifest / content-manifest.json   PWA、离线缓存、内容更新清单
+├── 工坊/                  GitHub 公共内容分类目录（同人世界/DLC/插件/玩家分享 + index.json 总清单）
+│   └── 玩家分享/              7 个二级分类导航；作品实体在 community/works/，本目录仅作索引
 ├── dlc/
-│   ├── registry.json          扩展包清单（客户端拉这个）
-│   ├── packages/              扩展包本体（10 个自包含 .js）
+│   ├── registry.json          扩展包清单 yj-dlc-registry/2（含 version/sha256/单世界分片信息）
+│   ├── packages/              整包本体（10 个自包含 .js）+ <包id>/<世界>.js 单世界分片（33 个）
 │   └── src/                   扩展包的构建源（不进安装包、不进内容清单）
 ├── js/                引擎与功能（370+ 文件：状态/舆图/世界书/数值/记忆/插件运行时等）
 │   ├── dlc-registry.js         扩展包注册表：拉取/安装/注入/恢复/卸载
-│   ├── dlc-content-ui.js       扩展包管理面板
+│   ├── dlc-content-ui.js       扩展包管理面板 + UI.shared 公共渲染/批量函数
+│   ├── workshop-ui.js          万象工坊大页面控制器
 │   ├── writing-suite-loader.js 写作扩展包加载器
 │   └── atlas-supplement/       舆图补录数据（按世界分文件）
 ├── configs/           主体 7 个内置世界的配置文件
-├── css/               主题与各功能样式（含移动端触控补丁）
+├── css/               主题与各功能样式（含 workshop.css 万象工坊、移动端触控补丁）
 ├── assets/            字体、图标、封面、地图与视频（大媒体走 CDN 外置）
 ├── plugin/yunjing-skill/   智能体插件 SKILL
 ├── community/works/   二创作品目录（每件一带时间戳的子目录）
 ├── client/electron/   Windows 桌面壳（electron-builder + NSIS 安装器脚本）
 ├── client/capacitor-app/   Android 套壳（Capacitor）
 ├── scripts/           版本同步 / 清单生成 / 打包 / 校验脚本
-│   └── dlc/                扩展包构建脚本（切分/打包/清单）
+│   ├── build-workshop-index.mjs   归并 registry + catalog 生成 工坊/index.json
+│   └── dlc/                扩展包构建脚本（切分/整包与单世界分片/清单）
 ├── test/ yunjing-test/    校验器与回归探针
 ├── README.md / QUICKSTART.txt / CODE-MAP.md / CREDITS.md    使用与导航文档
 ├── DECISIONS.md / VERSIONS.md / HANDOFF.md    技术决定 / 逐版沿革 / 交接说明

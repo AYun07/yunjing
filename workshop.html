@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!-- 唯一启动界面守卫：带 ?goto=workshop / ?tab= 深链与同源跳转均放行 -->
+<script src="js/entry-guard.js?v=7.8.8"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12101c">
+<title>云境 v7.8.8 · 万象工坊</title>
+<link rel="icon" href="assets/yj-favicon.ico">
+<link rel="stylesheet" href="css/workshop.css?v=7.8.8">
+<link rel="stylesheet" href="css/desktop-shell.css?v=7.8.8">
+<script src="js/desktop-shell.js?v=7.8.8"></script>
+<script src="js/mobile-back-button.js?v=7.8.8"></script>
+</head>
+<body>
+<div class="wj-wrap">
+  <div class="wj-head">
+    <a class="wj-back" href="opening.html">‹ 返回开场</a>
+    <div class="wj-titlebox">
+      <h1>万象工坊</h1>
+      <p>同人世界 · DLC 扩展包 · 插件 · 玩家分享——一个入口浏览、下载与发布云境的对外内容。</p>
+      <div class="wj-boundary">工坊是<b>内容分发</b>，不是「安装方式」：云境仍然只有源码包 / PC / 安卓 / iOS / 网页五种下载安装使用方式。零后端，内容存放在本项目 GitHub 公共仓库，浏览下载无需 token，发布需玩家自己的 token。</div>
+    </div>
+  </div>
+
+  <div class="wj-tabs" id="wjTabs" role="tablist" aria-label="万象工坊一级分类">
+    <button type="button" class="wj-tab" data-tab="worlds" role="tab">① 同人世界</button>
+    <button type="button" class="wj-tab" data-tab="dlc" role="tab">② DLC / 扩展包</button>
+    <button type="button" class="wj-tab" data-tab="plugins" role="tab">③ 插件</button>
+    <button type="button" class="wj-tab" data-tab="share" role="tab">④ 玩家分享</button>
+  </div>
+  <div class="wj-subtabs" id="wjSubTabs" style="display:none" aria-label="玩家分享二级分类"></div>
+
+  <div id="wjContent"></div>
+  <div class="wj-status" id="wjStatus">正在载入内容清单…</div>
+</div>
+
+<!-- 玩家分享发布弹窗（DOC1 §5.2） -->
+<div class="wj-modal" id="wjPublishModal">
+  <div class="wj-modal-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
+      <h2 style="margin:0">＋ 发布我的作品</h2>
+      <button type="button" class="wj-btn" id="wjPubClose">关闭</button>
+    </div>
+    <div class="wj-field">
+      <label for="wjPubKind">二级分类（决定 kind 与校验规则）</label>
+      <select id="wjPubKind">
+        <option value="map">地图 · map</option>
+        <option value="save">存档 · save（默认剔除密钥）</option>
+        <option value="character">角色 · character</option>
+        <option value="worldbook">世界书 · worldbook</option>
+        <option value="preset">预设 · preset</option>
+        <option value="regex">正则 · regex</option>
+        <option value="assistant" selected>辅助器 · assistant（单文件 HTML 工具）</option>
+      </select>
+    </div>
+    <div class="wj-field">
+      <label for="wjPubFile">选择文件（手机/APK 走文件选择器；建议 &lt;20MB）</label>
+      <div class="wj-drop" id="wjPubDrop">
+        <div style="font-size:22px;margin-bottom:4px">📁</div>
+        <div id="wjPubFileName" style="font-size:12.5px">点击选择文件，或拖入此处</div>
+        <input type="file" id="wjPubFile" accept=".json,.html,.txt,.md,.js,.css,.zip" style="display:none">
+      </div>
+    </div>
+    <div class="wj-field">
+      <label for="wjPubTitle">作品名</label>
+      <input id="wjPubTitle" placeholder="一句话名字">
+    </div>
+    <div class="wj-field">
+      <label for="wjPubAuthor">署名</label>
+      <input id="wjPubAuthor" placeholder="你的 GitHub 用户名或笔名">
+    </div>
+    <div class="wj-field">
+      <label for="wjPubSummary">一句话简介</label>
+      <textarea id="wjPubSummary" placeholder="特点、用法、注意事项"></textarea>
+    </div>
+    <div class="wj-field">
+      <label for="wjPubToken">GitHub token（可选；仅存本机，永不入包）</label>
+      <input id="wjPubToken" type="password" placeholder="fine-grained 勾 Contents 读+写，或 classic public_repo">
+    </div>
+    <div class="wj-actions">
+      <button type="button" class="wj-btn primary" id="wjPubSubmit">上传到 GitHub</button>
+      <button type="button" class="wj-btn purple" id="wjPubExport">导出作品包（无 token 手动 PR）</button>
+    </div>
+    <div class="wj-log" id="wjPubLog"></div>
+  </div>
+</div>
+
+<div class="wj-toast" id="wjToast"></div>
+
+<script src="js/dlc-registry.js?v=7.8.8"></script>
+<script src="js/dlc-content-ui.js?v=7.8.8"></script>
+<script src="js/github-client.js?v=7.8.8"></script>
+<script src="js/plugin-runtime.js?v=7.8.8"></script>
+<script src="js/workshop-ui.js?v=7.8.8"></script>
+</body>
+</html>

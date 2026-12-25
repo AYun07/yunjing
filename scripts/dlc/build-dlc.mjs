@@ -15,6 +15,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -62,6 +63,16 @@ const CORE_GENRES = [
 ];
 
 function log(...a) { console.log(...a); }
+
+/* ---------- 内容哈希（对齐 update-latest.json 的 digest: sha256:... 口径） ---------- */
+function sha256Hex(code) {
+  return crypto.createHash("sha256").update(Buffer.from(String(code), "utf8")).digest("hex");
+}
+function sha256Of(code) { return "sha256:" + sha256Hex(code); }
+function appVersion() {
+  try { return JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version; }
+  catch (e) { return "0.0.0"; }
+}
 
 /* 包 id 必须是稳定的 ASCII 短标识：URL 里要直接拼路径，中文会被各层编码得不一致。
  * 规则：<分类key>-<组序号>，如 canon-01。分类 key 取 world-catalog 的稳定英文 key，
@@ -207,18 +218,45 @@ function main() {
     groups.get(key).genres.push(g);
   }
 
+  /* v7.8.9 · 方案 B 单世界分片（DOC3）：
+   * 每个世界额外构建一份「自带 config+KB+CSS+meta」的独立自包含 JS，
+   * 落到 dlc/packages/<pkgId>/<genre>.js，并把 file/bytes/sha256/version
+   * 写进 registry/2 的 worlds[]。整包产物 <pkgId>.js 原样保留，兼容 /1 客户端。
+   * 分片与整包共用同一套打包模板与 __YJ_DLC__ 去重运行时，混装不会重复挂 CSS/KB。 */
+  const VER = appVersion();
   const entries = [];
+  let shardCount = 0;
+  let shardBytes = 0;
   for (const [key, grp] of groups) {
     const id = makeId(grp.catKey, grp.gi);
     const pkg = buildPackage(id, meta, grp.genres);
+    const worlds = grp.genres.map((g) => {
+      const shard = buildPackage(`${id}/${g}`, meta, [g]);
+      shardCount++;
+      shardBytes += shard.bytes;
+      return {
+        g,
+        n: meta.get(g).n,
+        d: meta.get(g).d,
+        y: meta.get(g).y,
+        h: meta.get(g).h,
+        version: VER,
+        file: `dlc/packages/${id}/${g}.js`,
+        bytes: shard.bytes,
+        sha256: sha256Of(shard.code),
+        code: shard.code,
+      };
+    });
     entries.push({
       id,
       name: `${grp.cat} · ${grp.group}`,
       desc: `包含 ${grp.genres.length} 个世界：${grp.genres.map((g) => meta.get(g).n).join("、")}`,
       genres: grp.genres,
-      worlds: grp.genres.map((g) => ({ g, n: meta.get(g).n, d: meta.get(g).d, y: meta.get(g).y, h: meta.get(g).h })),
+      worlds,
       files: pkg.fileList,
       bytes: pkg.bytes,
+      sha256: sha256Of(pkg.code),
+      version: VER,
       code: pkg.code,
     });
   }
@@ -231,6 +269,7 @@ function main() {
   }
   const total = entries.reduce((s, e) => s + e.bytes, 0);
   log(`\nDLC 总计 ${(total / 1024 / 1024).toFixed(2)} MB`);
+  log(`单世界分片 ${shardCount} 个 · 合计 ${(shardBytes / 1024 / 1024).toFixed(2)} MB（各自独立下载，真省流量）`);
   const coreBytes = CORE_GENRES.reduce((s, g) => s + worldSources(g).reduce((x, p) => x + Buffer.byteLength(p.code, "utf8"), 0), 0);
   log(`主体世界内容 ${(coreBytes / 1024).toFixed(0)} KB（${CORE_GENRES.length} 个）`);
 
@@ -243,7 +282,7 @@ function main() {
     const dlcSet = new Set(dlcGenres);
     const missing = CORE_GENRES.filter((g) => !dlcSet.has(g) && !coreSet.has(g));
     if (missing.length) throw new Error("分类丢失: " + missing.join(","));
-    log("校验通过：主体/DLC 无重叠，39 世界全覆盖。");
+    log(`校验通过：主体/DLC 无重叠，${allGenres.length} 世界全覆盖，${shardCount} 个单世界分片语法合法。`);
     return;
   }
 
@@ -257,12 +296,22 @@ function main() {
   // build-writing-pack」的正常顺序跑，写作包每次都会被误删，得再补跑一次。
   // 现在只清理本脚本负责的世界包前缀，其它脚本的产物一律保留。
   const keep = new Set(entries.map((e) => `${e.id}.js`));
+  const keepDirs = new Set(entries.map((e) => e.id));
   for (const f of fs.readdirSync(OUT_DIR)) {
+    const abs = path.join(OUT_DIR, f);
+    if (fs.statSync(abs).isDirectory()) {
+      // 只清理本脚本负责的世界分片目录，不动其它脚本产物
+      if (/^(canon|free|wangyou)-/.test(f) && !keepDirs.has(f)) {
+        fs.rmSync(abs, { recursive: true, force: true });
+        log(`  - 清理旧分片目录 ${f}/`);
+      }
+      continue;
+    }
     if (!f.endsWith(".js")) continue;
     if (keep.has(f)) continue;
     // 非世界包 = 不带 canon-/free-/wangyou- 这类世界分组前缀的，由其它脚本产出
     if (/^(canon|free|wangyou)-/.test(f)) {
-      fs.unlinkSync(path.join(OUT_DIR, f));
+      fs.unlinkSync(abs);
       log(`  - 清理旧世界包 ${f}`);
     } else {
       log(`  - 保留其它脚本产出的包 ${f}`);
@@ -270,6 +319,18 @@ function main() {
   }
   for (const e of entries) {
     fs.writeFileSync(path.join(OUT_DIR, `${e.id}.js`), e.code, "utf8");
+    const shardDir = path.join(OUT_DIR, e.id);
+    fs.mkdirSync(shardDir, { recursive: true });
+    const keepShards = new Set(e.worlds.map((w) => `${w.g}.js`));
+    for (const old of fs.readdirSync(shardDir)) {
+      if (old.endsWith(".js") && !keepShards.has(old)) {
+        fs.unlinkSync(path.join(shardDir, old));
+        log(`  - 清理旧分片 ${e.id}/${old}`);
+      }
+    }
+    for (const w of e.worlds) {
+      fs.writeFileSync(path.join(shardDir, `${w.g}.js`), w.code, "utf8");
+    }
   }
 
   // registry.json —— 客户端唯一索引
@@ -284,8 +345,10 @@ function main() {
    * 的条目（非世界包由别的脚本管）。合并后再统一排序，保证包大小降序。
    */
   let foreign = [];
+  let prevReg = null;
   try {
     const prev = JSON.parse(fs.readFileSync(REGISTRY, "utf8"));
+    prevReg = prev;
     /* 「非世界包」的判定用 id 集合，而不是 kind 或 worlds：
        · kind 是这一版才加的，旧 registry 里的世界包没有这个字段；
        · worlds 也不能用 —— 写作包的条目里 worlds 是空数组 []，
@@ -311,20 +374,39 @@ function main() {
     id: e.id,
     name: e.name,
     desc: e.desc,
+    version: e.version,
+    sha256: e.sha256,
     bytes: e.bytes,
     file: `dlc/packages/${e.id}.js`,
     kind: "world",
+    granularity: "bundle",
     genres: e.genres,
-    worlds: e.worlds,
+    worlds: e.worlds.map((w) => ({
+      g: w.g, n: w.n, d: w.d, y: w.y, h: w.h,
+      version: w.version,
+      file: w.file,
+      bytes: w.bytes,
+      sha256: w.sha256,
+    })),
   }));
 
+  /* 非世界包（写作扩展包等）补齐 /2 字段，避免混装时版本与哈希缺失 */
+  foreign = foreign.map((p) => {
+    const src = path.join(ROOT, p.file || `dlc/packages/${p.id}.js`);
+    let sha = p.sha256;
+    if (!sha && fs.existsSync(src)) sha = sha256Of(fs.readFileSync(src, "utf8"));
+    return Object.assign({}, p, {
+      version: p.version || (prevReg && prevReg.appVersion) || VER,
+      sha256: sha || "",
+      granularity: p.granularity || "bundle",
+    });
+  });
+
   const registry = {
-    schema: "yj-dlc-registry/1",
-    appVersion: (() => {
-      try { return JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version; }
-      catch (e) { return "0.0.0"; }
-    })(),
+    schema: "yj-dlc-registry/2",
+    appVersion: VER,
     generatedAt: new Date().toISOString(),
+    mirrors: ["https://ghproxy.net/", "https://ghfast.top/"],
     core: {
       genres: CORE_GENRES,
       note: "主体内置世界：随安装包一起，无需下载。",
@@ -333,8 +415,8 @@ function main() {
   };
   fs.writeFileSync(REGISTRY, JSON.stringify(registry, null, 2), "utf8");
 
-  log(`\n已写入：${entries.length} 个世界包 → dlc/packages/`);
-  log(`已写入：dlc/registry.json（${registry.packages.length} 条${foreign.length ? `，含 ${foreign.length} 个非世界包` : ""}）`);
+  log(`\n已写入：${entries.length} 个整包 + ${shardCount} 个单世界分片 → dlc/packages/`);
+  log(`已写入：dlc/registry.json（${registry.schema}，${registry.packages.length} 条${foreign.length ? `，含 ${foreign.length} 个非世界包` : ""}）`);
 }
 
 main();

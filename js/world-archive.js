@@ -268,11 +268,9 @@
     return Promise.resolve(G.confirm(opts.message));
   }
 
-  /* ---------- 空态 → 去工坊（本页在 xiaoyun 时直接开 DLC 与扩展包面板，不跳页） ---------- */
+  /* ---------- 空态 → 去万象工坊（DOC1 §4.1 入口归一） ---------- */
   function goWorkshopDlc() {
-    var m = location.pathname.toLowerCase();
-    if (m.indexOf("xiaoyun") >= 0 && typeof G.openDlcExt === "function") { G.openDlcExt(); return; }
-    location.href = "xiaoyun.html?goto=dlc";
+    location.href = "workshop.html?goto=workshop&tab=worlds";
   }
 
   /* ---------- 面板本体（overlay，单例） ---------- */
@@ -384,7 +382,7 @@
           '<button class="wa-tab" data-tab="adv" role="tab">进阶开局</button>' +
         '</div>' +
         '<div class="wa-grid" id="waGrid"></div>' +
-        '<div class="wa-note">你的旅程由你的开局档案决定：挑一份官方开局剧本收入档案，进创作室即可一键开局，不必从零填设定。世界本身去「造物 · 万象工坊」下载扩展包，剧本跟着世界走。</div>' +
+        '<div class="wa-note">你的旅程由你的开局档案决定：挑一份官方开局剧本收入档案，进创作室即可一键开局，不必从零填设定。世界本身去「万象工坊 → 同人世界」下载，剧本跟着世界走。</div>' +
       '</div>';
     document.body.appendChild(overlay);
 

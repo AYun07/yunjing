@@ -3,12 +3,28 @@
 <head>
 <!-- v6.3.3 唯一启动界面守卫：单独打开本页（无参数/无封面会话/非同源）弹回封面；开发者 ?dev=1 豁免 -->
 <script src="js/entry-guard.js?v=7.8.8"></script>
+<!-- v7.8.9 · 入口归一（DOC1 §4.1）：旧 ?goto=dlc 与 ?goto=workshop 深链前端重定向到万象工坊大页面对应 Tab -->
+<script>
+(function () {
+  try {
+    var q = location.search || "";
+    var isWorkshop = /[?&]goto=workshop(?:&|$)/.test(q);
+    var isDlc = /[?&]goto=dlc(?:&|$)/.test(q);
+    if (!isWorkshop && !isDlc) return;
+    var m = q.match(/[?&]tab=([^&]+)/);
+    var tab = m ? decodeURIComponent(m[1]).toLowerCase() : (isDlc ? "dlc" : "worlds");
+    if (tab === "plugin") tab = "plugins";
+    var dev = /[?&]dev=1(?:&|$)/.test(q) ? "&dev=1" : "";
+    location.replace("workshop.html?goto=workshop&tab=" + encodeURIComponent(tab) + dev);
+  } catch (e) {}
+})();
+</script>
 <!-- v7.7.0：小云视频已外置，先加载按需下载/缓存引导 -->
 <script src="js/asset-external.js?v=7.8.8"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e0b1e">
-<title>造物 · 小云创造中枢</title>
+<title>造物中枢 · 小云创造</title>
 <link rel="icon" href="assets/yj-favicon.ico">
 <link rel="stylesheet" href="css/xiaoyun-buddy.css?v=7.8.8">
 <style>
@@ -108,9 +124,9 @@
 <div class="wrap">
   <header>
     <a class="back" href="opening.html">‹ 返回开场</a>
-    <h1>造物 · 小云创造中枢</h1>
+    <h1>造物中枢</h1>
   </header>
-  <p class="lead">小云不只是陪你写故事的伙伴——她是云境的<b>内置创作助手</b>。说出你的想法，她能<b>做新工具、生成文件、造 DLC、造插件、造原创设定</b>，并直接<b>应用</b>到你的云境里。所有内容只留在你的本机，不上传、不联网外传。</p>
+  <p class="lead">「万象工坊」名字已让给内容分发大页面（同人世界 / DLC / 插件 / 玩家分享，见 <a href="workshop.html?goto=workshop&tab=worlds" style="color:var(--gold-soft)">万象工坊 →</a>）。这里是<b>造物中枢</b>：小云是云境的<b>内置创作助手</b>，说出想法，她能<b>做新工具、生成文件、造 DLC、造插件、造原创设定</b>，并直接<b>应用</b>到你的云境里。所有内容只留在你的本机，不上传、不联网外传。</p>
   <div class="verdict">✦ 六项创造能力 · 全部真实接口 · 本机执行</div>
 
   <div class="grid" id="grid"></div>
@@ -163,11 +179,10 @@
 <script src="js/file-bridge.js?v=7.8.8"></script>
 <script src="js/plugin-runtime.js?v=7.8.8"></script>
 <script src="js/mo-devtools.js?v=7.8.8"></script>
-<!-- v7.8.x · 扩展包并入工坊：「DLC 与扩展包」卡需要的三个基建
-     （原在 opening.html 独立加载扩展包面板，现收敛到这里）：
+<!-- v7.8.x · 内容分发能力基建（保留加载，能力不删；大页面 workshop.html 复用同一套）：
       · dlc-registry.js  → 世界扩展包注册表 / 安装 / 已装判定（YJDLCUI 面板数据源）
-      · dlc-content-ui.js→ 官方扩展包勾选批量下载面板本体（YJDLCUI，只换挂载点，代码不动）
-      · github-client.js → 玩家自制插件 / DLC 上传到 GitHub 二创仓库的写通道 -->
+      · dlc-content-ui.js→ YJDLCUI 面板 + UI.shared 公共渲染/批量函数（供 workshop.html 复用）
+      · github-client.js → 玩家作品读写通道（community/works/ 唯一写入点） -->
 <script src="js/dlc-registry.js?v=7.8.8"></script>
 <script src="js/dlc-content-ui.js?v=7.8.8"></script>
 <script src="js/github-client.js?v=7.8.8"></script>
@@ -212,12 +227,12 @@ var CARDS = [
     chips:['自主巡检','模块地图','改完自检','重构影响面'], req:'<b>本页可用</b> · 巡检/模块地图需授权项目目录（只读）；未授权时返回明确的"需授权"提示，不报错。',
     btn:'尝试巡检', act:function(){ devtoolsAction(); } },
 
-  { ic:'📦', name:'DLC 与扩展包', sub:'官方扩展包 · 玩家插件上传 · 自建知识包', here:true,
-    desc:'① 官方世界扩展包：勾选批量下载 9 个扩展包（装完世界即刻出现、离线可用）；② 玩家自制插件 / DLC：填署名一键上传到 GitHub 二创仓库（community/works）；③ 自建知识包 DLC：在创作室把设定打包激活注入知识库。',
-    chips:['官方扩展包列表','勾选批量下载','玩家插件上传','自建知识包'],
-    req:'<b>本页可用</b> · 扩展包列表需联网拉取；上传插件需 GitHub token（Contents 读+写）。'
-      +' ③ 自建知识包 <a href="studio.html?goto=dlc" style="color:#c9b6ff">去创作室 →</a>',
-    btn:'打开扩展包 / 上传', act:function(){ openDlcExt(); } },
+  { ic:'📦', name:'万象工坊', sub:'同人世界 · DLC · 插件 · 玩家分享', here:true,
+    desc:'内容分发统一入口已迁入「万象工坊」大页面：按大类一键下载全部、单世界单独下载（独立分片真省流量）、查看插件运行时与玩家分享，并支持发布/导出作品包。',
+    chips:['同人世界','DLC / 扩展包','插件','玩家分享 7 类'],
+    req:'<b>跳转万象工坊</b> · 浏览下载无需 token；发布需 GitHub token（Contents 读+写）。'
+      +' 自建知识包 <a href="studio.html?goto=dlc" style="color:#c9b6ff">去创作室 →</a>',
+    btn:'前往万象工坊', act:function(){ location.href='workshop.html?goto=workshop&tab=dlc'; } },
 
   /* v7.8.x · 开局档案卡（与「DLC 与扩展包」并列）：
      官方开局剧本库——扩展包装「世界」，开局剧本装「这个世界怎么开场」，剧本跟着世界走。
@@ -473,26 +488,20 @@ document.getElementById('say').addEventListener('keydown',function(e){if(e.key==
 /* v7.6.2：可见发送按钮，点击完全等同回车（同一 trySay 出口，沿用 esc() 的 XSS 防护） */
 document.getElementById('sayBtn').addEventListener('click',function(){trySay(document.getElementById('say').value);});
 document.getElementById('chips2').addEventListener('click',function(e){if(e.target.tagName==='SPAN'){var t=e.target.textContent;document.getElementById('say').value=t;trySay(t);}});
-document.getElementById('note').innerHTML='<b>版本</b> · 小云创造中枢 v4.36.0。六项能力均来自项目既有真实模块（XYDev / FileBridge / PluginRuntime / MoDevtools / StoryDLCUI / CreatorForge），未新增任何生图或生视频接口；形象与动作视频为本地预设。所有创造内容仅存本机，不联网上传、不触碰 Git 仓库。';
+document.getElementById('note').innerHTML='<b>版本</b> · 造物中枢 v4.36.0。六项能力均来自项目既有真实模块（XYDev / FileBridge / PluginRuntime / MoDevtools / StoryDLCUI / CreatorForge），未新增任何生图或生视频接口；形象与动作视频为本地预设。所有创造内容仅存本机，不联网上传、不触碰 Git 仓库。';
 renderForms();renderActs();
 
-/* v7.0.1：万象工坊入口（?goto=forge）落地即自动打开造物工坊面板，
-   进页面就是纯粹的工坊界面，不再需要经过创作世界。用 readyState 兜底，避免脚本时序竞争。 */
-/* v7.8.x · 扩展包入口（?goto=dlc）落地即自动打开「DLC 与扩展包」面板：
-   官方世界扩展包勾选下载 + 玩家插件上传，两条通道都在这个面板里。 */
+/* v7.0.1：造物中枢入口（?goto=forge）落地即自动打开造物工坊面板，
+   进页面就是纯粹的创造界面，不再需要经过创作世界。用 readyState 兜底，避免脚本时序竞争。
+   v7.8.9 · ?goto=dlc / ?goto=workshop 已在 <head> 前端重定向到 workshop.html 对应 Tab。 */
 (function () {
   try {
     var openForge = function () {
       if (window.XYDev && XYDev.open) XYDev.open();
     };
-    var openDlc = function () { openDlcExt(); };
     if (/[?&]goto=forge(?:&|$)/.test(location.search)) {
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openForge, { once: true });
       else openForge();
-    }
-    if (/[?&]goto=dlc(?:&|$)/.test(location.search)) {
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openDlc, { once: true });
-      else openDlc();
     }
   } catch (e) {}
 })();
