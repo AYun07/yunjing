@@ -85,6 +85,15 @@ jobs:
       - name: '⑧ 密钥泄露扫描（真实 Key 不得进仓）'
         run: node scripts/scan-secrets.mjs
 
+      # 玩家 PR 新增 community/works/ 作品后，必须同步刷新 工坊/index.json；
+      # --check 已忽略 generatedAt 时间戳，只比对清单内容，不产生误报。
+      - name: '⑨ 工坊索引一致性（PR 新增作品须同步刷新）'
+        run: |
+          if ! node scripts/build-workshop-index.mjs --check; then
+            echo "::error::工坊/index.json 与源清单不一致，请运行 npm run build:workshop-index 后提交刷新后的 工坊/index.json"
+            exit 1
+          fi
+
   # ── 浏览器级验收（以前完全不在 CI —— 这是舆图/正文类问题长期无人发现的根因）──
   browser:
     runs-on: ubuntu-latest

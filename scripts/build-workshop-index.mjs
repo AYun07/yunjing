@@ -138,7 +138,7 @@ const manifest = {
   mirrors,
   categories: ["同人世界", "DLC / 扩展包", "插件", "玩家分享"],
   subCategories: SUB_OF_KIND,
-  note: "工坊总清单：官方内容映射 dlc/，玩家作品实体唯一底仓为 community/works/；下载走镜像 + SHA-256 校验，不承诺断点续传。",
+  note: "工坊总清单：官方内容映射 dlc/，玩家作品实体唯一底仓为 community/works/；下载走镜像 + Range 断点续传 + SHA-256 校验。",
   items
 };
 const text = JSON.stringify(manifest, null, 2) + "\n";
@@ -153,7 +153,11 @@ if (CHECK) {
   let diskObj = null;
   try { diskObj = JSON.parse(fs.readFileSync(OUT, "utf8")); } catch (e) {}
   if (!diskObj || norm(diskObj) !== norm(manifest)) {
-    console.error("✗ 工坊/index.json 与 registry/catalog 不一致，请运行 node scripts/build-workshop-index.mjs");
+    console.error("✗ 工坊/index.json 与 dlc/registry.json / community/works/catalog.json 不一致。");
+    console.error("  你在 PR 中改动了作品或清单，但忘了一起刷新工坊总索引。");
+    console.error("  修复命令：npm run build:workshop-index  （或 node scripts/build-workshop-index.mjs）");
+    console.error("  修复后把重新生成的 工坊/index.json 一并提交，再重跑 CI。");
+    console.error("  注：generatedAt 时间戳已忽略，无需手工对齐。");
     process.exit(1);
   }
   console.log(`✓ 工坊/index.json 与源清单一致（${items.length} 条）`);

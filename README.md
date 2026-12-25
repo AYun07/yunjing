@@ -6,7 +6,7 @@
 >
 > **v7.8.0 起**：主体只留「玩卡」，写小说与 32 个世界做成**扩展包**按需下载——安装包小了一大截，下载源就在本项目的 GitHub 仓库，装完立刻可用、离线也能开。
 
-[![当前版本](https://img.shields.io/badge/version-7.8.8-orange)](https://github.com/AYun07/yunjing/releases/tag/v7.8.8) ![许可证](https://img.shields.io/badge/license-开源非盈利-blue) ![平台](https://img.shields.io/badge/platform-纯前端%20PWA-green) ![模型](https://img.shields.io/badge/model-任何兼容模型都能用-green)
+[![当前版本](https://img.shields.io/badge/version-7.8.9-orange)](https://github.com/AYun07/yunjing/releases/tag/v7.8.9) ![许可证](https://img.shields.io/badge/license-开源非盈利-blue) ![平台](https://img.shields.io/badge/platform-纯前端%20PWA-green) ![模型](https://img.shields.io/badge/model-任何兼容模型都能用-green)
 
 ---
 
@@ -310,11 +310,11 @@ DLC 机制上线后，真实浏览器验收 + CI 连续跑出来这些坑，都�
 
 <!-- YJ_CHANGELOG_START -->
 
-## 🆕 当前版本：v7.8.8（2026-12-18 · 唯一当前版）
+## 🆕 当前版本：v7.8.9（2026-12-18 · 唯一当前版）
 
 | 版本 | 日期 | 状态 | 这一版做了什么 | 完整包 / 发布页 |
 |---|---|---|---|---|
-| **v7.8.8** | 2026-12-18 | **当前** | v7.8.7 的 5/5 全绿是协议结构口径（字数/标签成对/无泄漏/选项可点），用户追问两层未覆盖的口径后补审：文学质量用 app 自带 antibagu 词库量化、变量填表做「正文事实 ↔ 登记官块」逐条 diff。… | [zip](https://github.com/AYun07/yunjing/archive/refs/tags/v7.8.8.zip) · [发布页](https://github.com/AYun07/yunjing/releases/tag/v7.8.8) |
+| **v7.8.9** | 2026-12-18 | **当前** | v7.8.7 的 5/5 全绿是协议结构口径（字数/标签成对/无泄漏/选项可点），用户追问两层未覆盖的口径后补审：文学质量用 app 自带 antibagu 词库量化、变量填表做「正文事实 ↔ 登记官块」逐条 diff。… | [zip](https://github.com/AYun07/yunjing/archive/refs/tags/v7.8.8.zip) · [发布页](https://github.com/AYun07/yunjing/releases/tag/v7.8.8) |
 
 **看版本**：[📚 版本页（145 版 · 最新版永远在最上方 · 每版含「做了什么」与「和上一版的区别」)](VERSIONS.md) · [🗞 产品内创作日志](changelog/index.html) · [🔍 与 v7.8.0 的差异](https://github.com/AYun07/yunjing/compare/v7.8.0...v7.8.8) · [📄 发布页](https://github.com/AYun07/yunjing/releases/tag/v7.8.8)
 

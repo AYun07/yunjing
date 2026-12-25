@@ -357,20 +357,80 @@
       encodeURIComponent(r.repo) + '/main/' + worksPath(slug, 'package.zip').split('/').map(encodeURIComponent).join('/');
   }
 
+  /** 读社区作品实际文件字节（万象工坊④玩家分享的统一取件入口）。
+   *  存量 catalog.json 的 package 字段指向真实文件（如 .json / index.html），
+   *  并非一律 package.zip；这里优先按显式路径取，再退回contents API，兼顾 CDN 延迟与限流。
+   *  @param {string} relPath 仓库内相对路径，必须位于 community/works/ 下
+   *  @returns {Promise<{ok:boolean, bytes?:Uint8Array, path?:string, line?:string, error?:string}>}
+   */
+  async function getWorkAssetBytes(relPath) {
+    var p = String(relPath || '').replace(/^\.\//, '').replace(/\\/g, '/');
+    if (!p.startsWith(WORKS_DIR + '/') || /(^|\/)\.\.(\/|$)/.test(p)) {
+      return { ok: false, error: '非法的作品文件路径' };
+    }
+    var encoded = p.split('/').map(encodeURIComponent).join('/');
+    var r = repo();
+    var bases = [
+      p, /* 本机同源：随包自带作品文件，离线/弱网可用 */
+      'https://ghproxy.net/https://raw.githubusercontent.com/' + encodeURIComponent(r.owner) + '/' +
+        encodeURIComponent(r.repo) + '/main/' + encoded,
+      'https://ghfast.top/https://raw.githubusercontent.com/' + encodeURIComponent(r.owner) + '/' +
+        encodeURIComponent(r.repo) + '/main/' + encoded,
+      'https://raw.githubusercontent.com/' + encodeURIComponent(r.owner) + '/' +
+        encodeURIComponent(r.repo) + '/main/' + encoded
+    ];
+    var lastErr = null;
+    for (var i = 0; i < bases.length; i++) {
+      try {
+        var resp = await once(bases[i] + (i === 0 ? '?_=' + Date.now() : ''),
+          { method: 'GET', headers: { 'Accept': '*/*' } }, 20000);
+        if (resp.ok && typeof resp.arrayBuffer === 'function') {
+          var ab = await resp.arrayBuffer();
+          return { ok: true, bytes: new Uint8Array(ab), path: p, line: bases[i] };
+        }
+        lastErr = 'HTTP ' + resp.status;
+      } catch (e) { lastErr = (e && e.message) || '网络错误'; }
+    }
+    /* 兜底：contents API（无 CDN 延迟，带 token 可绕匿名限流） */
+    var apiPath = '/repos/' + encodeURIComponent(r.owner) + '/' + encodeURIComponent(r.repo) +
+      '/contents/' + encoded;
+    var res = await read(apiPath);
+    if (!res.ok || !res.data || !res.data.content) return { ok: false, error: res.error || lastErr || '作品文件不存在' };
+    try {
+      var b64 = String(res.data.content).replace(/\s/g, '');
+      var bin = atob(b64), u8 = new Uint8Array(bin.length);
+      for (var j = 0; j < bin.length; j++) u8[j] = bin.charCodeAt(j);
+      return { ok: true, bytes: u8, path: p, line: 'contents API' };
+    } catch (e) { return { ok: false, error: '作品文件解码失败' }; }
+  }
+
   /** 通过 contents API 读 package.zip 字节（无 CDN 缓存、始终最新、带 token 绕限流）。
-   *  返回 {ok, bytes(Uint8Array), error}。安装器优先走此路径。 */
+   *  返回 {ok, bytes(Uint8Array), error}。安装器优先走此路径。
+   *  兼容：若该作品没有 package.zip，则按 catalog.json 的 package 字段读真实文件。 */
   async function getWorkPackageBytes(slug) {
     var r = repo();
     var path = worksPath(slug, 'package.zip');
     var apiPath = '/repos/' + encodeURIComponent(r.owner) + '/' + encodeURIComponent(r.repo) +
       '/contents/' + path.split('/').map(encodeURIComponent).join('/');
     var res = await read(apiPath);
-    if (!res.ok || !res.data || !res.data.content) return { ok: false, error: res.error || '包体不存在' };
+    if (!res.ok || !res.data || !res.data.content) {
+      /* 存量作品直接用 .json / index.html 发布，没有 package.zip —— 按清单路径回退 */
+      try {
+        var lr = await once('community/works/catalog.json?_=' + Date.now(),
+          { method: 'GET', headers: { 'Accept': 'application/json' } }, 8000);
+        if (lr.ok) {
+          var lo = await lr.json();
+          var hit = (Array.isArray(lo) ? lo : (lo.items || [])).filter(function (it) { return it.slug === slug; })[0];
+          if (hit && hit.package) return await getWorkAssetBytes(hit.package);
+        }
+      } catch (e) {}
+      return { ok: false, error: res.error || '包体不存在' };
+    }
     var b64 = String(res.data.content).replace(/\s/g, '');
     try {
       var bin = atob(b64), u8 = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-      return { ok: true, bytes: u8 };
+      return { ok: true, bytes: u8, path: path };
     } catch (e) { return { ok: false, error: '包体解码失败' }; }
   }
 
@@ -503,7 +563,8 @@
     loadWorkshopIndex: loadWorkshopIndex,
     worksPath: worksPath, listWorks: listWorks, readWorkFile: readWorkFile,
     getPackageUrl: getPackageUrl, putWorkFile: putWorkFile, publishWork: publishWork,
-    getWorkPackageBytes: getWorkPackageBytes, decodeBase64Content: decodeBase64Content,
+    getWorkPackageBytes: getWorkPackageBytes, getWorkAssetBytes: getWorkAssetBytes,
+    decodeBase64Content: decodeBase64Content,
     _read: read, _write: write
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = globalThis.GithubClient;

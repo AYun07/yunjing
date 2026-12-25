@@ -26,6 +26,8 @@
   "use strict";
 
   var CACHE_NAME = "yj-dlc-v1";
+  var PART_CACHE_NAME = "yj-dlc-parts-v1"; // 断点分片独立暂存仓：绝不污染最终缓存/已装索引
+  var CHUNK_SIZE = 256 * 1024;             // 256KB/片；中文 JS 文本按字节切，最后统一 UTF-8 解码
   var LS_INSTALLED = "yunjing.dlcInstalled";        // { [pkgId]: {version, bytes, at, genres, file, channel} }
   var LS_WORLD_INSTALLED = "yunjing.dlcWorldInstalled"; // { [genre]: {pkgId, version, bytes, at, file, channel} }
   var LS_REGISTRY = "yunjing.dlcRegistry";          // 上次拉到的 registry 缓存
@@ -198,10 +200,87 @@
     }
   }
 
+  /** 断点续传：按 Range 分段拉取并逐片写入隔离暂存仓，合并后 SHA-256 校验。
+   *  - 任一通道返回 200（忽略 Range）即判该通道不支持，回退整包下载；
+   *  - 失败保留已下载分片，换通道/重试从断点继续；
+   *  - 校验通过后写最终缓存并清空暂存；校验失败清暂存且不写缓存/索引。 */
+  async function tryRangeDownload(file, channels, opts, resume, timeout, retries) {
+    var total = Number(resume.total);
+    var sha = normalizeSha(resume.sha256);
+    var count = Math.ceil(total / CHUNK_SIZE);
+    var id = partKeyId(resume.cacheKey, sha, total);
+    var pc = await partCache();
+    if (!pc || count < 2) return { unsupported: true };
+    var meta = await readPartMeta(id);
+    if (!meta || meta.sha256 !== sha || meta.total !== total || meta.count !== count) {
+      await clearParts(id);
+      meta = { sha256: sha, total: total, count: count, chunkSize: CHUNK_SIZE, updatedAt: Date.now() };
+      await writePartMeta(id, meta);
+    }
+    var scanned = await scanParts(id, count, total);
+    var chunks = scanned.chunks;
+    var doneBytes = scanned.doneBytes;
+    var lastErr = null, sawUnsupported = false, anyRangeProgress = false;
+
+    for (var ci = 0; ci < channels.length; ci++) {
+      var ch = channels[ci];
+      var url = ch.build(file, opts.tag);
+      for (var attempt = 0; attempt <= retries; attempt++) {
+        var shaFail = false;
+        while (doneBytes < total) {
+          var i = -1;
+          for (var k = 0; k < count; k++) { if (!chunks[k]) { i = k; break; } }
+          if (i < 0) break;
+          var start = i * CHUNK_SIZE;
+          var end = Math.min(total - 1, start + CHUNK_SIZE - 1);
+          if (opts.onProgress) opts.onProgress({
+            stage: "range", channel: ch.name, url: url, attempt: attempt,
+            doneBytes: doneBytes, totalBytes: total,
+            chunksDone: scanned.count, chunksTotal: count, resumed: scanned.count > 0
+          });
+          var got = await fetchChunk(url, start, end, timeout);
+          if (got.unsupported) { sawUnsupported = true; break; }
+          anyRangeProgress = true;
+          if (!got.chunk) { lastErr = new Error("分片 " + (i + 1) + "/" + count + " 下载失败"); break; }
+          await pc.put(partIndexUrl(id, i), new Response(got.chunk, {
+            headers: { "Content-Type": "application/octet-stream", "X-YJ-PART": String(i) }
+          }));
+          chunks[i] = got.chunk;
+          doneBytes += got.chunk.length;
+          scanned.count++;
+          meta.updatedAt = Date.now();
+          await writePartMeta(id, meta);
+        }
+        if (sawUnsupported) { sawUnsupported = false; break; }
+        if (doneBytes >= total) {
+          var text = joinChunks(chunks, total);
+          if (!verifySha(text, sha)) {
+            await clearParts(id);
+            /* 内存中的分片同样作废，否则下一通道会继续拼出被篡改的内容 */
+            chunks = new Array(count);
+            doneBytes = 0;
+            scanned.count = 0;
+            lastErr = new Error("SHA-256 校验不通过（通道 " + ch.name + "）");
+            shaFail = true;
+            break;
+          }
+          await cachePut(resume.cacheKey, text);
+          await clearParts(id);
+          return { text: text, channel: ch.name, url: url, resumed: true, chunks: count };
+        }
+        warn("断点续传 通道 " + ch.name + " 第 " + (attempt + 1) + " 次中断：", lastErr && lastErr.message);
+        if (shaFail) break;
+        if (attempt < retries) await sleep(400 * Math.pow(2, attempt));
+      }
+    }
+    if (!anyRangeProgress) return { unsupported: true };
+    throw new Error("所有分发通道均失败（断点续传）：" + (lastErr && lastErr.message ? lastErr.message : "未知原因"));
+  }
+
   /**
    * 按通道依次尝试拉文本，任一通道成功且 SHA-256 校验通过即返回。
    * @param {string} file   仓库内相对路径，如 dlc/registry.json
-   * @param {object} opts   { timeout, retries, sha256, onProgress }
+   * @param {object} opts   { timeout, retries, sha256, total, cacheKey, onProgress }
    */
   async function fetchViaChannels(file, opts) {
     opts = opts || {};
@@ -216,6 +295,14 @@
         if (!channels.length) channels = CHANNELS;
       }
     } catch (e) {}
+    var resume = opts.resume || (opts.sha256 && opts.total && opts.cacheKey
+      ? { sha256: opts.sha256, total: opts.total, cacheKey: opts.cacheKey } : null);
+    if (resume) {
+      var rr = await tryRangeDownload(file, channels, opts, resume, timeout, retries);
+      if (rr && rr.text) return rr;
+      /* 仅当所有通道都不支持 Range 时才回退整包下载；否则让错误直接冒泡，避免绕过校验 */
+      if (rr && !rr.unsupported) throw rr;
+    }
     for (var ci = 0; ci < channels.length; ci++) {
       var ch = channels[ci];
       var url = ch.build(file, opts.tag);
@@ -268,6 +355,99 @@
   async function cacheDelete(url) {
     var cache = await openCache();
     return await cache.delete(url);
+  }
+
+  /* ---------- 断点续传：分片暂存仓（与最终缓存隔离） ---------- */
+  function partKeyId(cacheKey, sha, total) {
+    var tag = String(cacheKey || "").replace(/^https:\/\/yj\.local\/dlc\//, "");
+    return encodeURIComponent(tag) + "~" + normalizeSha(sha).slice(0, 16) + "~" + total + "~" + CHUNK_SIZE;
+  }
+  function partIndexUrl(id, i) { return "https://yj.local/dlc-parts/" + id + "/" + i + ".part"; }
+  function partMetaUrl(id) { return "https://yj.local/dlc-parts/" + id + "/meta.json"; }
+  async function partCache() {
+    if (!hasCache()) return null;
+    return caches.open(PART_CACHE_NAME);
+  }
+  async function readPartMeta(id) {
+    var pc = await partCache();
+    if (!pc) return null;
+    var r = await pc.match(partMetaUrl(id));
+    if (!r) return null;
+    try { return JSON.parse(await r.text()); } catch (e) { return null; }
+  }
+  async function writePartMeta(id, meta) {
+    var pc = await partCache();
+    if (!pc) return;
+    await pc.put(partMetaUrl(id), new Response(JSON.stringify(meta), {
+      headers: { "Content-Type": "application/json; charset=utf-8", "X-YJ-PART-META": "1" }
+    }));
+  }
+  async function clearParts(id) {
+    var pc = await partCache();
+    if (!pc) return;
+    try {
+      var keys = await pc.keys();
+      var prefix = "https://yj.local/dlc-parts/" + id + "/";
+      for (var i = 0; i < keys.length; i++) {
+        if (String(keys[i].url).indexOf(prefix) === 0) await pc.delete(keys[i]);
+      }
+    } catch (e) { warn("清理分片暂存失败：", e && e.message); }
+  }
+  /** 读取已落盘的有效分片（按字节长度校验，坏片立即剔除）；返回 {chunks, count, doneBytes} */
+  async function scanParts(id, count, total) {
+    var pc = await partCache();
+    var chunks = new Array(count), doneBytes = 0, valid = 0;
+    if (!pc) return { chunks: chunks, count: 0, doneBytes: 0 };
+    for (var i = 0; i < count; i++) {
+      var want = Math.min(CHUNK_SIZE, total - i * CHUNK_SIZE);
+      var r = await pc.match(partIndexUrl(id, i));
+      if (r) {
+        var ab = await r.arrayBuffer();
+        if (ab.byteLength === want) {
+          chunks[i] = new Uint8Array(ab);
+          doneBytes += want;
+          valid++;
+          continue;
+        }
+        await pc.delete(partIndexUrl(id, i));
+      }
+    }
+    return { chunks: chunks, count: valid, doneBytes: doneBytes };
+  }
+  /** 单次 Range 分片请求；返回 {chunk, unsupported}
+   *  206 = 真支持 Range；200 = 镜像忽略 Range 返回全量，绝不按分片处理。 */
+  async function fetchChunk(url, start, end, timeout) {
+    var ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, timeout) : null;
+    try {
+      var r = await fetch(url, {
+        signal: ctl ? ctl.signal : undefined,
+        method: "GET",
+        mode: "cors",
+        credentials: "omit",
+        cache: "no-cache",
+        headers: { "Range": "bytes=" + start + "-" + end }
+      });
+      if (r.status === 200 || (r.ok && r.status !== 206)) return { chunk: null, unsupported: true };
+      if (r.status !== 206 || !r.ok || typeof r.arrayBuffer !== "function") return { chunk: null, unsupported: false };
+      var ab = await r.arrayBuffer();
+      if (ab.byteLength !== end - start + 1) return { chunk: null, unsupported: true };
+      return { chunk: new Uint8Array(ab), unsupported: false };
+    } catch (e) { return { chunk: null, unsupported: false }; }
+    finally { if (timer) clearTimeout(timer); }
+  }
+  /** 合并全部字节分片 → UTF-8 文本（避免在多字节字符中间截断产生乱码） */
+  function joinChunks(chunks, total) {
+    var out = new Uint8Array(total), off = 0;
+    for (var i = 0; i < chunks.length; i++) {
+      if (!chunks[i]) throw new Error("分片缺失：" + i);
+      out.set(chunks[i], off);
+      off += chunks[i].length;
+    }
+    if (typeof TextDecoder !== "undefined") return new TextDecoder("utf-8").decode(out);
+    var s = "";
+    for (var j = 0; j < out.length; j++) s += String.fromCharCode(out[j]);
+    return s;
   }
 
   /* ---------- 核心：DLCRegistry ---------- */
@@ -468,6 +648,8 @@
       if (opts.onProgress) opts.onProgress({ stage: "download", pkg: pkg, bytes: pkg.bytes });
       var res = await fetchViaChannels(file, {
         sha256: pkg.sha256,
+        total: pkg.bytes,
+        cacheKey: cacheUrl,
         timeout: opts.timeout || 60000,
         retries: opts.retries,
         onProgress: opts.onProgress
@@ -518,6 +700,8 @@
           if (!code || !verifySha(code, w.sha256) || verCompare(recVer, targetVer) < 0) {
             var res = await fetchViaChannels(w.file, {
               sha256: w.sha256,
+              total: w.bytes,
+              cacheKey: url,
               timeout: opts.timeout || 60000,
               onProgress: opts.onProgress
             });
@@ -583,6 +767,8 @@
       if (opts.onProgress) opts.onProgress({ stage: "download", pkg: pkg, world: world, bytes: world.bytes });
       var res = await fetchViaChannels(found.shardFile, {
         sha256: world.sha256,
+        total: world.bytes,
+        cacheKey: cacheUrl,
         timeout: opts.timeout || 60000,
         retries: opts.retries,
         onProgress: opts.onProgress

@@ -1,7 +1,7 @@
 {
   "schema": "yj-workshop-index/1",
-  "generatedAt": "2026-12-25T05:01:47.016Z",
-  "appVersion": "7.8.8",
+  "generatedAt": "2026-12-25T06:37:37.440Z",
+  "appVersion": "7.8.9",
   "mirrors": [
     "https://ghproxy.net/",
     "https://ghfast.top/"
@@ -21,7 +21,7 @@
     "regex": "正则",
     "assistant": "辅助器"
   },
-  "note": "工坊总清单：官方内容映射 dlc/，玩家作品实体唯一底仓为 community/works/；下载走镜像 + SHA-256 校验，不承诺断点续传。",
+  "note": "工坊总清单：官方内容映射 dlc/，玩家作品实体唯一底仓为 community/works/；下载走镜像 + Range 断点续传 + SHA-256 校验。",
   "items": [
     {
       "id": "canon-01",

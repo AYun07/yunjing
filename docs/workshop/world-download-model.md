@@ -121,10 +121,25 @@
 |---|---|---|
 | 进度提示 | `YJDLCUI.status` + onProgress 阶段（download/store/inject/channel） | 复用，批量时叠加 `i/N` 与逐项结果 |
 | 失败重试 | fetchViaChannels 多通道 + 指数退避（每通道 2 次） | 复用；批量中单失败不中断，末尾汇总可「重试失败项」 |
-| 断点续传 | **无**（fetch 文本一次性） | 本次不做真断点；大包靠镜像多通道 + 重试降低失败率。留作后续（Cache API 分片写入） |
-| 校验 | **无 sha256** | 补 sha256（registry/2），下载后校验，失败换通道（对齐 update-latest） |
+| 断点续传 | **已实现**（Range 分片 + 隔离暂存仓） | 按 256KB 分片请求，逐片写入独立 `yj-dlc-parts-v1`；失败保留已下分片，换通道/重试从断点继续；合并后统一 SHA-256 校验，通过才写最终缓存与索引 |
+| 校验 | **sha256（registry/2）** | 下载后校验，失败换通道并清空暂存（对齐 update-latest） |
 
-> 诚实边界：**不承诺真断点续传**。`DLCR` 现为一次性文本 fetch，断点需改造为 Range 分片下载 + Cache 增量写，超出本次范围。设计以"多通道重试 + 校验"保证可靠性，明确告知用户。
+### 3.4 断点续传实测与实现结论（2026-12-25）
+
+用 `curl -sS -D - -H "Range: bytes=1000-1099"` 对真实包 `dlc/packages/free-01.js`（396953 B）实测：
+
+| 通道 | 实测响应 | 结论 |
+|---|---|---|
+| `raw.githubusercontent.com` | `206 Partial Content`、`Content-Range: bytes 1000-1099/396953`、`Accept-Ranges: bytes`、`Access-Control-Allow-Origin: *` | 支持 Range，可用于续传 |
+| `ghproxy.net` | `206 Partial Content`、`Content-Range: bytes 1000-1099/396953`、`Access-Control-Allow-Origin: *` | 支持 Range，可用于续传 |
+| `ghfast.top` | 测试环境 `502 Bad Gateway`（CONNECT 隧道失败） | 本环境不可达，不计入已验证支持；若忽略 Range 返回 200 会自动回退整包 |
+
+关键工程约束（已落入 `js/dlc-registry.js`）：
+- 跨源 CORS 响应**未暴露 `Content-Range` 头**，浏览器 JS 读不到总长；因此以 `r.status === 206` + 请求区间应得字节数 + `registry` 的 `bytes` 作为分片判据，不依赖 `Content-Range`。
+- 文本按**字节**分片，全部片收齐后用 `TextDecoder('utf-8')` 一次解码，避免多字节中文被切断出乱码。
+- 暂存仓 `yj-dlc-parts-v1` 与最终缓存 `yj-dlc-v1` 隔离；暂存 key 绑定 `sha256 + total + chunkSize`，旧版本残留分片不会混入新版本；失败/校验不通过即清暂存，最终缓存与 `installed` 索引均不受污染。
+- 任一通道忽略 Range 返回 200 → 该通道自动回退整包下载（仍强制 SHA-256）；所有通道都不支持 Range 时同样回退整包，功能不退化。
+- UI 显示 `分片下载/断点续传 x%（已下/总量、分片 i/n、通道）`；失败提示明确告知"已下载分片保留，点重试从断点继续"。
 
 ---
 
@@ -193,8 +208,8 @@
 - 下载后 `DLCR.isWorldInstalled(genre)` 为真，大厅世界卡片出现该世界。
 - 混装场景：先整包后单下、先单下后整包、卸载整包保留单世界，均符合 §4.4 真值表。
 - 版本升级：分片版本高于整包时自动取高版本。
-- sha256：下载字节校验，失败换通道。
-- 不承诺断点续传的说明已写入文档与产品提示。
+- sha256：下载字节校验，失败换通道并清空暂存。
+- 支持 Range 的通道按 256KB 分片下载，中断后重试从断点继续；不支持 Range 的通道自动回退整包，进度与重试提示明确。
 
 ---
 

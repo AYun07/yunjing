@@ -343,7 +343,7 @@
     "css/atlas-drilldown.css", "css/atlas-faction-layer.css",
     "css/atlas-canon-layer.css", "css/atlas-library.css"
   ];
-  var V = "?v=7.8.8";
+  var V = "?v=7.8.9";
   var atlasPromise = null;
   function ensureAtlas() {
     if (atlasPromise) return atlasPromise;
