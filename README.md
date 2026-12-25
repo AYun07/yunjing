@@ -314,7 +314,7 @@ DLC 机制上线后，真实浏览器验收 + CI 连续跑出来这些坑，都�
 
 | 版本 | 日期 | 状态 | 这一版做了什么 | 完整包 / 发布页 |
 |---|---|---|---|---|
-| **v7.8.9** | 2026-12-25 | **当前** | 万象工坊正式上线：对外内容统一入口 + 单世界分片下载 + 四类玩家分享真导入 + 断点续传；密钥清除，全仓 0 字面密钥；PC 安装包（NSIS + 便携版）已构建并上传；**安卓 APK 本环境未构建（缺 Android SDK/Java），暂未随本版发布，待补充**。 | [zip](https://github.com/AYun07/yunjing/archive/refs/tags/v7.8.9.zip) · [发布页](https://github.com/AYun07/yunjing/releases/tag/v7.8.9) |
+| **v7.8.9** | 2026-12-25 | **当前** | 万象工坊正式上线：对外内容统一入口 + 单世界分片下载 + 四类玩家分享真导入 + 断点续传；密钥清除，全仓 0 字面密钥；PC 安装包（NSIS + 便携版）已构建并上传；安卓 APK 已构建（E:/AndroidSDK/云境-7.8.9-debug.apk，8.4MB）。 | [zip](https://github.com/AYun07/yunjing/archive/refs/tags/v7.8.9.zip) · [发布页](https://github.com/AYun07/yunjing/releases/tag/v7.8.9) |
 
 **看版本**：[📚 版本页（145 版 · 最新版永远在最上方 · 每版含「做了什么」与「和上一版的区别」)](VERSIONS.md) · [🗞 产品内创作日志](changelog/index.html) · [🔍 与 v7.8.0 的差异](https://github.com/AYun07/yunjing/compare/v7.8.0...v7.8.8) · [📄 发布页](https://github.com/AYun07/yunjing/releases/tag/v7.8.9)
 
